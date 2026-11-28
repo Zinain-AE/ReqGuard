@@ -2,8 +2,27 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ErrorBanner, Label, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
-import { createProject, listProjects, type Project, type ProjectInput } from "@/lib/api";
+import { LifecycleCounts } from "@/components/LifecycleStrip";
+import {
+  EmptyState,
+  ErrorBanner,
+  Label,
+  PageHeader,
+  cardClass,
+  errorText,
+  inputClass,
+  primaryButton,
+  secondaryButton,
+} from "@/components/ui";
+import {
+  createProject,
+  getProjectSummary,
+  listProjects,
+  type Project,
+  type ProjectInput,
+  type ProjectSummary,
+} from "@/lib/api";
+import { timeAgo } from "@/lib/time";
 
 const EMPTY: ProjectInput = { name: "", description: "", scope_text: "" };
 
@@ -41,23 +60,24 @@ export default function ProjectsPage() {
     }
   }
 
+  const newProjectButton = (
+    <button onClick={() => setShowForm(true)} className={primaryButton}>
+      New project
+    </button>
+  );
+
   return (
-    <div className="max-w-5xl">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
-          <p className="mt-1.5 text-sm text-zinc-400">Your projects and their team members.</p>
-        </div>
-        {!showForm && (
-          <button onClick={() => setShowForm(true)} className={primaryButton}>
-            New project
-          </button>
-        )}
-      </div>
+    <div>
+      <PageHeader
+        crumbs={["ReqGuard", "Projects"]}
+        title="Projects"
+        description="Your projects and their team members."
+        actions={!showForm && newProjectButton}
+      />
 
       {showForm && (
-        <form onSubmit={handleCreate} className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-zinc-900/60 p-6">
-          <h2 className="text-lg font-medium">New project</h2>
+        <form onSubmit={handleCreate} className={`${cardClass} mb-6 max-w-2xl space-y-4 p-5`}>
+          <h2 className="text-base font-semibold">New project</h2>
           <div>
             <Label htmlFor="name">Name</Label>
             <input
@@ -111,28 +131,53 @@ export default function ProjectsPage() {
         </form>
       )}
 
-      <div className="mt-8">
+      <div>
         <ErrorBanner message={error} />
-        {projects === null && !error && <p className="text-sm text-zinc-500">Loading projects...</p>}
+        {projects === null && !error && <p className="text-sm text-muted">Loading projects...</p>}
         {projects?.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-zinc-500">
-            No projects yet. Create your first one.
-          </div>
+          <EmptyState action={!showForm && newProjectButton}>No projects yet. Create your first one.</EmptyState>
         )}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
           {projects?.map((p) => (
-            <Link
-              key={p.id}
-              href={`/projects/${p.id}`}
-              className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5 transition hover:border-indigo-400/40 hover:bg-zinc-900"
-            >
-              <h3 className="font-medium text-zinc-100">{p.name}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-zinc-400">{p.description || "No description"}</p>
-              <p className="mt-3 text-xs text-zinc-500">Created {new Date(p.created_at).toLocaleDateString()}</p>
-            </Link>
+            <ProjectCard key={p.id} project={p} />
           ))}
         </div>
       </div>
     </div>
+  );
+}
+
+function ProjectCard({ project: p }: { project: Project }) {
+  const [summary, setSummary] = useState<ProjectSummary | null>(null);
+  // Read once per render pass, not during render (keeps "x min ago" pure)
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    getProjectSummary(p.id)
+      .then(setSummary)
+      .catch(() => setSummary(null))
+      .finally(() => setNow(Date.now()));
+  }, [p.id]);
+
+  return (
+    <Link
+      href={`/projects/${p.id}`}
+      className={`${cardClass} group flex flex-col transition hover:border-line-strong`}
+    >
+      <div className="flex-1 px-4 pt-3.5 pb-3">
+        <h3 className="font-semibold text-ink group-hover:text-accent">{p.name}</h3>
+        <p className="mt-1 line-clamp-2 text-sm text-ink-2">{p.description || "No description"}</p>
+      </div>
+      <LifecycleCounts
+        summary={summary}
+        linked={false}
+        label={`Lifecycle of ${p.name}`}
+        className="border-t border-line px-3 py-2"
+      />
+      <div className="flex flex-wrap justify-between gap-x-3 border-t border-line bg-subtle/50 px-4 py-2 font-mono text-[11px] text-muted">
+        <span>Created {new Date(p.created_at).toLocaleDateString()}</span>
+        {summary && now !== null && <span>Last activity {timeAgo(summary.last_activity, now)}</span>}
+      </div>
+    </Link>
   );
 }

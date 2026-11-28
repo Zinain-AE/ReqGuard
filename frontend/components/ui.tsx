@@ -130,9 +130,104 @@ export function TD({ className = "", children, ...props }: React.TdHTMLAttribute
   );
 }
 
-// IDs such as REQ-017, SCRUM-7 and commit hashes
-export function Mono({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return <span className={`font-mono text-[0.92em] ${className}`}>{children}</span>;
+// IDs such as REQ-017, SCRUM-7 and commit hashes: mono on a faint gray tag
+export const idTagClass =
+  "inline-block whitespace-nowrap rounded-sm border border-line bg-subtle px-1 font-mono text-[0.85em] leading-[1.5] text-ink";
+
+export function IdTag({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return <span className={`${idTagClass} ${className}`}>{children}</span>;
+}
+
+// Status as a small coloured dot and plain text, instead of a filled pill
+const DOT_TONES: Record<BadgeTone, string> = {
+  neutral: "bg-muted",
+  accent: "bg-accent",
+  success: "bg-ok",
+  warning: "bg-warn",
+  danger: "bg-danger",
+};
+
+export function StatusDot({
+  tone = "neutral",
+  className = "",
+  children,
+}: {
+  tone?: BadgeTone;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-ink-2 ${className}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_TONES[tone]}`} />
+      {children}
+    </span>
+  );
+}
+
+// A client's words, quoted as received, with the channel it came from
+export function QuoteBlock({
+  channel,
+  meta,
+  className = "",
+  children,
+}: {
+  channel?: React.ReactNode;
+  meta?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <figure className={`border-l-2 border-line-strong bg-panel py-1 pl-3 ${className}`}>
+      {(channel || meta) && (
+        <figcaption className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+          {channel && <span className="font-mono text-ink-2">{channel}</span>}
+          {meta}
+        </figcaption>
+      )}
+      <blockquote className="whitespace-pre-wrap text-sm text-ink">{children}</blockquote>
+    </figure>
+  );
+}
+
+// Page header like a spec document: mono breadcrumb, title, one-line description, actions on the right
+export function PageHeader({
+  crumbs,
+  title,
+  description,
+  actions,
+}: {
+  crumbs: string[];
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line pb-4">
+      <div className="min-w-0 flex-1">
+        <nav aria-label="Breadcrumb" className="font-mono text-[11px] tracking-wider text-muted uppercase">
+          {crumbs.map((c, i) => (
+            <span key={`${c}-${i}`}>
+              {i > 0 && <span className="px-1.5 text-line-strong">/</span>}
+              <span className={i === crumbs.length - 1 ? "text-ink-2" : ""}>{c}</span>
+            </span>
+          ))}
+        </nav>
+        <h1 className="mt-1.5 text-2xl font-semibold text-ink">{title}</h1>
+        {description && <p className="mt-1 text-sm text-ink-2">{description}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+    </header>
+  );
+}
+
+// Empty state: one helpful sentence and at most one action, no illustration
+export function EmptyState({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-line-strong bg-panel px-4 py-3.5">
+      <p className="text-sm text-ink-2">{children}</p>
+      {action}
+    </div>
+  );
 }
 
 export function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {

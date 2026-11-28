@@ -176,6 +176,21 @@ export function deleteProject(id: number | string) {
   return apiFetch<void>(`/projects/${id}`, { method: "DELETE" });
 }
 
+// Counts along the requirement lifecycle (lifecycle strip, project cards)
+export type ProjectSummary = {
+  project_id: number;
+  messages: number;
+  requirements: number; // not rejected or merged
+  approved: number;
+  tasks: number;
+  traced: number; // approved requirements with a live trace link
+  last_activity: string;
+};
+
+export function getProjectSummary(id: number | string) {
+  return apiFetch<ProjectSummary>(`/projects/${id}/summary`);
+}
+
 // ---------- Team ----------
 
 export const ROLES = ["lead", "developer", "qa"] as const;
