@@ -223,3 +223,39 @@ def test_accept_answers_before_the_pair_checks(client, owner, fake_models, monke
     assert pair_check_jobs.pending_pair_checks(jobs[0][1]) == set()
 
     assert post(client, owner, f"/{old}/undo")["status"] == "edited"  # the previous status was kept
+
+
+def test_reject_undo_and_bulk_answer_before_the_pair_checks(client, owner, fake_models, monkeypatch):
+    """Like accept: each review action answers without models or LLM, and the queued job updates the findings."""
+    from app.nlp import pair_check_jobs
+
+    fake_models.embedder.vectors.update({OLD: BASE, NEW: vector_at(0.8)})
+    fake_models.nli.contradict(NEW, OLD, 0.9)
+    extract(client, owner)
+    items = listed(client, owner)
+    old, new = items["REQ-001"]["id"], items["REQ-003"]["id"]
+    edit(client, owner, old, OLD)
+    edit(client, owner, new, NEW)
+    run_job = pair_check_jobs.run_pending_pair_checks
+    jobs = []
+    monkeypatch.setattr(pair_check_jobs, "run_pending_pair_checks", lambda *args: jobs.append(args))
+
+    def after(path, body=None, expected_status=None):
+        """Do the action; nothing is checked in the request. Returns the finding after the queued job ran."""
+        jobs.clear()
+        before = pair_findings(client, owner, new)
+        calls = (len(fake_models.nli.calls), len(fake_models.embedder.calls))
+        res = post(client, owner, path, body)
+        if expected_status:
+            assert res["status"] == expected_status
+        assert (len(fake_models.nli.calls), len(fake_models.embedder.calls)) == calls
+        assert pair_findings(client, owner, new) == before
+        assert len(jobs) == 1
+        run_job(*jobs[0])
+        return pair_findings(client, owner, new)
+
+    assert after(f"/{old}/reject", {"reason": "Not needed"}, "rejected") == []  # no longer compared
+    assert after(f"/{old}/undo", expected_status="edited") == [("conflict", "REQ-001", "suggested")]
+    assert after("/bulk", {"ids": [old], "action": "accept"}) == [("change_request", "REQ-001", "suggested")]
+    assert listed(client, owner)["REQ-001"]["status"] == "accepted"
+    assert after("/bulk", {"ids": [old], "action": "undo"}) == [("conflict", "REQ-001", "suggested")]

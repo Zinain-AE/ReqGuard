@@ -1,11 +1,12 @@
-"""Pair checks after an accept, run after the response is sent (FastAPI background task).
+"""Pair checks after a review action (accept, reject, undo, bulk), run after the response (FastAPI background task).
 
-Accepting changes only the status, but the status matters to the pair checks: a conflict with an accepted
-requirement is a change request (app/nlp/pair_checks.py). The checks can load the similarity models, run NLI
-and call the LLM, which took seconds inside the request, so the accept answers first and the checks follow.
+These actions change only the status, but the status matters to the pair checks: a conflict with an accepted
+requirement is a change request, and a rejected one is no longer compared (app/nlp/pair_checks.py). The checks can
+load the similarity models, run NLI and call the LLM, which took seconds inside the request, so the action answers
+first and the checks follow.
 
-Checks of one project run one at a time in this process, and requirements accepted meanwhile are checked
-together in the next run, so quick accepts in a row never compare the same pairs at the same time.
+Checks of one project run one at a time in this process, and requirements reviewed meanwhile are checked
+together in the next run, so quick actions in a row never compare the same pairs at the same time.
 """
 
 import logging
@@ -51,7 +52,7 @@ def run_pending_pair_checks(bind: Engine | Connection, project_id: int, llm: LLM
             ids = _pending.pop(project_id, set())
         if not ids:
             return
-        with timed(f"pair check after accept project={project_id} ids={sorted(ids)}"):
+        with timed(f"pair check after review project={project_id} ids={sorted(ids)}"):
             with Session(bind=bind, autoflush=False, expire_on_commit=False) as db:
                 try:
                     project = db.get(Project, project_id)
@@ -59,8 +60,8 @@ def run_pending_pair_checks(bind: Engine | Connection, project_id: int, llm: LLM
                         return  # deleted meanwhile
                     reason = check_similarity(db, project, ids, llm)
                     if reason:
-                        logger.warning("pair check after accept project=%d: %s", project_id, reason)
+                        logger.warning("pair check after review project=%d: %s", project_id, reason)
                     db.commit()
                 except Exception:
                     db.rollback()
-                    logger.exception("pair check after accept project=%d failed", project_id)
+                    logger.exception("pair check after review project=%d failed", project_id)

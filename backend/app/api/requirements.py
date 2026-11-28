@@ -2,9 +2,9 @@
 validation (rule-based checks and the pair checks: duplicates, conflicts, change requests), and approval.
 
 The pair checks run again for every requirement whose text or status changes, so a merged or rejected one stops
-being compared and accepting one can turn a newer conflict into a change request. After a single accept they run
-in the background, after the response (app/nlp/pair_check_jobs.py): the text did not change, and the checks can
-load models and call the LLM.
+being compared and accepting one can turn a newer conflict into a change request. After accept, reject, undo and
+the bulk actions they run in the background, after the response (app/nlp/pair_check_jobs.py): only the status
+changed, and the checks can load models and call the LLM.
 
 Owner only.
 """
@@ -274,7 +274,9 @@ def validate(project: OwnedProject, db: DbSession, llm: OptionalLLM) -> Validate
 
 
 @router.post("/bulk", response_model=BulkResult)
-def bulk_review(body: BulkRequest, project: OwnedProject, db: DbSession, llm: OptionalLLM) -> BulkResult:
+def bulk_review(
+    body: BulkRequest, project: OwnedProject, db: DbSession, llm: OptionalLLM, background: BackgroundTasks
+) -> BulkResult:
     """Accept, reject or undo many at once, in one transaction.
 
     An id outside this project fails the whole call and changes nothing. A requirement the action does not
@@ -306,9 +308,11 @@ def bulk_review(body: BulkRequest, project: OwnedProject, db: DbSession, llm: Op
             skipped.append(BulkSkipped(id=requirement.id, code=requirement.code, reason=exc.detail))
         else:
             updated.append(requirement)
-    check_similarity(db, project, [r.id for r in updated], llm)
     db.commit()
-    return BulkResult(updated=[_out(_get(db, project, r.id)) for r in updated], skipped=skipped)
+    result = BulkResult(updated=[_out(r) for r in updated], skipped=skipped)
+    if updated:
+        queue_pair_check(background, db.get_bind(), project.id, [r.id for r in updated], llm)
+    return result
 
 
 @router.get("", response_model=list[RequirementOut])
@@ -401,21 +405,36 @@ def accept_requirement(
 
 @router.post("/{requirement_id}/reject", response_model=RequirementDetail)
 def reject_requirement(
-    requirement_id: int, project: OwnedProject, db: DbSession, llm: OptionalLLM, body: RejectRequest | None = None
+    requirement_id: int,
+    project: OwnedProject,
+    db: DbSession,
+    llm: OptionalLLM,
+    background: BackgroundTasks,
+    body: RejectRequest | None = None,
 ) -> RequirementDetail:
-    _review(_get(db, project, requirement_id), "rejected", body.reason if body else None)
-    check_similarity(db, project, [requirement_id], llm)
-    db.commit()
-    return _detail(_get(db, project, requirement_id))
+    """Change the status and answer at once; the pair checks follow in the background."""
+    with timed(f"reject requirement {requirement_id}"):
+        requirement = _get(db, project, requirement_id)
+        _review(requirement, "rejected", body.reason if body else None)
+        db.commit()
+        detail = _detail(requirement)
+        queue_pair_check(background, db.get_bind(), project.id, [requirement_id], llm)
+        return detail
 
 
 @router.post("/{requirement_id}/undo", response_model=RequirementDetail)
-def undo_review(requirement_id: int, project: OwnedProject, db: DbSession, llm: OptionalLLM) -> RequirementDetail:
-    """Take back the last accept / reject: the status returns to what it was."""
-    _undo(_get(db, project, requirement_id))
-    check_similarity(db, project, [requirement_id], llm)
-    db.commit()
-    return _detail(_get(db, project, requirement_id))
+def undo_review(
+    requirement_id: int, project: OwnedProject, db: DbSession, llm: OptionalLLM, background: BackgroundTasks
+) -> RequirementDetail:
+    """Take back the last accept / reject: the status returns to what it was. The pair checks follow in the
+    background."""
+    with timed(f"undo requirement {requirement_id}"):
+        requirement = _get(db, project, requirement_id)
+        _undo(requirement)
+        db.commit()
+        detail = _detail(requirement)
+        queue_pair_check(background, db.get_bind(), project.id, [requirement_id], llm)
+        return detail
 
 
 APPROVABLE = ("accepted", "edited")
