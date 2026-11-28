@@ -2,7 +2,9 @@
 validation (rule-based checks and the pair checks: duplicates, conflicts, change requests), and approval.
 
 The pair checks run again for every requirement whose text or status changes, so a merged or rejected one stops
-being compared and accepting one can turn a newer conflict into a change request.
+being compared and accepting one can turn a newer conflict into a change request. After a single accept they run
+in the background, after the response (app/nlp/pair_check_jobs.py): the text did not change, and the checks can
+load models and call the LLM.
 
 Owner only.
 """
@@ -10,7 +12,7 @@ Owner only.
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -18,6 +20,8 @@ from app.ai.llm import LLMClient
 from app.ai.test_cases import mark_for_review
 from app.api.clarification_views import answer_out, question_out
 from app.api.deps import CurrentUser, DbSession, OptionalLLM, OwnedProject
+from app.core.timing import step, timed
+from app.nlp.pair_check_jobs import queue_pair_check
 from app.models import (
     AcceptanceCriterion,
     ClarificationQuestion,
@@ -378,12 +382,21 @@ def _undo(requirement: Requirement) -> None:
 
 @router.post("/{requirement_id}/accept", response_model=RequirementDetail)
 def accept_requirement(
-    requirement_id: int, project: OwnedProject, db: DbSession, llm: OptionalLLM
+    requirement_id: int, project: OwnedProject, db: DbSession, llm: OptionalLLM, background: BackgroundTasks
 ) -> RequirementDetail:
-    _review(_get(db, project, requirement_id), "accepted")
-    check_similarity(db, project, [requirement_id], llm)
-    db.commit()
-    return _detail(_get(db, project, requirement_id))
+    """Change the status (the previous one is kept for undo) and answer at once; the pair checks follow in the
+    background."""
+    with timed(f"accept requirement {requirement_id}"):
+        with step("db.load"):
+            requirement = _get(db, project, requirement_id)
+        with step("review"):
+            _review(requirement, "accepted")
+        with step("db.commit"):
+            db.commit()
+        with step("response"):
+            detail = _detail(requirement)
+        queue_pair_check(background, db.get_bind(), project.id, [requirement_id], llm)
+        return detail
 
 
 @router.post("/{requirement_id}/reject", response_model=RequirementDetail)

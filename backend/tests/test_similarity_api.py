@@ -183,3 +183,43 @@ def test_the_llm_check_is_in_the_response(client, owner):
     llm.default_relation = "unrelated"  # a new answer is only asked for new versions: this one is kept
     post(client, owner, "/validate")
     assert pair_findings(client, owner, items["REQ-002"]["id"]) == [("duplicate", "REQ-001", "suggested")]
+
+
+def test_accept_answers_before_the_pair_checks(client, owner, fake_models, monkeypatch):
+    """Accept changes only the status (kept for undo) and answers; models and LLM run after it, in a job that
+    checks every requirement accepted meanwhile once."""
+    from app.api.deps import get_optional_llm_client as llm_dependency
+    from app.nlp import pair_check_jobs
+
+    fake_models.embedder.vectors.update({OLD: BASE, NEW: vector_at(0.8)})
+    fake_models.nli.contradict(NEW, OLD, 0.9)
+    extract(client, owner)
+    items = listed(client, owner)
+    old, new, other = items["REQ-001"]["id"], items["REQ-003"]["id"], items["REQ-002"]["id"]
+    edit(client, owner, old, OLD)
+    edit(client, owner, new, NEW)
+    llm = FakeLLM()
+    app.dependency_overrides[llm_dependency] = lambda: llm
+
+    jobs = []
+    run_job = pair_check_jobs.run_pending_pair_checks
+    monkeypatch.setattr(pair_check_jobs, "run_pending_pair_checks", lambda *args: jobs.append(args))
+    nli_calls, embed_calls = len(fake_models.nli.calls), len(fake_models.embedder.calls)
+
+    assert post(client, owner, f"/{old}/accept")["status"] == "accepted"
+    assert post(client, owner, f"/{other}/accept")["status"] == "accepted"
+    # Nothing heavy ran in the requests: no model, no LLM; the newer one is not checked again yet
+    assert (len(fake_models.nli.calls), len(fake_models.embedder.calls)) == (nli_calls, embed_calls)
+    assert llm.pair_calls == []
+    assert pair_findings(client, owner, new) == [("conflict", "REQ-001", "suggested")]
+    assert len(jobs) == 2 and pair_check_jobs.pending_pair_checks(jobs[0][1]) == {old, other}
+
+    monkeypatch.setattr(pair_check_jobs, "run_pending_pair_checks", run_job)
+    run_job(*jobs[0])  # checks both accepted requirements
+    run_job(*jobs[1])  # nothing left: no second check
+    assert len(fake_models.nli.calls) > nli_calls  # the fake models, in the job
+    assert len(llm.pair_calls) == 1
+    assert pair_findings(client, owner, new) == [("change_request", "REQ-001", "suggested")]
+    assert pair_check_jobs.pending_pair_checks(jobs[0][1]) == set()
+
+    assert post(client, owner, f"/{old}/undo")["status"] == "edited"  # the previous status was kept
