@@ -31,15 +31,15 @@ export default function Sidebar() {
   const newAnswers = useUnseenAnswers(projectId);
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-white/10 bg-zinc-900/60">
-      <Link href="/projects" className="flex items-center gap-2.5 px-5 py-5">
-        <ShieldIcon />
-        <span className="text-lg font-semibold tracking-tight">ReqGuard</span>
+    <aside className="flex w-56 shrink-0 flex-col border-r border-line bg-panel text-ink">
+      <Link href="/projects" className="flex items-center gap-2 px-4 py-4">
+        <ShieldIcon size={20} />
+        <span className="text-base font-semibold">ReqGuard</span>
       </Link>
 
       <ProjectPicker />
 
-      <nav className="flex-1 space-y-0.5 px-3">
+      <nav className="flex-1 py-1">
         {LINKS.map((link) => {
           const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
           const badge =
@@ -49,16 +49,17 @@ export default function Sidebar() {
             <Link
               key={link.href}
               href={link.href}
-              className={`flex items-center rounded-lg px-3 py-2 text-sm transition ${
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center border-l-2 py-1.5 pr-4 pl-[14px] text-sm ${
                 active
-                  ? "bg-indigo-500/15 font-medium text-indigo-200"
-                  : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                  ? "border-accent font-semibold text-ink"
+                  : "border-transparent text-ink-2 hover:bg-subtle hover:text-ink"
               }`}
             >
               {link.label}
               {badge > 0 && (
                 <span
-                  className="ml-auto rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white"
+                  className="ml-auto text-xs font-medium tabular-nums text-accent"
                   title={link.href === "/messages" ? "New messages from auto-sync" : "New client answers"}
                 >
                   {badge > 99 ? "99+" : badge}
@@ -94,26 +95,26 @@ function ProjectPicker() {
       .catch(() => setProjects([]));
   }, [pathname]);
 
-  if (projects === null) return <div className="mx-5 mb-3 h-9" />;
+  if (projects === null) return <div className="mx-4 mb-3 h-[52px]" />;
 
   if (projects.length === 0) {
     return (
-      <Link href="/projects" className="mx-5 mb-3 block text-xs text-indigo-300 hover:text-indigo-200">
+      <Link href="/projects" className="mx-4 mb-3 block text-xs text-accent hover:underline">
         Create a project to get started →
       </Link>
     );
   }
 
   return (
-    <div className="mx-3 mb-3">
-      <label htmlFor="project-picker" className="mb-1 block px-2 text-[11px] uppercase tracking-wider text-zinc-500">
+    <div className="mx-4 mb-3">
+      <label htmlFor="project-picker" className="mb-1 block text-xs font-medium text-muted">
         Project
       </label>
       <select
         id="project-picker"
         value={selected ?? ""}
         onChange={(e) => setSelectedProject(e.target.value)}
-        className="w-full rounded-lg border border-white/10 bg-zinc-950/60 px-2.5 py-1.5 text-sm text-zinc-100 outline-none focus:border-indigo-400"
+        className="w-full rounded-md border border-line-strong bg-panel px-2 py-1 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
       >
         {projects.map((p) => (
           <option key={p.id} value={p.id}>
@@ -144,14 +145,14 @@ function UserBox() {
   }
 
   return (
-    <div className="border-t border-white/10 px-5 py-4">
+    <div className="border-t border-line px-4 py-3">
       {user && (
-        <div className="mb-2 min-w-0">
-          <p className="truncate text-sm font-medium text-zinc-200">{user.name}</p>
-          <p className="truncate text-xs text-zinc-500">{user.email}</p>
+        <div className="mb-1.5 min-w-0">
+          <p className="truncate text-sm font-medium text-ink">{user.name}</p>
+          <p className="truncate text-xs text-muted">{user.email}</p>
         </div>
       )}
-      <button onClick={handleLogout} className="text-xs text-zinc-400 transition hover:text-zinc-100">
+      <button onClick={handleLogout} className="text-xs text-ink-2 hover:text-ink hover:underline">
         Log out
       </button>
     </div>
@@ -168,11 +169,11 @@ function BackendStatus() {
       .catch(() => setState("offline"));
   }, []);
 
-  const color = { checking: "bg-zinc-500", online: "bg-emerald-400", offline: "bg-rose-400" }[state];
+  const color = { checking: "bg-muted", online: "bg-ok", offline: "bg-danger" }[state];
 
   return (
-    <div className="flex items-center gap-2 border-t border-white/10 px-5 py-4 text-xs text-zinc-500">
-      <span className={`h-2 w-2 rounded-full ${color}`} />
+    <div className="flex items-center gap-2 border-t border-line px-4 py-2.5 text-xs text-muted">
+      <span className={`h-1.5 w-1.5 rounded-full ${color}`} />
       Backend {state}
     </div>
   );
