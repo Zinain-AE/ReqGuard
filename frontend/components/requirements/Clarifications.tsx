@@ -31,7 +31,7 @@ type Notice = (kind: "info" | "error", text: string) => void;
 
 const STATE_STYLE: Record<ClarificationQuestion["state"], string> = {
   draft: "text-zinc-400 ring-white/10",
-  shared: "text-sky-300 ring-sky-400/30",
+  shared: "text-stage ring-stage/30",
   answered: "text-emerald-300 ring-emerald-400/30",
 };
 
@@ -142,7 +142,7 @@ export default function Clarifications({
         {detail.questions.some((q) => q.state === "draft") && (
           <p className="mt-2 text-xs text-zinc-500">
             Share questions from the{" "}
-            <Link href="/clarifications" className="text-indigo-300 hover:underline">
+            <Link href="/clarifications" className="font-medium text-stage hover:underline">
               Clarifications
             </Link>{" "}
             page. Nothing is sent to the client automatically.
@@ -161,7 +161,7 @@ export default function Clarifications({
                 <p className="mt-1 flex items-center gap-2 text-xs text-zinc-500">
                   <span className="tabular-nums">{formatTime(a.answered_at)}</span>
                   {newIds.has(a.id) && (
-                    <span className="rounded-full bg-indigo-400/15 px-1.5 text-indigo-200 ring-1 ring-indigo-400/40">New</span>
+                    <span className="rounded-sm bg-stage-tint px-1.5 font-medium text-stage ring-1 ring-stage/30">New</span>
                   )}
                 </p>
               </li>
@@ -293,7 +293,7 @@ function AddQuestion({ disabled, onAdd }: { disabled: boolean; onAdd: (text: str
   const [text, setText] = useState("");
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} disabled={disabled} className="mt-2 text-xs text-indigo-300 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} disabled={disabled} className="mt-2 text-xs font-medium text-stage hover:underline">
         + Add your own question
       </button>
     );
@@ -352,8 +352,8 @@ function ProposalCard({
   const [text, setText] = useState(p.statement ?? current);
 
   return (
-    <div className="rounded-lg border border-indigo-400/30 bg-indigo-500/5 p-3">
-      <h4 className="text-sm font-medium text-indigo-200">Proposed update (AI suggestion)</h4>
+    <div className="rounded-md border border-stage/30 bg-stage-tint p-3">
+      <h4 className="text-sm font-semibold text-stage">Proposed update (AI suggestion)</h4>
       {p.not_enough_information ? (
         <p className="mt-2 text-sm text-zinc-300">
           Not enough information in the answers to update the statement{p.reason ? `: ${p.reason}` : "."} You can

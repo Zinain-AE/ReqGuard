@@ -51,7 +51,7 @@ export default function TestCasesSummary({
         {(count > 0 || approved) && (
           <>
             {" · "}
-            <Link href={`/test-cases?requirement=${r.id}`} className="text-indigo-300 hover:underline">
+            <Link href={`/test-cases?requirement=${r.id}`} className="font-medium text-stage hover:underline">
               Open in Test Cases
             </Link>
           </>

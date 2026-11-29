@@ -67,7 +67,7 @@ export default function TraceLinksSummary({ projectId, detail: r }: { projectId:
           ))}
         </ul>
       )}
-      <Link href="/traceability" className="text-sm text-indigo-300 hover:underline">
+      <Link href="/traceability" className="text-sm font-medium text-stage hover:underline">
         Open in Traceability
       </Link>
     </div>

@@ -167,7 +167,7 @@ function PairFinding({
             <button
               type="button"
               onClick={() => onOpen(relatedId)}
-              className="rounded-md px-2 py-1 text-xs text-indigo-300 transition hover:bg-white/5 hover:text-indigo-200"
+              className="rounded-md px-2 py-1 text-xs font-medium text-stage transition hover:bg-stage-tint"
             >
               Open {related}
             </button>
