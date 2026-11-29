@@ -5,6 +5,7 @@ import { StatusDot, type BadgeTone } from "@/components/ui";
 import { VoiceBadge } from "@/components/VoiceNote";
 import {
   RULE_BASED_MODEL,
+  type ClarificationQuestion,
   type Requirement,
   type RequirementSource,
   type RequirementStatus,
@@ -51,6 +52,18 @@ const STATUS_TONE: Record<RequirementStatus, BadgeTone> = {
   rejected: "danger",
   merged: "neutral",
 };
+
+// A clarification question: draft (not shared yet), sent (in an open link), answered
+const QUESTION_STATE: Record<ClarificationQuestion["state"], [BadgeTone, string]> = {
+  draft: ["neutral", "draft"],
+  shared: ["stage", "sent"],
+  answered: ["success", "answered"],
+};
+
+export function QuestionStateDot({ state }: { state: ClarificationQuestion["state"] }) {
+  const [tone, label] = QUESTION_STATE[state];
+  return <StatusDot tone={tone}>{label}</StatusDot>;
+}
 
 export function StatusText({ status }: { status: RequirementStatus }) {
   return (
