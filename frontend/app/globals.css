@@ -298,6 +298,29 @@ body {
     0 100vmax;
 }
 
+/* Landing page: cards rise in one after another (set --rise-delay per card); none with reduced motion */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.55s ease-out both;
+  animation-delay: var(--rise-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+}
+
 /*
  * Bridge overrides (temporary, unlayered so they win over utilities):
  * - white is remapped to ink above, but text-white is only used on solid accent buttons, so keep it white;
