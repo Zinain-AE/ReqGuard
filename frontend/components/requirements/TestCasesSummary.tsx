@@ -46,7 +46,7 @@ export default function TestCasesSummary({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-zinc-300">
+      <p className="text-sm text-ink-2">
         {parts.join(" · ")}
         {(count > 0 || approved) && (
           <>
@@ -58,7 +58,7 @@ export default function TestCasesSummary({
         )}
       </p>
       {r.test_cases_need_review > 0 && (
-        <p className="text-xs text-orange-200/80">
+        <p className="text-xs text-warn">
           The requirement changed after some test cases were written. Check them on the Test Cases page.
         </p>
       )}
@@ -67,7 +67,7 @@ export default function TestCasesSummary({
           {working ? "Writing test cases…" : count > 0 ? "Generate test cases again" : "Generate test cases"}
         </button>
       ) : (
-        <p className="text-xs text-zinc-500">Approve the requirement to generate test cases.</p>
+        <p className="text-xs text-ink-2">Approve the requirement to generate test cases.</p>
       )}
     </div>
   );
