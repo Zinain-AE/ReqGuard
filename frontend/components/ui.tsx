@@ -40,11 +40,13 @@ export function Button({
 
 // Status colours only where they carry meaning: success = approved/verified, warning = needs attention,
 // danger = conflict/rejected. Everything else is neutral (or plain text).
-export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
+// "stage" follows the page's lifecycle stage colour (lib/stages.ts); the others are fixed
+export type BadgeTone = "neutral" | "accent" | "stage" | "success" | "warning" | "danger";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
   neutral: "border-line bg-subtle text-ink-2",
   accent: "border-accent/20 bg-accent-soft text-accent",
+  stage: "border-stage/20 bg-stage-tint text-stage",
   success: "border-ok/20 bg-ok-soft text-ok",
   warning: "border-warn/20 bg-warn-soft text-warn",
   danger: "border-danger/20 bg-danger-soft text-danger",
@@ -144,6 +146,7 @@ export function IdTag({ className = "", children }: { className?: string; childr
 const DOT_TONES: Record<BadgeTone, string> = {
   neutral: "bg-muted",
   accent: "bg-accent",
+  stage: "bg-stage",
   success: "bg-ok",
   warning: "bg-warn",
   danger: "bg-danger",
