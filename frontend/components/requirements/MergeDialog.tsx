@@ -4,7 +4,7 @@ import { useState } from "react";
 import Modal from "@/components/Modal";
 import { ErrorBanner, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
 import { mergeRequirements, type Requirement, type RequirementDetail } from "@/lib/api";
-import { StatusBadge } from "./labels";
+import { StatusText } from "./labels";
 
 const sentenceKey = (s: Requirement["sources"][number]) => `${s.message_id}|${s.source_sentence}`;
 
@@ -86,7 +86,7 @@ export default function MergeDialog({
               <input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id)} className="mt-0.5" />
               <span className="font-mono text-xs leading-5 text-zinc-300">{r.code}</span>
               <span className="min-w-0 flex-1 text-zinc-200">{r.current.statement}</span>
-              <StatusBadge status={r.status} />
+              <StatusText status={r.status} />
             </label>
           </li>
         ))}

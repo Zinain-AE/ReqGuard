@@ -324,8 +324,7 @@ body {
 /*
  * Bridge overrides (temporary, unlayered so they win over utilities):
  * - white is remapped to ink above, but text-white is only used on solid accent buttons, so keep it white;
- * - no pills: rounded-full becomes a small radius (dots up to 12px still render round);
- * - date inputs that asked for the old dark scheme get light pickers.
+ * - no pills: rounded-full becomes a small radius (dots up to 12px still render round).
  */
 .text-white {
   color: var(--color-on-accent);
@@ -333,10 +332,6 @@ body {
 
 .rounded-full {
   border-radius: var(--radius-md);
-}
-
-.\[color-scheme\:dark\] {
-  color-scheme: light;
 }
 
 /* The bar under a toast; its end closes the toast, so pausing the bar pauses the toast */

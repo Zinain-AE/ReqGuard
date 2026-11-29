@@ -13,16 +13,6 @@ import {
   type VoiceInfo,
 } from "@/lib/api";
 
-const STATUS_STYLE: Record<RequirementStatus, string> = {
-  suggested: "bg-amber-400/10 text-amber-300 ring-amber-400/30",
-  accepted: "bg-emerald-400/10 text-emerald-300 ring-emerald-400/30",
-  edited: "bg-sky-400/10 text-sky-300 ring-sky-400/30",
-  rejected: "bg-rose-400/10 text-rose-300 ring-rose-400/30",
-  merged: "bg-white/5 text-zinc-400 ring-white/10",
-};
-
-const BADGE = "whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1";
-
 export const NFR_LABELS: Record<string, string> = {
   performance: "Performance",
   security: "Security",
@@ -39,12 +29,7 @@ export function formatTime(iso: string) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-// Pill style, still used by the Test Cases page
-export function StatusBadge({ status }: { status: RequirementStatus }) {
-  return <span className={`${BADGE} ${STATUS_STYLE[status]}`}>{status}</span>;
-}
-
-// Requirements page: status as a dot and text. Amber = waiting for review, green = accepted, red = rejected.
+// Status as a dot and text. Amber = waiting for review, green = accepted, red = rejected.
 const STATUS_TONE: Record<RequirementStatus, BadgeTone> = {
   suggested: "warning",
   accepted: "success",
@@ -97,9 +82,13 @@ export function ChangeRequestBadge({ requirement: r }: { requirement: Requiremen
 
 export function ModelBadge({ model }: { model: string | null }) {
   if (model === RULE_BASED_MODEL) {
-    return <span className={`${BADGE} bg-amber-400/10 text-amber-300 ring-amber-400/30`}>Rule-based</span>;
+    return (
+      <StatusDot tone="warning" className="font-medium text-warn!">
+        Rule-based
+      </StatusDot>
+    );
   }
-  return model ? <span className="break-all text-xs text-zinc-500">{model}</span> : null;
+  return model ? <span className="font-mono text-[11px] break-all text-muted">{model}</span> : null;
 }
 
 export function Confidence({ value }: { value: number | null }) {
