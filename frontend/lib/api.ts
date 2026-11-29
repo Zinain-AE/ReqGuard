@@ -609,6 +609,13 @@ export function listRequirements(
   return apiFetch<Requirement[]>(`/projects/${projectId}/requirements?${params}`);
 }
 
+// Every validation finding of the project (GET /requirements/findings); "rejected" ones a person dismissed
+export function listFindings(projectId: number | string) {
+  return apiFetch<(ValidationFinding & { status: "suggested" | "accepted" | "edited" | "rejected" })[]>(
+    `/projects/${projectId}/requirements/findings`,
+  );
+}
+
 export function getRequirement(projectId: number | string, id: number) {
   return apiFetch<RequirementDetail>(`/projects/${projectId}/requirements/${id}`);
 }

@@ -50,7 +50,7 @@ export default function TopBar() {
     <header className="border-b border-line bg-panel text-ink">
       <div className="flex min-h-14 items-stretch gap-6 px-4 sm:px-6">
         <div className="flex shrink-0 items-center gap-2">
-          <Link href="/projects" className="flex items-center gap-2">
+          <Link href="/home" className="flex items-center gap-2">
             <ShieldIcon size={20} />
             <span className="text-base font-semibold">ReqGuard</span>
           </Link>
