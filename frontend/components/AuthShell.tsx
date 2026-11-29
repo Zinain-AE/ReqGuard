@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { Badge } from "@/components/ui";
+import { stageVars } from "@/lib/stages";
 
 export default function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative min-h-screen bg-canvas text-ink">
+    // Account pages are outside the lifecycle: the neutral stage colours
+    <main style={stageVars("neutral")} className="relative min-h-screen bg-canvas text-ink">
       <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-4 py-12 sm:px-8 lg:grid-cols-2">
         {/* Left: product story */}
         <section className="hidden lg:block">
@@ -81,7 +83,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
 
 // Text input styled for the auth card; red border when there is an error.
 export function authInputClass(hasError: boolean) {
-  return `w-full rounded-md border bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15 ${
+  return `w-full rounded-md border bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted outline-none transition focus:border-stage focus:ring-2 focus:ring-stage/15 ${
     hasError ? "border-danger" : "border-line-strong"
   }`;
 }
@@ -129,7 +131,7 @@ export function PrimaryLink({ href, children }: { href: string; children: React.
   return (
     <Link
       href={href}
-      className="mt-6 flex w-full items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition hover:bg-accent-hover"
+      className="mt-6 flex w-full items-center justify-center rounded-md bg-stage px-4 py-2 text-sm font-medium text-on-accent transition hover:bg-stage-hover"
     >
       {children}
     </Link>
@@ -148,7 +150,7 @@ export function SubmitButton({ loading, label, loadingLabel }: { loading: boolea
     <button
       type="submit"
       disabled={loading}
-      className="flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex w-full items-center justify-center gap-2 rounded-md bg-stage px-4 py-2 text-sm font-medium text-on-accent transition hover:bg-stage-hover disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading && <Spinner />}
       {loading ? loadingLabel : label}
