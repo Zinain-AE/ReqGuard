@@ -30,7 +30,7 @@ export function formatTime(iso: string) {
 }
 
 // Status as a dot and text. Amber = waiting for review, green = accepted, red = rejected.
-const STATUS_TONE: Record<RequirementStatus, BadgeTone> = {
+export const REQUIREMENT_STATUS_TONE: Record<RequirementStatus, BadgeTone> = {
   suggested: "warning",
   accepted: "success",
   edited: "success",
@@ -52,7 +52,7 @@ export function QuestionStateDot({ state }: { state: ClarificationQuestion["stat
 
 export function StatusText({ status }: { status: RequirementStatus }) {
   return (
-    <StatusDot tone={STATUS_TONE[status]} className="capitalize">
+    <StatusDot tone={REQUIREMENT_STATUS_TONE[status]} className="capitalize">
       {status}
     </StatusDot>
   );
