@@ -1,5 +1,6 @@
 // Shared styles and small building blocks for the dashboard.
-// Use the semantic colour tokens from app/globals.css (canvas, panel, line, ink, muted, accent, ok, warn, danger);
+// Use the semantic colour tokens from app/globals.css (canvas, panel, line, ink, muted, accent, ok, warn, danger,
+// and stage / stage-tint for the page's lifecycle stage colours from lib/stages.ts);
 // do not use `white` or `zinc-*` here, they are remapped for old pages.
 
 export const inputClass =
@@ -8,7 +9,8 @@ export const inputClass =
 const buttonBase =
   "inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50";
 
-export const primaryButton = `${buttonBase} border border-accent bg-accent px-3 py-1.5 text-on-accent hover:border-accent-hover hover:bg-accent-hover`;
+// In the page's lifecycle stage accent (lib/stages.ts); brand blue outside a stage
+export const primaryButton = `${buttonBase} border border-stage bg-stage px-3 py-1.5 text-on-accent hover:border-stage-hover hover:bg-stage-hover`;
 
 export const secondaryButton = `${buttonBase} border border-line-strong bg-panel px-3 py-1.5 text-ink hover:bg-subtle`;
 
@@ -189,7 +191,8 @@ export function QuoteBlock({
   );
 }
 
-// Page header like a spec document: mono breadcrumb, title, one-line description, actions on the right
+// Page header like a spec document: mono breadcrumb, title, one-line description, actions on the right.
+// Sits on a full-width band in the page's stage tint; text on the tint uses ink / ink-2 (muted is below AA there).
 export function PageHeader({
   crumbs,
   title,
@@ -202,18 +205,20 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-line pb-4">
+    <header className="stage-band -mt-6 mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 pt-4 pb-4">
       <div className="min-w-0 flex-1">
-        <nav aria-label="Breadcrumb" className="font-mono text-[11px] tracking-wider text-muted uppercase">
+        <nav aria-label="Breadcrumb" className="font-mono text-[11px] tracking-wider text-ink-2 uppercase">
           {crumbs.map((c, i) => (
             <span key={`${c}-${i}`}>
-              {i > 0 && <span className="px-1.5 text-line-strong">/</span>}
-              <span className={i === crumbs.length - 1 ? "text-ink-2" : ""}>{c}</span>
+              {i > 0 && <span className="px-1.5 text-stage/50">/</span>}
+              <span className={i === crumbs.length - 1 ? "font-medium text-stage" : ""}>{c}</span>
             </span>
           ))}
         </nav>
-        <h1 className="mt-1.5 text-2xl font-semibold text-ink">{title}</h1>
-        {description && <p className="mt-1 text-sm text-ink-2">{description}</p>}
+        <div className="mt-2 border-l-[3px] border-stage pl-3">
+          <h1 className="text-2xl leading-tight font-semibold text-ink">{title}</h1>
+          {description && <p className="mt-1 text-sm text-ink-2">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>

@@ -26,7 +26,7 @@ import { timeAgo, timeUntil } from "@/lib/time";
 const CLOCK_MS = 30_000;
 
 const smallPrimary =
-  "rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-lg bg-stage px-3 py-1.5 text-xs font-medium text-white transition hover:bg-stage-hover disabled:cursor-not-allowed disabled:opacity-60";
 const smallSecondary =
   "rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition hover:bg-white/5 hover:text-zinc-100";
 

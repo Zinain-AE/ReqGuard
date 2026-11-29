@@ -8,6 +8,7 @@ import { getHealth, getMe, listProjects, logout, type Project, type User } from 
 import { useUnseenAnswers } from "@/lib/newAnswers";
 import { useUnseenMessages } from "@/lib/newMessages";
 import { readSelected, setSelectedProject, useSelectedProject } from "@/lib/selectedProject";
+import { stageForPath, stageVars } from "@/lib/stages";
 
 // Navigation follows the requirement lifecycle: collect → refine → deliver → trace
 const GROUPS = [
@@ -63,14 +64,19 @@ export default function TopBar() {
         <nav aria-label="Main" className="flex min-w-0 flex-1 overflow-x-auto">
           <div className="mx-auto flex items-stretch">
             {GROUPS.map((group, gi) => (
-              <div key={group.label} className="flex items-stretch">
+              // Each group shows its lifecycle stage colours (lib/stages.ts)
+              <div
+                key={group.label}
+                className="flex items-stretch"
+                style={stageVars(stageForPath(group.links[0].href))}
+              >
                 {gi > 0 && (
                   <span aria-hidden="true" className="flex items-end px-2 pb-2 text-xs text-line-strong">
                     →
                   </span>
                 )}
                 <div className="flex flex-col justify-end">
-                  <span className="px-2 pt-1.5 text-[10px] font-medium tracking-[0.12em] text-muted uppercase">
+                  <span className="px-2 pt-1.5 text-[10px] font-semibold tracking-[0.12em] text-stage uppercase">
                     {group.label}
                   </span>
                   <div className="flex">
@@ -88,16 +94,16 @@ export default function TopBar() {
                           key={link.href}
                           href={link.href}
                           aria-current={active ? "page" : undefined}
-                          className={`flex items-center gap-1 border-b-2 px-2 pt-0.5 pb-2 text-sm whitespace-nowrap ${
+                          className={`flex items-center gap-1 rounded-t-sm border-b-2 px-2 pt-0.5 pb-2 text-sm whitespace-nowrap text-stage ${
                             active
-                              ? "border-accent font-semibold text-ink"
-                              : "border-transparent text-ink-2 hover:border-line-strong hover:text-ink"
+                              ? "border-stage bg-stage-tint font-semibold"
+                              : "border-transparent hover:border-stage/40 hover:bg-stage-tint/60"
                           }`}
                         >
                           {link.label}
                           {badge > 0 && (
                             <span
-                              className="font-mono text-xs font-medium text-accent"
+                              className="font-mono text-xs font-semibold text-stage"
                               title={link.href === "/messages" ? "New messages from auto-sync" : "New client answers"}
                             >
                               {badge > 99 ? "99+" : badge}

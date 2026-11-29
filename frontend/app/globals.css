@@ -264,6 +264,12 @@
 @theme inline {
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Lifecycle stage colours: values come from lib/stages.ts (stageVars); outside a stage, the brand blue */
+  --color-stage: var(--stage-accent, var(--color-accent));
+  --color-stage-hover: var(--stage-accent-hover, var(--color-accent-hover));
+  --color-stage-tint: var(--stage-tint, var(--color-accent-soft));
+  --color-stage-wash: var(--stage-wash, var(--color-canvas));
 }
 
 :root {
@@ -276,16 +282,25 @@ body {
   font-family: var(--font-plex-sans), system-ui, sans-serif;
 }
 
-/* Faint dot-grid "paper" behind page content only (panels stay plain white) */
+/* Faint dot-grid "paper" on the stage wash, behind page content only (panels stay plain white) */
 .paper {
-  background-color: var(--color-canvas);
+  background-color: var(--stage-wash, var(--color-canvas));
   background-image: radial-gradient(rgb(26 26 26 / 0.07) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 /*
+ * Page header band: the stage tint across the full window width, ending in a 1px rule. A border-image outset
+ * paints past the content column without widening the page (no horizontal scroll).
+ */
+.stage-band {
+  border-image: linear-gradient(to bottom, var(--color-stage-tint) calc(100% - 1px), var(--color-line) 0) fill 0 //
+    0 100vmax;
+}
+
+/*
  * Bridge overrides (temporary, unlayered so they win over utilities):
- * - white is remapped to ink above, but text-white is only used on solid blue buttons, so keep it white;
+ * - white is remapped to ink above, but text-white is only used on solid accent buttons, so keep it white;
  * - no pills: rounded-full becomes a small radius (dots up to 12px still render round);
  * - date inputs that asked for the old dark scheme get light pickers.
  */

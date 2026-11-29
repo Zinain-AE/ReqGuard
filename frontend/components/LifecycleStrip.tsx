@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getProjectSummary, type ProjectSummary } from "@/lib/api";
 import { useSelectedProject } from "@/lib/selectedProject";
+import { stageForPath, stageVars } from "@/lib/stages";
 
 type Step = { key: keyof Omit<ProjectSummary, "project_id" | "last_activity">; label: string; href: string };
 
@@ -38,7 +39,7 @@ export default function LifecycleStrip() {
   const current = summary && String(summary.project_id) === projectId ? summary : null;
 
   return (
-    <div className="border-b border-line bg-panel/70">
+    <div className="border-b border-line bg-panel">
       <LifecycleCounts
         summary={current}
         activeHref={pathname}
@@ -49,7 +50,7 @@ export default function LifecycleStrip() {
   );
 }
 
-// The counts as a row of links; also used on the project cards
+// The counts as a row of chips in their stage colours (lib/stages.ts); also used on the project cards
 export function LifecycleCounts({
   summary,
   activeHref,
@@ -64,34 +65,33 @@ export function LifecycleCounts({
   linked?: boolean;
 }) {
   return (
-    <ol aria-label={label} className={`flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-2 ${className}`}>
+    <ol aria-label={label} className={`flex flex-wrap items-center gap-x-1 gap-y-1 text-xs ${className}`}>
       {LIFECYCLE_STEPS.map((step, i) => {
         const value = summary ? summary[step.key] : null;
         const active = activeHref !== undefined && activeHref.startsWith(step.href) && step.key !== "approved";
         const content = (
           <>
-            <span className={`font-mono tabular-nums ${value ? "font-medium text-ink" : "text-muted"}`}>
-              {value ?? "–"}
-            </span>{" "}
-            {step.label}
+            <span className="font-mono font-semibold tabular-nums">{value ?? "–"}</span> {step.label}
           </>
         );
+        const chip = "rounded-sm border bg-stage-tint px-1.5 py-0.5 text-stage";
         return (
-          <li key={step.key} className="flex items-center gap-1.5">
+          <li key={step.key} className="flex items-center gap-1" style={stageVars(stageForPath(step.href))}>
             {i > 0 && (
-              <span aria-hidden="true" className="text-line-strong">
+              <span aria-hidden="true" className="px-0.5 text-muted">
                 →
               </span>
             )}
             {linked ? (
               <Link
                 href={step.href}
-                className={`rounded-sm px-1 py-0.5 hover:bg-subtle hover:text-ink ${active ? "text-accent" : ""}`}
+                aria-current={active ? "page" : undefined}
+                className={`${chip} ${active ? "border-stage font-semibold" : "border-transparent hover:border-stage/40"}`}
               >
                 {content}
               </Link>
             ) : (
-              <span className="px-1 py-0.5">{content}</span>
+              <span className={`${chip} border-transparent`}>{content}</span>
             )}
           </li>
         );
