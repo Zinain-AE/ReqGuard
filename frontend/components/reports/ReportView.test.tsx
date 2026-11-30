@@ -44,6 +44,7 @@ function report(overrides: Partial<ReleaseReport> = {}): ReleaseReport {
         requirements: { total: 4, by_status: { accepted: 3, suggested: 1 }, approved: 3 },
         coverage: { total: 3, counts: { code_and_tests: 2, code_only: 1 } },
         findings: { open: { high: 1, medium: 0, low: 2 }, acknowledged: { high: 0, medium: 1, low: 0 }, dismissed: 0 },
+        requirement_findings: { open: { high: 1, medium: 2, low: 0 }, high_requirements: ["REQ-019"] },
         clarifications: { total: 2, answered: 1, unanswered: 1 },
         tasks: { total: 3, by_status: { done: 1, assigned: 2 } },
       },
@@ -113,7 +114,8 @@ test("the AI summary is marked as a suggestion", () => {
 test("tiles, sections, range and export links", () => {
   const html = renderToStaticMarkup(<ReportView projectId="1" report={report()} />);
   assert.match(html, />3\/4</); // approved of total
-  assert.match(html, />1 \/ 0 \/ 2</); // open H / M / L
+  assert.match(html, />1 \/ 0 \/ 2</); // code findings H / M / L
+  assert.match(html, /Code findings H \/ M \/ L/);
   assert.match(html, /possible test gap/);
   assert.match(html, /Recommended check: <\/span>Check that a test covers app\/broken.py\./);
   assert.match(html, /tests\/test_auth.py::test_login/);
@@ -125,6 +127,31 @@ test("tiles, sections, range and export links", () => {
   assert.ok(html.includes(`href="${reportExportUrl("1", 12, "pdf")}"`));
   assert.ok(html.includes(`href="${reportExportUrl("1", 12, "csv")}"`));
   assert.equal(reportExportUrl("1", 12, "pdf"), "/api/backend/projects/1/reports/12/export.pdf");
+});
+
+test("requirement findings are counted apart from code findings", () => {
+  const nr2 = report({
+    reasons: [
+      { rule: "NR-2", level: "not_ready", text: "Approved requirement(s) with an open high-severity requirement finding: REQ-019." },
+    ],
+  });
+  nr2.content = {
+    ...nr2.content,
+    findings: [],
+    summary: { ...nr2.content.summary, findings: { open: { high: 0, medium: 0, low: 0 }, acknowledged: {}, dismissed: 0 } },
+  };
+  const html = renderToStaticMarkup(<ReportView projectId="1" report={nr2} />);
+  assert.match(html, />0 \/ 0 \/ 0<\/span>[\s\S]*Code findings H \/ M \/ L/);
+  assert.match(html, />1 \/ 2 \/ 0<\/span>[\s\S]*Requirement findings H \/ M \/ L/);
+  assert.match(html, /open high-severity requirement finding: REQ-019/);
+  assert.match(html, /With a high one:[\s\S]*>REQ-019</);
+  assert.match(html, /href="\/requirements"/);
+
+  const older = report();
+  older.content = { ...older.content, summary: { ...older.content.summary, requirement_findings: null } };
+  const oldHtml = renderToStaticMarkup(<ReportView projectId="1" report={older} />);
+  assert.match(oldHtml, />—<\/span>[\s\S]*Requirement findings H \/ M \/ L/);
+  assert.match(oldHtml, /Not counted in this report/);
 });
 
 test("a report without findings still says it is not proof of safety", () => {
@@ -154,6 +181,7 @@ test("past reports list the verdict, trigger and range", () => {
           pr_number: 7,
           open_high: 0,
           open_medium: 2,
+          requirement_high: 1,
           approved: 3,
         },
       ]}
@@ -162,5 +190,6 @@ test("past reports list the verdict, trigger and range", () => {
   assert.match(html, /Needs attention/);
   assert.match(html, /GitHub Actions · PR #7/);
   assert.match(html, /bbbbbbb\.\.aaaaaaa/);
+  assert.match(html, /Code H 0 · M 2 · Req\. H 1/);
   assert.match(html, /aria-current="true"/);
 });

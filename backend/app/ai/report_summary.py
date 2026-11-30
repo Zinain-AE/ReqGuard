@@ -31,8 +31,11 @@ def summary_variables(content: ReportContent, verdict: str, reasons: list[Reason
         "counts": {
             "approved_requirements": s.requirements.approved,
             "coverage_of_approved": s.coverage.counts,
-            "open_findings_by_severity": s.findings.open,
-            "acknowledged_findings_by_severity": s.findings.acknowledged,
+            "open_code_findings_by_severity": s.findings.open,
+            "acknowledged_code_findings_by_severity": s.findings.acknowledged,
+            "open_requirement_findings_on_approved_requirements": (
+                s.requirement_findings.open if s.requirement_findings else "(not counted)"
+            ),
             "unanswered_clarification_questions": s.clarifications.unanswered,
             "tasks_by_status": s.tasks.by_status,
         },

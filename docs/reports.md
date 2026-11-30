@@ -22,9 +22,14 @@ is safe (rule 7).
 
 ## Report contents (FR-17)
 
-- **Summary:** requirements by status, approved count, coverage levels of the approved requirements, findings by
-  severity (open and acknowledged; dismissed counted apart), clarification questions without an answer, tasks by
-  status.
+- **Summary:** requirements by status, approved count, coverage levels of the approved requirements, clarification
+  questions without an answer, tasks by status, and two kinds of findings, always shown apart (page tiles, PDF, CSV,
+  PR comment) so a verdict reason matches the numbers:
+  - **code findings**: change detection findings by severity (open and acknowledged; dismissed counted apart). They
+    drive NR-1, NA-1 and NA-2;
+  - **requirement findings**: open validation findings (vague, missing information, conflict…) on approved
+    requirements by severity, with the codes that have a high one. They drive NR-2. Reports made before this was
+    added show "—" / "not counted".
 - **Details:**
   - approved requirements without tests (coverage "Not started" or "Code only");
   - open and acknowledged findings with their evidence (files, functions, tests) and recommended check;
@@ -38,10 +43,10 @@ The worst rule that fires sets the verdict; every rule that fires is listed as a
 
 | Rule | Verdict | Fires when |
 |---|---|---|
-| NR-1 | Not ready | an open high-severity finding in the compared range |
-| NR-2 | Not ready | an approved requirement has an open high-severity validation finding |
-| NA-1 | Needs attention | a high-severity finding is acknowledged but not dismissed |
-| NA-2 | Needs attention | an open medium-severity finding |
+| NR-1 | Not ready | an open high-severity code finding (change detection) in the compared range |
+| NR-2 | Not ready | an approved requirement has an open high-severity requirement (validation) finding |
+| NA-1 | Needs attention | a high-severity code finding is acknowledged but not dismissed |
+| NA-2 | Needs attention | an open medium-severity code finding |
 | NA-3 | Needs attention | an approved requirement has no linked tests |
 | NA-4 | Needs attention | clarification questions without an answer |
 | NA-5 | Needs attention | no change detection run (no repository, or not analysed) |

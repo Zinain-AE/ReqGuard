@@ -70,6 +70,7 @@ export default function ReportsView({ projectId }: { projectId: string }) {
         pr_number: next.content.range.pr_number,
         open_high: next.content.summary.findings.open.high ?? 0,
         open_medium: next.content.summary.findings.open.medium ?? 0,
+        requirement_high: next.content.summary.requirement_findings?.open.high ?? null,
         approved: next.content.summary.requirements.approved,
       },
       ...(list ?? []).filter((r) => r.id !== next.id),

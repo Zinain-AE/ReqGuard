@@ -48,6 +48,20 @@ def range_text(report: ReportOut) -> str:
     return text
 
 
+def requirement_finding_rows(report: ReportOut) -> list[tuple[str, str]]:
+    """Open validation findings on approved requirements (what verdict rule NR-2 looks at)."""
+    counts = report.content.summary.requirement_findings
+    if counts is None:
+        return [("Requirement findings open", "not counted in this report")]
+    rows = [
+        (f"Requirement findings open: {SEVERITY_LABELS[k]}", str(counts.open.get(k, 0)))
+        for k in ("high", "medium", "low")
+    ]
+    if counts.high_requirements:
+        rows.append(("Approved requirements with a high requirement finding", ", ".join(counts.high_requirements)))
+    return rows
+
+
 def summary_rows(report: ReportOut) -> list[tuple[str, str]]:
     """(label, value) rows shared by the PDF and the CSV."""
     s = report.content.summary
@@ -61,12 +75,16 @@ def summary_rows(report: ReportOut) -> list[tuple[str, str]]:
         ],
         ("Approved requirements", str(req.approved)),
         *[(f"Coverage: {COVERAGE_LABELS.get(k, k)}", str(v)) for k, v in s.coverage.counts.items()],
-        *[(f"Open findings: {SEVERITY_LABELS[k]}", str(s.findings.open.get(k, 0))) for k in ("high", "medium", "low")],
         *[
-            (f"Acknowledged findings: {SEVERITY_LABELS[k]}", str(s.findings.acknowledged.get(k, 0)))
+            (f"Code findings open: {SEVERITY_LABELS[k]}", str(s.findings.open.get(k, 0)))
             for k in ("high", "medium", "low")
         ],
-        ("Dismissed findings", str(s.findings.dismissed)),
+        *[
+            (f"Code findings acknowledged: {SEVERITY_LABELS[k]}", str(s.findings.acknowledged.get(k, 0)))
+            for k in ("high", "medium", "low")
+        ],
+        ("Code findings dismissed", str(s.findings.dismissed)),
+        *requirement_finding_rows(report),
         ("Clarification questions without an answer", str(s.clarifications.unanswered)),
         ("Tasks", str(s.tasks.total)),
         *[(f"Tasks: {TASK_STATUS_LABELS.get(k, k)}", str(v)) for k, v in s.tasks.by_status.items() if v],
@@ -105,7 +123,7 @@ def build_csv(report: ReportOut, at: datetime) -> bytes:
         row(label, value)
     writer.writerow([])
 
-    row("Findings")
+    row("Code findings")
     row("Severity", "Status", "Category", "Title", "Requirement", "Files", "Recommended check", "Note")
     for f in c.findings:
         row(
@@ -199,7 +217,7 @@ def build_pdf(report: ReportOut, at: datetime) -> bytes:
         Paragraph("Summary", heading),
         table(["Item", "Count"], [[_latin(label), value] for label, value in summary_rows(report)], [120, 30]),
         Spacer(1, 4 * mm),
-        Paragraph("Findings", heading),
+        Paragraph("Code findings", heading),
     ]
     if c.findings:
         rows = [
@@ -213,7 +231,20 @@ def build_pdf(report: ReportOut, at: datetime) -> bytes:
         ]
         story.append(table(["Severity", "Finding", "Req.", "Recommended check"], rows, [22, 70, 18, 60]))
     else:
-        story.append(p("No open or acknowledged findings in this range."))
+        story.append(p("No open or acknowledged code findings in this range."))
+    req_counts = c.summary.requirement_findings
+    if req_counts is not None:
+        high = req_counts.high_requirements
+        story += [
+            Spacer(1, 4 * mm),
+            Paragraph("Requirement findings", heading),
+            p(
+                "Open validation findings on approved requirements (high / medium / low): "
+                f"{req_counts.open.get('high', 0)} / {req_counts.open.get('medium', 0)} / "
+                f"{req_counts.open.get('low', 0)}."
+                + (f" With a high one: {_latin(', '.join(high))}. See the Requirements page." if high else "")
+            ),
+        ]
 
     story += [Spacer(1, 4 * mm), Paragraph("Approved requirements without tests", heading)]
     if c.without_tests:

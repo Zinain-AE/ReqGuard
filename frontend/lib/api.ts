@@ -1626,11 +1626,17 @@ export type ReportContent = {
   summary: {
     requirements: { total: number; by_status: Record<string, number>; approved: number };
     coverage: { total: number; counts: Partial<Record<Coverage, number>> };
+    // Code findings from change detection (Step 11)
     findings: {
       open: Partial<Record<FindingSeverity, number>>;
       acknowledged: Partial<Record<FindingSeverity, number>>;
       dismissed: number;
     };
+    // Open validation findings on approved requirements (verdict rule NR-2); null in older reports
+    requirement_findings?: {
+      open: Partial<Record<FindingSeverity, number>>;
+      high_requirements: string[];
+    } | null;
     clarifications: { total: number; answered: number; unanswered: number };
     tasks: { total: number; by_status: Partial<Record<TaskStatus, number>> };
   };
@@ -1683,6 +1689,7 @@ export type ReportListItem = {
   pr_number: number | null;
   open_high: number;
   open_medium: number;
+  requirement_high: number | null;
   approved: number;
 };
 

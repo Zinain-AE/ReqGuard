@@ -229,7 +229,7 @@ def test_ai_summary_is_a_stored_suggestion(client, project, setup, github, llm):
     assert (report["summary_origin"], report["summary_status"]) == ("ai", "suggested")
     sent = llm.report_summary_calls[-1]
     assert sent["verdict"] == "Not ready"
-    assert sent["counts"]["open_findings_by_severity"]["high"] == 1
+    assert sent["counts"]["open_code_findings_by_severity"]["high"] == 1
     assert sent["findings"][0]["requirement"] == "REQ-003"
     assert sent["without_tests"] == ["REQ-003"]
 
@@ -261,7 +261,7 @@ def test_csv_export_has_the_tables(client, project, setup, github):
     lines = text.splitlines()
     assert lines[0] == "Project,Acme Shop"
     assert "Verdict,Not ready" in lines
-    for header in ("Summary", "Findings", "Coverage"):
+    for header in ("Summary", "Code findings", "Coverage"):
         assert header in lines
     assert "Approved requirements,3" in lines
     assert any(line.startswith("High,Open,test_gap,") and "REQ-003" in line for line in lines)
@@ -283,7 +283,7 @@ def test_pdf_export_has_the_key_text(client, project, setup, github):
         "Verdict: Not ready",
         "not proof that the release is safe",
         "Summary (AI suggestion)",
-        "Findings",
+        "Code findings",
         "possible test gap",
         "Approved requirements without tests",
         "REQ-003",
@@ -303,3 +303,67 @@ def test_pdf_handles_non_latin_text(client, make_user, db_session_factory):
         assert db.scalar(select(ReleaseReport.content).where(ReleaseReport.id == report["id"]))["project"]["name"] == (
             "দোকান & <Shop>"
         )
+
+
+# ---------- code findings vs requirement findings ----------
+
+
+def test_requirement_findings_are_counted_apart_from_code_findings(client, project, setup, github, db_session_factory):
+    """A high validation finding on an approved requirement gives Not ready (NR-2) with no code finding: the counts
+    must show it as a requirement finding, so the reason matches the numbers."""
+    from tests.clarify_helpers import add_conflict
+
+    add_conflict(db_session_factory, setup["ids"][0], setup["ids"][1])  # REQ-001, high
+    add_conflict(db_session_factory, setup["ids"][2], setup["ids"][1], severity="medium")  # REQ-003, medium
+    report = generate(client, project)
+    assert report["verdict"] == "not_ready"
+    assert reasons(report)[0] == "NR-2"
+    assert report["reasons"][0]["text"] == "Approved requirement(s) with an open high-severity requirement finding: REQ-001."
+
+    summary = report["content"]["summary"]
+    assert summary["findings"]["open"] == {"low": 0, "medium": 0, "high": 0}  # code findings
+    assert summary["requirement_findings"] == {"open": {"low": 0, "medium": 1, "high": 1}, "high_requirements": ["REQ-001"]}
+    listed = call(client, project, "GET", "/reports").json()[0]
+    assert (listed["open_high"], listed["requirement_high"]) == (0, 1)
+
+    lines = call(client, project, "GET", f"/reports/{report['id']}/export.csv").content.decode("utf-8-sig").splitlines()
+    assert "Code findings open: High,0" in lines
+    assert "Requirement findings open: High,1" in lines
+    assert "Approved requirements with a high requirement finding,REQ-001" in lines
+    assert "Code findings" in lines
+
+    pdf = call(client, project, "GET", f"/reports/{report['id']}/export.pdf").content
+    text = " ".join(" ".join(page.extract_text().split()) for page in PdfReader(io.BytesIO(pdf)).pages)
+    assert "Code findings open: High 0" in text
+    assert "Requirement findings open: High 1" in text
+    assert "Open validation findings on approved requirements (high / medium / low): 1 / 1 / 0." in text
+    assert "With a high one: REQ-001." in text
+
+
+def test_rejected_requirement_findings_are_not_counted(client, project, setup, db_session_factory):
+    from app.models import ValidationFinding
+    from tests.clarify_helpers import add_conflict
+
+    finding_id = add_conflict(db_session_factory, setup["ids"][0], setup["ids"][1])
+    with db_session_factory() as db:
+        db.get(ValidationFinding, finding_id).status = "rejected"
+        db.commit()
+    report = generate(client, project)
+    assert "NR-2" not in reasons(report)
+    assert report["content"]["summary"]["requirement_findings"]["open"]["high"] == 0
+
+
+def test_older_reports_without_requirement_counts_still_open(client, project, setup, db_session_factory):
+    report = generate(client, project)
+    with db_session_factory() as db:
+        row = db.get(ReleaseReport, report["id"])
+        content = dict(row.content)
+        content["summary"] = {k: v for k, v in content["summary"].items() if k != "requirement_findings"}
+        row.content = content
+        db.commit()
+    again = call(client, project, "GET", f"/reports/{report['id']}").json()
+    assert again["content"]["summary"]["requirement_findings"] is None
+    assert call(client, project, "GET", "/reports").json()[0]["requirement_high"] is None
+    lines = call(client, project, "GET", f"/reports/{report['id']}/export.csv").content.decode("utf-8-sig").splitlines()
+    assert "Requirement findings open,not counted in this report" in lines
+    assert call(client, project, "GET", f"/reports/{report['id']}/export.pdf").status_code == 200

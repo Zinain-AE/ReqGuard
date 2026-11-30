@@ -205,3 +205,22 @@ def test_ci_key_lifecycle_and_call(client, project, setup, github, db_session_fa
 def test_ci_key_is_owner_only(client, project, setup, make_user):
     _, other = make_user()
     assert client.post(f"/projects/{project[2]}/reports/ci-key", headers=other).status_code == 404
+
+
+def test_comment_shows_code_and_requirement_findings_apart(client, project, setup, github, db_session_factory):
+    from tests.clarify_helpers import add_conflict
+
+    rids = [r for (r,) in db_session_factory().execute(select(RequirementVersion.requirement_id).distinct())]
+    add_conflict(db_session_factory, min(rids), max(rids))  # REQ-001: high requirement finding
+    ok(post_pull(client, project, 7))
+    body = github.bodies(7)[0]
+    assert "| Code findings (H / M / L) | Requirement findings (H / M / L) |" in body
+    # The PR's untested change is one high code finding; REQ-001 has one high requirement finding
+    assert "| 1 / 0 / 0 | 1 / 0 / 0 |" in body
+    assert "open high-severity requirement finding: REQ-001" in body
+    assert "**Top code findings**" in body
+
+    with db_session_factory() as db:
+        report = report_out(db.scalar(select(ReleaseReport)))
+    report.content.summary.requirement_findings = None  # an older report
+    assert "| 1 / 0 / 0 | - |" in build_comment(report, "https://reqguard.example/reports")

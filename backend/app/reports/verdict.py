@@ -23,10 +23,10 @@ class VerdictRule:
 
 
 VERDICT_RULES = (
-    VerdictRule("NR-1", NOT_READY, "An open high-severity finding in the compared range."),
-    VerdictRule("NR-2", NOT_READY, "An approved requirement has an open high-severity validation finding."),
-    VerdictRule("NA-1", NEEDS_ATTENTION, "A high-severity finding is acknowledged but not dismissed."),
-    VerdictRule("NA-2", NEEDS_ATTENTION, "An open medium-severity finding."),
+    VerdictRule("NR-1", NOT_READY, "An open high-severity code finding in the compared range."),
+    VerdictRule("NR-2", NOT_READY, "An approved requirement has an open high-severity requirement finding."),
+    VerdictRule("NA-1", NEEDS_ATTENTION, "A high-severity code finding is acknowledged but not dismissed."),
+    VerdictRule("NA-2", NEEDS_ATTENTION, "An open medium-severity code finding."),
     VerdictRule("NA-3", NEEDS_ATTENTION, "An approved requirement has no linked tests (Not started or Code only)."),
     VerdictRule("NA-4", NEEDS_ATTENTION, "Clarification questions have no answer yet."),
     VerdictRule("NA-5", NEEDS_ATTENTION, "No change detection run for the report (no repository or not analysed)."),
@@ -77,17 +77,19 @@ def evaluate(facts: VerdictFacts) -> tuple[str, list[Reason]]:
         reasons.append(Reason(rule, RULES_BY_ID[rule].level, text))
 
     if facts.open_high:
-        add("NR-1", f"{_plural(facts.open_high, 'open high-severity finding')} in this range need a check.")
+        add("NR-1", f"{_plural(facts.open_high, 'open high-severity code finding')} in this range to check.")
     if facts.approved_open_high:
         add(
             "NR-2",
-            f"Approved requirement(s) with an open high-severity validation finding: "
+            f"Approved requirement(s) with an open high-severity requirement finding: "
             f"{_codes(facts.approved_open_high)}.",
         )
     if facts.acknowledged_high:
-        add("NA-1", f"{_plural(facts.acknowledged_high, 'high-severity finding')} acknowledged but not resolved.")
+        add(
+            "NA-1", f"{_plural(facts.acknowledged_high, 'high-severity code finding')} acknowledged but not resolved."
+        )
     if facts.open_medium:
-        add("NA-2", f"{_plural(facts.open_medium, 'open medium-severity finding')}.")
+        add("NA-2", f"{_plural(facts.open_medium, 'open medium-severity code finding')}.")
     if facts.approved_without_tests:
         add("NA-3", f"Potential test gap: no linked tests for {_codes(facts.approved_without_tests)}.")
     if facts.unanswered_questions:

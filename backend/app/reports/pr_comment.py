@@ -24,6 +24,8 @@ def build_comment(report: ReportOut, link: str) -> str:
     c = report.content
     s = c.summary
     open_ = s.findings.open
+    req = s.requirement_findings
+    req_cell = f"{req.open.get('high', 0)} / {req.open.get('medium', 0)} / {req.open.get('low', 0)}" if req else "-"
     lines = [
         marker(c.project.id),
         f"### {VERDICT_ICONS[report.verdict]} ReqGuard release readiness: {report.verdict_label}",
@@ -37,15 +39,22 @@ def build_comment(report: ReportOut, link: str) -> str:
         lines.append("- No verdict rule fired.")
     lines += [
         "",
-        "| Approved requirements | Without tests | Open findings (high / medium / low) | Unanswered questions |",
-        "|---|---|---|---|",
+        "| Approved requirements | Without tests | Code findings (H / M / L) | Requirement findings (H / M / L) "
+        "| Unanswered questions |",
+        "|---|---|---|---|---|",
         f"| {s.requirements.approved} | {len(c.without_tests)} | "
-        f"{open_.get('high', 0)} / {open_.get('medium', 0)} / {open_.get('low', 0)} | {s.clarifications.unanswered} |",
+        f"{open_.get('high', 0)} / {open_.get('medium', 0)} / {open_.get('low', 0)} | {req_cell} | "
+        f"{s.clarifications.unanswered} |",
         "",
     ]
     top = c.findings[:TOP_FINDINGS]
     if top:
-        lines += ["**Top findings**", "", "| Severity | Finding | Requirement | Recommended check |", "|---|---|---|---|"]
+        lines += [
+            "**Top code findings**",
+            "",
+            "| Severity | Finding | Requirement | Recommended check |",
+            "|---|---|---|---|",
+        ]
         for f in top:
             lines.append(
                 f"| {SEVERITY_LABELS[f.severity]} ({STATUS_LABELS[f.status].lower()}) | {_cell(f.title)} | "

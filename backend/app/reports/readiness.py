@@ -49,6 +49,7 @@ from app.schemas.reports import (
     ReportRepository,
     ReportSummary,
     RequirementCounts,
+    RequirementFindingCounts,
     TaskCounts,
     UntestedRequirement,
 )
@@ -72,6 +73,17 @@ def _requirement_counts(db: Session, project_id: int, approved: int) -> Requirem
     by_status = {status: 0 for status in REQUIREMENT_STATUSES}
     by_status.update({status: n for status, n in rows})
     return RequirementCounts(total=sum(by_status.values()), by_status=by_status, approved=approved)
+
+
+def _requirement_finding_counts(approved: list[Requirement]) -> RequirementFindingCounts:
+    counts = RequirementFindingCounts(open={s: 0 for s in SEVERITIES})
+    for r in approved:
+        for f in r.findings:
+            if f.status != "rejected":
+                counts.open[f.severity] += 1
+        if r.open_high:
+            counts.high_requirements.append(r.code)
+    return counts
 
 
 def _clarification_counts(db: Session, project_id: int) -> ClarificationCounts:
@@ -213,6 +225,7 @@ def report_content(
         key=lambda f: (_SEVERITY_RANK[f.severity], _STATUS_RANK[f.status], f.id),
     )
     finding_counts = _finding_counts(findings)
+    requirement_findings = _requirement_finding_counts(approved)
 
     report_range = ReportRange()
     if run is not None and repo is not None:
@@ -246,6 +259,7 @@ def report_content(
             requirements=_requirement_counts(db, project.id, len(approved)),
             coverage=CoverageCounts(total=matrix.summary.total, counts=matrix.summary.counts),
             findings=finding_counts,
+            requirement_findings=requirement_findings,
             clarifications=_clarification_counts(db, project.id),
             tasks=_task_counts(db, project.id),
         ),
@@ -260,7 +274,7 @@ def report_content(
         acknowledged_high=finding_counts.acknowledged["high"],
         open_medium=finding_counts.open["medium"],
         approved=len(approved),
-        approved_open_high=[r.code for r in approved if r.open_high],
+        approved_open_high=list(requirement_findings.high_requirements),
         approved_without_tests=[u.code for u in without_tests],
         unanswered_questions=content.summary.clarifications.unanswered,
         has_run=run is not None,
@@ -334,6 +348,7 @@ def report_list_item(report: ReleaseReport) -> ReportListItem:
     content = report.content or {}
     summary = content.get("summary") or {}
     open_counts = (summary.get("findings") or {}).get("open") or {}
+    requirement_findings = summary.get("requirement_findings")
     return ReportListItem(
         id=report.id,
         created_at=report.created_at,
@@ -345,5 +360,6 @@ def report_list_item(report: ReleaseReport) -> ReportListItem:
         pr_number=report.pr_number,
         open_high=open_counts.get("high", 0),
         open_medium=open_counts.get("medium", 0),
+        requirement_high=(requirement_findings.get("open") or {}).get("high", 0) if requirement_findings else None,
         approved=(summary.get("requirements") or {}).get("approved", 0),
     )

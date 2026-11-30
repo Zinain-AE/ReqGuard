@@ -62,6 +62,15 @@ class FindingCounts(BaseModel):
     dismissed: int = 0
 
 
+class RequirementFindingCounts(BaseModel):
+    """Open validation findings (vague, missing information, conflict...) on approved requirements: the findings
+    verdict rule NR-2 looks at. Kept apart from the code findings of change detection."""
+
+    open: dict[str, int] = Field(default_factory=dict)
+    # Approved requirements with an open high-severity one
+    high_requirements: list[str] = Field(default_factory=list)
+
+
 class ClarificationCounts(BaseModel):
     total: int = 0
     answered: int = 0
@@ -76,7 +85,10 @@ class TaskCounts(BaseModel):
 class ReportSummary(BaseModel):
     requirements: RequirementCounts = Field(default_factory=RequirementCounts)
     coverage: CoverageCounts = Field(default_factory=CoverageCounts)
+    # Code findings from change detection (Step 11)
     findings: FindingCounts = Field(default_factory=FindingCounts)
+    # None in reports made before these were counted
+    requirement_findings: RequirementFindingCounts | None = None
     clarifications: ClarificationCounts = Field(default_factory=ClarificationCounts)
     tasks: TaskCounts = Field(default_factory=TaskCounts)
 
@@ -176,6 +188,8 @@ class ReportListItem(BaseModel):
     pr_number: int | None
     open_high: int
     open_medium: int
+    # Open high requirement (validation) findings on approved requirements; None in older reports
+    requirement_high: int | None = None
     approved: int
 
 

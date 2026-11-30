@@ -105,6 +105,7 @@ export default function ReportView({ projectId, report }: { projectId: string; r
   const repoUrl = c.repository?.url;
   const open = s.findings.open;
   const acknowledged = (s.findings.acknowledged.high ?? 0) + (s.findings.acknowledged.medium ?? 0) + (s.findings.acknowledged.low ?? 0);
+  const req = s.requirement_findings ?? null;
 
   return (
     <div className="space-y-6">
@@ -177,8 +178,13 @@ export default function ReportView({ projectId, report }: { projectId: string; r
       <div className="flex flex-wrap gap-2">
         <Tile value={`${s.requirements.approved}/${s.requirements.total}`} label="Approved requirements" tone="stage" />
         <Tile value={c.without_tests.length} label="Approved without tests" tone={c.without_tests.length ? "warning" : "success"} />
-        <Tile value={`${open.high ?? 0} / ${open.medium ?? 0} / ${open.low ?? 0}`} label="Open findings H / M / L" tone={open.high ? "danger" : open.medium ? "warning" : "neutral"} />
-        <Tile value={acknowledged} label="Acknowledged findings" />
+        <Tile value={`${open.high ?? 0} / ${open.medium ?? 0} / ${open.low ?? 0}`} label="Code findings H / M / L" tone={open.high ? "danger" : open.medium ? "warning" : "neutral"} />
+        <Tile
+          value={req ? `${req.open.high ?? 0} / ${req.open.medium ?? 0} / ${req.open.low ?? 0}` : "—"}
+          label="Requirement findings H / M / L"
+          tone={req?.open.high ? "danger" : req?.open.medium ? "warning" : "neutral"}
+        />
+        <Tile value={acknowledged} label="Acknowledged code findings" />
         <Tile value={s.clarifications.unanswered} label="Unanswered questions" tone={s.clarifications.unanswered ? "warning" : "neutral"} />
         <Tile value={`${s.tasks.by_status.done ?? 0}/${s.tasks.total}`} label="Tasks done" />
       </div>
@@ -201,10 +207,10 @@ export default function ReportView({ projectId, report }: { projectId: string; r
       </section>
 
       <section>
-        <h2 className={HEADING}>Findings ({c.findings.length})</h2>
+        <h2 className={HEADING}>Code findings ({c.findings.length})</h2>
         {c.findings.length === 0 ? (
           <p className="text-sm text-ink-2">
-            No open or acknowledged findings in this range. That does not mean the release is safe.
+            No open or acknowledged code findings in this range. That does not mean the release is safe.
           </p>
         ) : (
           <>
@@ -221,6 +227,31 @@ export default function ReportView({ projectId, report }: { projectId: string; r
               , then generate a new report.
             </p>
           </>
+        )}
+      </section>
+
+      <section>
+        <h2 className={HEADING}>Requirement findings</h2>
+        {req === null ? (
+          <p className="text-sm text-ink-2">Not counted in this report (made before requirement findings were shown).</p>
+        ) : (
+          <div className={`${cardClass} space-y-1.5 p-3 text-sm text-ink`}>
+            <p>
+              Open validation findings on approved requirements (vague, missing information, conflict…): high{" "}
+              {req.open.high ?? 0}, medium {req.open.medium ?? 0}, low {req.open.low ?? 0}.
+            </p>
+            {req.high_requirements.length > 0 && (
+              <p className="flex flex-wrap items-center gap-1.5">
+                With a high one:
+                {req.high_requirements.map((code) => (
+                  <IdTag key={code}>{code}</IdTag>
+                ))}
+                <Link href="/requirements" className="text-stage hover:underline">
+                  Review on the Requirements page
+                </Link>
+              </p>
+            )}
+          </div>
         )}
       </section>
 

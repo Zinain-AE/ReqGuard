@@ -54,8 +54,11 @@ export function PastReports({
                   {r.pr_number ? ` · PR #${r.pr_number}` : ""}
                 </span>
                 <span className="block font-mono text-xs text-ink-2">
-                  {r.head_sha ? `${r.base_sha ? `${shortSha(r.base_sha)}..` : ""}${shortSha(r.head_sha)}` : "no commits"} ·
-                  H {r.open_high} · M {r.open_medium}
+                  {r.head_sha ? `${r.base_sha ? `${shortSha(r.base_sha)}..` : ""}${shortSha(r.head_sha)}` : "no commits"}
+                </span>
+                <span className="block text-xs text-ink-2">
+                  Code H {r.open_high} · M {r.open_medium}
+                  {r.requirement_high !== null && ` · Req. H ${r.requirement_high}`}
                 </span>
               </button>
             </li>
