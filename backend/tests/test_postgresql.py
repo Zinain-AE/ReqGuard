@@ -620,6 +620,90 @@ def test_drift_flow_on_postgresql(pg, client, make_user, fake_models):
     assert rows["REQ-001"]["drift"] is None and rows["REQ-002"]["drift"]["severity"] == "medium"
 
 
+def test_report_flow_on_postgresql(pg, client, make_user, fake_models, monkeypatch):
+    """Analyse, push an untested change, generate a report (Not ready), export the PDF, check the stored snapshot,
+    then report on a pull request twice: one comment, edited on the second run. GitHub is faked with respx."""
+    import io
+
+    import respx
+    from pypdf import PdfReader
+    from sqlalchemy import select, update
+
+    from app.core.config import settings
+    from app.models import ReleaseReport, ReportPrComment, RequirementApproval
+    from tests.case_helpers import seed_approved
+    from tests.report_helpers import UNTESTED_CHANGE, FakePullRequests
+    from tests.trace_helpers import RESET, SALES, SIGN_IN, T0, embed_by_topic
+
+    monkeypatch.setattr(settings, "github_token", "ghp_test_token")
+    _, headers = make_user()
+    project = client.post("/projects", json={"name": "PG report"}, headers=headers).json()
+    base = f"/projects/{project['id']}"
+    app.dependency_overrides[get_optional_llm_client] = lambda: None
+    embed_by_topic(fake_models)
+
+    def session_factory():
+        return nullcontext(pg)
+
+    owner = (headers, base, project["id"])
+    rids = [seed_approved(client, owner, session_factory, s) for s in (SIGN_IN, RESET, SALES)]
+    pg.execute(
+        update(RequirementApproval)
+        .where(RequirementApproval.requirement_id.in_(rids))
+        .values(approved_at=T0 - timedelta(days=1))
+    )
+    pg.flush()
+
+    with respx.mock(assert_all_called=False) as router:
+        github = FakePullRequests(router)
+        assert client.put(f"{base}/repo", json={"repository": "acme/shop"}, headers=headers).status_code == 200
+        assert client.post(f"{base}/repo/analyze", headers=headers).status_code == 200
+        github.push("Finish the export (REQ-003)", ["app/broken.py"], extra=UNTESTED_CHANGE)
+        analysed = client.post(f"{base}/repo/analyze", headers=headers)
+        assert analysed.status_code == 200 and analysed.json()["drift_high"] == 1
+
+        res = client.post(f"{base}/reports", json={}, headers=headers)
+        assert res.status_code == 200, res.text
+        report = res.json()
+        assert report["verdict"] == "not_ready"
+        assert [r["rule"] for r in report["reasons"]] == ["NR-1", "NA-3"]
+        assert report["content"]["findings"][0]["requirement_code"] == "REQ-003"
+        assert report["content"]["summary"]["coverage"]["counts"]["code_only"] == 1
+
+        # Stored as a jsonb snapshot that reads back the same
+        stored = pg.get(ReleaseReport, report["id"])
+        assert stored.content == report["content"] and stored.reasons[0]["rule"] == "NR-1"
+        assert pg.scalar(text("SELECT jsonb_typeof(content) FROM release_reports WHERE id = :id"), {"id": stored.id}) == (
+            "object"
+        )
+        again = client.get(f"{base}/reports/{report['id']}", headers=headers).json()
+        assert again["content"] == report["content"]
+
+        pdf = client.get(f"{base}/reports/{report['id']}/export.pdf", headers=headers)
+        assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+        pdf_text = " ".join(" ".join(p.extract_text().split()) for p in PdfReader(io.BytesIO(pdf.content)).pages)
+        assert "Verdict: Not ready" in pdf_text and "not proof that the release is safe" in pdf_text
+
+        # Pull request: first run posts, second run edits the same comment
+        head = github.open_pull(5, {"app/broken.py": "# REQ-003\ndef ok():\n    return 1\n"})
+        first = client.post(f"{base}/reports/pull-request", json={"pr_number": 5}, headers=headers)
+        assert first.status_code == 200, first.text
+        second = client.post(f"{base}/reports/pull-request", json={"pr_number": 5}, headers=headers)
+        assert second.status_code == 200, second.text
+        assert (first.json()["updated"], second.json()["updated"]) == (False, True)
+        assert github.create_route.call_count == 1 and github.update_route.call_count == 1
+        assert len(github.bodies(5)) == 1 and "ReqGuard release readiness" in github.bodies(5)[0]
+
+    pr_report = second.json()["report"]
+    assert pr_report["trigger"] == "pr" and pr_report["content"]["range"]["head_sha"] == head
+    comment = pg.scalar(select(ReportPrComment).where(ReportPrComment.pr_number == 5))
+    assert comment.report_id == pr_report["id"] and comment.github_comment_id == 9001
+    listed = client.get(f"{base}/reports", headers=headers).json()
+    assert [r["id"] for r in listed][:1] == [pr_report["id"]] and len(listed) == 3
+    # The default branch's analysis is untouched by the pull request runs
+    assert client.get(f"{base}/analysis", headers=headers).json()["repo"]["head_sha"] == github.head
+
+
 def test_trace_flow_on_postgresql(pg, client, make_user, fake_models):
     """Connect, analyse (fake GitHub), explicit + unchecked AI links with pgvector embeddings, confirm, CSV."""
     import respx
