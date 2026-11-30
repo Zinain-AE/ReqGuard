@@ -45,7 +45,7 @@ const HEADING = "mb-2 font-mono text-[11px] font-medium tracking-wider text-ink-
 const SEVERITIES: FindingSeverity[] = ["high", "medium", "low"];
 type StatusFilter = "active" | DriftStatus | "all";
 
-function commitLabel(c: AnalysedCommit) {
+export function commitLabel(c: AnalysedCommit) {
   const when = (c.committed_at ?? c.analyzed_at).slice(0, 10);
   const title = c.title ? ` ${c.title.length > 50 ? `${c.title.slice(0, 50)}…` : c.title}` : "";
   return `${c.sha.slice(0, 7)}${title} (${when})${c.is_head ? " · head" : ""}`;

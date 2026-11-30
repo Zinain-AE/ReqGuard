@@ -1488,7 +1488,7 @@ export type AnalysisRun = {
   head_sha: string;
   base_title: string | null;
   head_title: string | null;
-  trigger: "analyze" | "manual";
+  trigger: "analyze" | "manual" | "pr";
   created_at: string;
   updated_at: string;
   repo_url: string;
@@ -1574,6 +1574,166 @@ export function saveAnalysisSettings(projectId: number | string, settings: RuleS
     method: "PUT",
     body: json(settings),
   });
+}
+
+// ---------- Release readiness reports (Step 12) ----------
+
+export const VERDICTS = ["not_ready", "needs_attention", "ready_to_review"] as const;
+export type Verdict = (typeof VERDICTS)[number];
+export const VERDICT_LABELS: Record<Verdict, string> = {
+  not_ready: "Not ready",
+  needs_attention: "Needs attention",
+  ready_to_review: "Ready to review",
+};
+export type ReportTrigger = "manual" | "pr" | "ci";
+export const REPORT_TRIGGER_LABELS: Record<ReportTrigger, string> = {
+  manual: "Reports page",
+  pr: "Pull request",
+  ci: "GitHub Actions",
+};
+
+export type VerdictReason = { rule: string; level: Verdict; text: string };
+
+export type ReportFinding = {
+  id: number;
+  severity: FindingSeverity;
+  status: DriftStatus;
+  category: DriftCategory;
+  rule: string;
+  title: string;
+  message: string;
+  recommended_check: string;
+  requirement_code: string | null;
+  files: ChangedFile[];
+  functions: ChangedFunction[];
+  tests: { key: string; changed: boolean }[];
+  note: string | null;
+};
+
+export type ReportContent = {
+  project: { id: number; name: string };
+  repository: { full_name: string; url: string; default_branch: string } | null;
+  range: {
+    run_id: number | null;
+    base_sha: string | null;
+    head_sha: string | null;
+    base_title: string | null;
+    head_title: string | null;
+    pr_number: number | null;
+    pr_title: string | null;
+    pr_url: string | null;
+  };
+  summary: {
+    requirements: { total: number; by_status: Record<string, number>; approved: number };
+    coverage: { total: number; counts: Partial<Record<Coverage, number>> };
+    findings: {
+      open: Partial<Record<FindingSeverity, number>>;
+      acknowledged: Partial<Record<FindingSeverity, number>>;
+      dismissed: number;
+    };
+    clarifications: { total: number; answered: number; unanswered: number };
+    tasks: { total: number; by_status: Partial<Record<TaskStatus, number>> };
+  };
+  without_tests: { code: string; statement: string; coverage: Coverage; reason: string }[];
+  findings: ReportFinding[];
+  coverage: {
+    code: string;
+    statement: string;
+    module: string | null;
+    coverage: Coverage;
+    reason: string;
+    tests: string[];
+    criteria_covered: number;
+    criteria_total: number;
+  }[];
+  impact: {
+    counts: Record<string, number>;
+    files: ChangedFile[];
+    files_total: number;
+    requirements: { code: string; direct: boolean }[];
+    dependency_files: string[];
+  } | null;
+  notices: string[];
+};
+
+export type ReleaseReport = {
+  id: number;
+  created_at: string;
+  created_by: string | null;
+  trigger: ReportTrigger;
+  verdict: Verdict;
+  verdict_label: string;
+  reasons: VerdictReason[];
+  disclaimer: string;
+  // AI suggestion written from the stored findings only
+  summary_text: string | null;
+  summary_origin: string | null;
+  summary_status: string | null;
+  content: ReportContent;
+};
+
+export type ReportListItem = {
+  id: number;
+  created_at: string;
+  trigger: ReportTrigger;
+  verdict: Verdict;
+  verdict_label: string;
+  base_sha: string | null;
+  head_sha: string | null;
+  pr_number: number | null;
+  open_high: number;
+  open_medium: number;
+  approved: number;
+};
+
+export type PullRequestReport = { report: ReleaseReport; pr_url: string; comment_url: string; updated: boolean };
+
+export type CiKeyStatus = {
+  exists: boolean;
+  hint: string | null;
+  created_at: string | null;
+  last_used_at: string | null;
+};
+
+export function listReports(projectId: number | string) {
+  return apiFetch<ReportListItem[]>(`/projects/${projectId}/reports`);
+}
+
+export function getReport(projectId: number | string, reportId: number) {
+  return apiFetch<ReleaseReport>(`/projects/${projectId}/reports/${reportId}`);
+}
+
+// No range: the current change detection run. With a range: those two analysed commits are compared again.
+export function generateReport(projectId: number | string, baseSha?: string | null, headSha?: string | null) {
+  return apiFetch<ReleaseReport>(`/projects/${projectId}/reports`, {
+    method: "POST",
+    body: json({ base_sha: baseSha || null, head_sha: headSha || null }),
+  });
+}
+
+export function reportPullRequest(projectId: number | string, prNumber: number) {
+  return apiFetch<PullRequestReport>(`/projects/${projectId}/reports/pull-request`, {
+    method: "POST",
+    body: json({ pr_number: prNumber }),
+  });
+}
+
+// A plain link: the browser downloads the file through the same-origin backend route
+export function reportExportUrl(projectId: number | string, reportId: number, format: "csv" | "pdf") {
+  return `/api/backend/projects/${projectId}/reports/${reportId}/export.${format}`;
+}
+
+export function getCiKey(projectId: number | string) {
+  return apiFetch<CiKeyStatus>(`/projects/${projectId}/reports/ci-key`);
+}
+
+// The key is in this answer only; ReqGuard keeps a hash
+export function createCiKey(projectId: number | string) {
+  return apiFetch<CiKeyStatus & { key: string }>(`/projects/${projectId}/reports/ci-key`, { method: "POST" });
+}
+
+export function deleteCiKey(projectId: number | string) {
+  return apiFetch<void>(`/projects/${projectId}/reports/ci-key`, { method: "DELETE" });
 }
 
 // ---------- The client's clarification page (no login) ----------
