@@ -202,7 +202,7 @@ def refresh_snapshot(db: Session, snapshot: RepoSnapshot, gh: GitHubClient) -> N
     db.expire(snapshot, ["files"])
 
 
-def _store_snapshot(db: Session, repo: Repository, gh: GitHubClient, head: str) -> RepoSnapshot:
+def store_snapshot(db: Session, repo: Repository, gh: GitHubClient, head: str) -> RepoSnapshot:
     snapshot = db.scalar(
         select(RepoSnapshot).where(RepoSnapshot.repository_id == repo.id, RepoSnapshot.commit_sha == head)
     )
@@ -256,6 +256,20 @@ def detect_changes(
     return run_detection(db, project_id, repo, base, head, trigger, user_id, run_notices)
 
 
+def analyze_range(
+    db: Session, project_id: int, repo: Repository, gh: GitHubClient, base_sha: str, head_sha: str
+) -> AnalysisRun:
+    """Step 12: change detection for a pull request. Downloads and parses its base and head commits when they have
+    not been analysed (one tarball each), then compares them. The repository's analysed head, its commits and its
+    trace links stay as they are. The caller commits."""
+    store_snapshot(db, repo, gh, base_sha)
+    if head_sha != base_sha:
+        store_snapshot(db, repo, gh, head_sha)
+    db.flush()
+    base, head = snapshot_by_sha(db, repo, base_sha), snapshot_by_sha(db, repo, head_sha)
+    return run_detection(db, project_id, repo, base, head, "pr")
+
+
 def analyze(db: Session, project_id: int, repo: Repository, gh: GitHubClient, llm: LLMClient | None) -> AnalysisResult:
     """Fetch what is new, store it, recover links, run change detection (Step 11) and remember the result. Commits."""
     notices: list[str] = []
@@ -265,7 +279,7 @@ def analyze(db: Session, project_id: int, repo: Repository, gh: GitHubClient, ll
     new_commits, files_pending = _store_commits(db, repo, gh, notices)
     pulls_updated = _store_pulls(db, repo, gh)
     repo.branches = [{"name": name, "sha": sha} for name, sha in gh.list_branches()]
-    snapshot = _store_snapshot(db, repo, gh, head)
+    snapshot = store_snapshot(db, repo, gh, head)
     repo.head_sha = head
     db.flush()
 

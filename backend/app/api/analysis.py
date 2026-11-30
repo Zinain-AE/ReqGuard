@@ -162,20 +162,22 @@ def get_run(run_id: int, project: OwnedProject, db: DbSession) -> RunOut:
     return run_out(db, repo, _run(db, project, run_id))
 
 
-@router.post("/run")
-def run_analysis(body: RunRequest, project: OwnedProject, db: DbSession, user: CurrentUser) -> RunOut:
-    """Compare two analysed commits (default: the previous analysis with the head). No GitHub request, except to
-    read again a commit analysed before change detection existed."""
-    repo = require_repo(db, project)
+def compare_commits(
+    db: Session, project: Project, repo: Repository, base_sha: str | None, head_sha: str | None, user_id: int | None
+) -> AnalysisRun:
+    """Run change detection for two analysed commits (default: the previous analysis with the head). No GitHub
+    request, except to read again a commit analysed before change detection existed. The caller commits.
+
+    Also used by the Reports page (Step 12) for a report on a chosen range."""
     if repo.head_sha is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Analyse the repository first.")
-    head = snapshot_by_sha(db, repo, body.head_sha or repo.head_sha)
+    head = snapshot_by_sha(db, repo, head_sha or repo.head_sha)
     if head is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose a commit that has been analysed.")
-    if body.base_sha is not None:
-        if body.base_sha == head.commit_sha:
+    if base_sha is not None:
+        if base_sha == head.commit_sha:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose two different commits.")
-        base = snapshot_by_sha(db, repo, body.base_sha)
+        base = snapshot_by_sha(db, repo, base_sha)
         if base is None:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose a commit that has been analysed.")
     else:
@@ -193,18 +195,24 @@ def run_analysis(body: RunRequest, project: OwnedProject, db: DbSession, user: C
             [],
             base_sha=base.commit_sha if base else None,
             trigger="manual",
-            user_id=user.id,
+            user_id=user_id,
         )
 
     try:
         if is_outdated(head) or is_outdated(base):
             with github_client(repo.owner, repo.name) as gh:
-                run = detect(gh)
-        else:
-            run = detect(None)
+                return detect(gh)
+        return detect(None)
     except ConnectorError as exc:
         db.rollback()
         raise _bad_gateway(exc) from None
+
+
+@router.post("/run")
+def run_analysis(body: RunRequest, project: OwnedProject, db: DbSession, user: CurrentUser) -> RunOut:
+    """Compare two analysed commits (default: the previous analysis with the head)."""
+    repo = require_repo(db, project)
+    run = compare_commits(db, project, repo, body.base_sha, body.head_sha, user.id)
     db.commit()
     return run_out(db, repo, run)
 

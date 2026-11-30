@@ -1,7 +1,7 @@
-"""GitHub REST API client for repository analysis (Step 10).
+"""GitHub REST API client for repository analysis (Step 10) and the pull request comment (Step 12).
 
-Only reads: the repository, the head of a branch, commits (with their changed files), pull requests, branches and
-the tarball of one commit. Every request goes through `send()` from app/connectors/http.py (429 retries, clear
+Reads the repository, the head of a branch, commits (with their changed files), pull requests, branches and the
+tarball of one commit. Step 12 adds the only writes: creating and editing ReqGuard's comment on a pull request. Every request goes through `send()` from app/connectors/http.py (429 retries, clear
 errors, no URL or token in messages).
 
 Rate limits: GitHub allows 60 requests per hour without a token and 5000 with one. The client tracks
@@ -23,6 +23,10 @@ from app.connectors.http import MAX_PAGES, TIMEOUT, ConnectorError, download, js
 SERVICE = "GitHub"
 API = "https://api.github.com"
 AUTH_HINT = "Check GITHUB_TOKEN in backend/.env."
+WRITE_HINT = (
+    "Give GITHUB_TOKEN 'Pull requests: Read and write' access to the repository (fine-grained token) or the "
+    "'repo' scope (classic token)."
+)
 # Optional requests (commit file lists) stop when fewer requests than this are left
 RESERVE = 50
 
@@ -82,6 +86,30 @@ class PullInfo:
     head_ref: str
     author: str
     updated_at: datetime | None
+
+
+@dataclass
+class PullRef:
+    """One pull request with the commits a report compares (Step 12)."""
+
+    number: int
+    title: str
+    state: str
+    base_sha: str
+    head_sha: str
+    base_ref: str
+    head_ref: str
+    html_url: str
+
+
+@dataclass
+class Comment:
+    id: int
+    html_url: str
+
+
+class GitHubPermissionError(ConnectorError):
+    """The token may read the repository but not write comments on it."""
 
 
 @dataclass
@@ -180,6 +208,36 @@ class GitHubClient:
             if not url:
                 return
 
+    def _write(self, method: str, path: str, body: dict, allow_missing: bool = False) -> httpx.Response | None:
+        """A POST or PATCH. 403 (and 404 when the item should exist) means the token may not write here."""
+        response = send(
+            self.client,
+            method,
+            API + path,
+            service=SERVICE,
+            auth_hint=AUTH_HINT,
+            allow_status=(401, 403, 404, 422),
+            headers=self.headers,
+            json=body,
+        )
+        self.requests += 1
+        self._track(response)
+        status = response.status_code
+        if status == 404 and allow_missing:
+            return None
+        limited = response.headers.get("X-RateLimit-Remaining") == "0" or "rate limit" in response.text.lower()
+        if status == 403 and limited:
+            raise self._rate_limited()
+        if status in (401, 403, 404):
+            raise GitHubPermissionError(
+                f"The GitHub token cannot write comments on {self.owner}/{self.name}. {WRITE_HINT}"
+            )
+        if status == 422:
+            raise ConnectorError(
+                "GitHub refused the comment (HTTP 422). It may be too long, or the pull request may be locked."
+            )
+        return response
+
     # ---------- reads ----------
 
     def get_repo(self) -> RepoInfo:
@@ -265,6 +323,53 @@ class GitHubClient:
                     )
                 )
         return pulls
+
+    def get_pull(self, number: int) -> PullRef:
+        data = json_body(
+            self._get(
+                f"{self.repo_path}/pulls/{number}",
+                not_found=f"GitHub could not find pull request #{number} in {self.owner}/{self.name}.",
+            ),
+            SERVICE,
+        )
+        base, head = data.get("base") or {}, data.get("head") or {}
+        if not base.get("sha") or not head.get("sha"):
+            raise ConnectorError("GitHub returned a pull request without its commits.")
+        return PullRef(
+            number=int(data.get("number") or number),
+            title=str(data.get("title") or ""),
+            state=str(data.get("state") or "open"),
+            base_sha=str(base["sha"]),
+            head_sha=str(head["sha"]),
+            base_ref=str(base.get("ref") or ""),
+            head_ref=str(head.get("ref") or ""),
+            html_url=str(data.get("html_url") or f"https://github.com/{self.owner}/{self.name}/pull/{number}"),
+        )
+
+    def find_comment(self, number: int, marker: str) -> Comment | None:
+        """The first comment on the pull request whose body contains `marker` (at most 1000 comments)."""
+        for page in self._pages(f"{self.repo_path}/issues/{number}/comments", {"per_page": 100}, max_pages=10):
+            for item in page:
+                if marker in str(item.get("body") or "") and item.get("id"):
+                    return Comment(id=int(item["id"]), html_url=str(item.get("html_url") or ""))
+        return None
+
+    # ---------- writes (Step 12) ----------
+
+    def create_comment(self, number: int, body: str) -> Comment:
+        response = self._write("POST", f"{self.repo_path}/issues/{number}/comments", {"body": body})
+        data = json_body(response, SERVICE)
+        return Comment(id=int(data["id"]), html_url=str(data.get("html_url") or ""))
+
+    def update_comment(self, comment_id: int, body: str) -> Comment | None:
+        """None when the comment no longer exists (someone deleted it)."""
+        response = self._write(
+            "PATCH", f"{self.repo_path}/issues/comments/{comment_id}", {"body": body}, allow_missing=True
+        )
+        if response is None:
+            return None
+        data = json_body(response, SERVICE)
+        return Comment(id=int(data.get("id") or comment_id), html_url=str(data.get("html_url") or ""))
 
     def list_branches(self) -> list[tuple[str, str]]:
         """(name, head sha) of each branch (at most 300)."""

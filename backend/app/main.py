@@ -13,9 +13,11 @@ from app.ai.speech import start_worker
 from app.api import (
     analysis,
     auth,
+    ci,
     clarifications,
     messages,
     projects,
+    reports,
     repos,
     requirements,
     sources,
@@ -73,6 +75,8 @@ app.include_router(tasks.router)
 app.include_router(repos.router)
 app.include_router(trace.router)
 app.include_router(analysis.router)
+app.include_router(reports.router)
+app.include_router(ci.router)
 
 
 @app.get("/health")
