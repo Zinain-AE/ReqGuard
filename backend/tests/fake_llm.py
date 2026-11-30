@@ -57,6 +57,13 @@ class FakeLLM(LLMClient):
         self.default_link_verdict: dict = {"verdict": "link", "confidence": 0.8, "reason": "Fake: the names match."}
         self.verify_link_calls: list[list[dict]] = []
         self.verify_links_fail: Exception | None = None
+        # Report summary (Step 12): the answer to "report_summary"
+        self.report_summary: dict = {
+            "summary": "Fake summary: the rules flag possible gaps.",
+            "not_enough_information": False,
+        }
+        self.report_summary_calls: list[dict] = []
+        self.report_summary_fail: Exception | None = None
 
     def relate(self, older: str, newer: str, relation: str) -> None:
         self.relations[(older, newer)] = relation
@@ -134,7 +141,16 @@ class FakeLLM(LLMClient):
         """(requirement code, item name) of every pair sent to "verify_links"."""
         return [(p["requirement"]["code"], p["item"]["name"]) for call in self.verify_link_calls for p in call]
 
+    def _report_summary(self, variables, schema):
+        self.report_summary_calls.append(variables)
+        if self.report_summary_fail:
+            raise self.report_summary_fail
+        self.last_model = self.model
+        return schema.model_validate(self.report_summary)
+
     def complete_json(self, prompt_name, variables, schema, **options):
+        if prompt_name == "report_summary":
+            return self._report_summary(variables, schema)
         if prompt_name == "verify_links":
             return self._verify_links(variables, schema)
         if prompt_name == "group_names":
