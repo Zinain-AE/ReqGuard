@@ -18,7 +18,16 @@ import {
 } from "@/lib/api";
 
 const HEADING = "mb-2 font-mono text-[11px] font-medium tracking-wider text-ink-2 uppercase";
-const TILE = "flex min-w-36 flex-1 flex-col items-start gap-0.5 rounded-md border border-line bg-stage-tint px-3 py-2 text-sm";
+const TILE = "flex h-full min-w-0 flex-col justify-between gap-1 rounded-md border border-line bg-stage-tint px-3 py-2 text-sm";
+// Same colours as StatusDot (components/ui.tsx), but the label may wrap to a second line
+const DOT: Record<BadgeTone, string> = {
+  neutral: "bg-muted",
+  accent: "bg-accent",
+  stage: "bg-stage",
+  success: "bg-ok",
+  warning: "bg-warn",
+  danger: "bg-danger",
+};
 
 export const VERDICT_STYLE: Record<Verdict, { box: string; text: string; tone: BadgeTone }> = {
   not_ready: { box: "border-danger/30 bg-danger-soft", text: "text-danger", tone: "danger" },
@@ -47,7 +56,10 @@ function Tile({ value, label, tone = "neutral" }: { value: React.ReactNode; labe
   return (
     <div className={TILE}>
       <span className="font-mono text-xl font-semibold text-ink tabular-nums">{value}</span>
-      <StatusDot tone={tone}>{label}</StatusDot>
+      <span className="flex items-start gap-1.5 text-xs leading-snug text-ink-2">
+        <span aria-hidden="true" className={`mt-[0.3rem] h-1.5 w-1.5 shrink-0 rounded-full ${DOT[tone]}`} />
+        <span className="min-w-0 break-words">{label}</span>
+      </span>
     </div>
   );
 }
@@ -175,16 +187,22 @@ export default function ReportView({ projectId, report }: { projectId: string; r
         </section>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      {/* 8 tiles: 2 rows of 4 on wide screens, 4 rows of 2 on phones; every row the same height */}
+      <div className="grid auto-rows-fr grid-cols-2 gap-2 lg:grid-cols-4">
         <Tile value={`${s.requirements.approved}/${s.requirements.total}`} label="Approved requirements" tone="stage" />
+        <Tile
+          value={`${s.coverage.counts.verified ?? 0}/${s.coverage.total}`}
+          label="Verified requirements"
+          tone={s.coverage.counts.verified ? "success" : "neutral"}
+        />
         <Tile value={c.without_tests.length} label="Approved without tests" tone={c.without_tests.length ? "warning" : "success"} />
-        <Tile value={`${open.high ?? 0} / ${open.medium ?? 0} / ${open.low ?? 0}`} label="Code findings H / M / L" tone={open.high ? "danger" : open.medium ? "warning" : "neutral"} />
+        <Tile value={`${open.high ?? 0} / ${open.medium ?? 0} / ${open.low ?? 0}`} label="Code findings H/M/L" tone={open.high ? "danger" : open.medium ? "warning" : "neutral"} />
         <Tile
           value={req ? `${req.open.high ?? 0} / ${req.open.medium ?? 0} / ${req.open.low ?? 0}` : "—"}
-          label="Requirement findings H / M / L"
+          label="Req. findings H/M/L"
           tone={req?.open.high ? "danger" : req?.open.medium ? "warning" : "neutral"}
         />
-        <Tile value={acknowledged} label="Acknowledged code findings" />
+        <Tile value={acknowledged} label="Acknowledged findings" />
         <Tile value={s.clarifications.unanswered} label="Unanswered questions" tone={s.clarifications.unanswered ? "warning" : "neutral"} />
         <Tile value={`${s.tasks.by_status.done ?? 0}/${s.tasks.total}`} label="Tasks done" />
       </div>
