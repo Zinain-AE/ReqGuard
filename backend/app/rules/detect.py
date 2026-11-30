@@ -79,10 +79,13 @@ def find_run(db: Session, repo: Repository, base_sha: str | None, head_sha: str)
 
 
 def current_run(db: Session, repo: Repository | None) -> AnalysisRun | None:
-    """The newest run whose head is the repository's analysed head (else the newest run)."""
+    """The newest run whose head is the repository's analysed head (else the newest run).
+
+    Pull request runs (Step 12, trigger "pr") are left out: they describe a branch, not the default branch.
+    """
     if repo is None:
         return None
-    query = select(AnalysisRun).where(AnalysisRun.repository_id == repo.id)
+    query = select(AnalysisRun).where(AnalysisRun.repository_id == repo.id, AnalysisRun.trigger != "pr")
     order = (AnalysisRun.updated_at.desc(), AnalysisRun.id.desc())
     run = None
     if repo.head_sha:

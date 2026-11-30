@@ -13,6 +13,7 @@ from app.models.embedding import RequirementEmbedding
 from app.models.message import Message
 from app.models.pair_verdict import PairVerdict
 from app.models.project import Project
+from app.models.report import CiKey, ReleaseReport, ReportPrComment
 from app.models.repository import (
     RepoCommit,
     RepoFile,
@@ -36,6 +37,7 @@ __all__ = [
     "AcceptanceCriterionVersion",
     "AnalysisFinding",
     "AnalysisRun",
+    "CiKey",
     "ClarificationAnswer",
     "ClarificationLink",
     "ClarificationProposal",
@@ -45,10 +47,12 @@ __all__ = [
     "PairVerdict",
     "PasswordResetToken",
     "Project",
+    "ReleaseReport",
     "RepoCommit",
     "RepoFile",
     "RepoPull",
     "RepoSnapshot",
+    "ReportPrComment",
     "Repository",
     "Requirement",
     "RequirementApproval",

@@ -52,6 +52,8 @@ JSON_COLUMNS = {
     ("analysis_runs", "summary"),
     ("analysis_findings", "evidence"),
     ("analysis_findings", "risk_rules"),
+    ("release_reports", "reasons"),
+    ("release_reports", "content"),
 }
 
 
@@ -544,6 +546,17 @@ def test_analysis_tables_have_row_level_security(pg):
         {"names": list(ANALYSIS_TABLES)},
     ).all()
     assert dict(rows) == {name: True for name in ANALYSIS_TABLES}
+
+
+REPORT_TABLES = ("release_reports", "report_pr_comments", "ci_keys")
+
+
+def test_report_tables_have_row_level_security(pg):
+    rows = pg.execute(
+        text("SELECT relname, relrowsecurity FROM pg_class WHERE relname = ANY(:names)"),
+        {"names": list(REPORT_TABLES)},
+    ).all()
+    assert dict(rows) == {name: True for name in REPORT_TABLES}
 
 
 def test_drift_flow_on_postgresql(pg, client, make_user, fake_models):

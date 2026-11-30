@@ -146,7 +146,7 @@ class RunOut(BaseModel):
     head_sha: str
     base_title: str | None
     head_title: str | None
-    trigger: Literal["analyze", "manual"]
+    trigger: Literal["analyze", "manual", "pr"]
     created_at: UtcDatetime
     updated_at: UtcDatetime
     repo_url: str

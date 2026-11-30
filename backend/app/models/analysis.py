@@ -29,7 +29,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base, JsonType
 
-RUN_TRIGGERS = ("analyze", "manual")
+# "pr": change detection for a pull request's base..head (Step 12); the Analysis page leaves these out
+RUN_TRIGGERS = ("analyze", "manual", "pr")
 SEVERITIES = ("low", "medium", "high")
 FINDING_STATUSES = ("open", "acknowledged", "dismissed")
 FINDING_CATEGORIES = (
