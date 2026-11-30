@@ -1,0 +1,44 @@
+# Example GitHub Actions workflow for the analysed repository (Step 12, FR-18). Documentation only: copy it to
+# .github/workflows/reqguard.yml in the repository that ReqGuard analyses, not into ReqGuard itself.
+#
+# On each pull request it asks ReqGuard to analyse the pull request's base and head commits, store a release
+# readiness report and post (or edit) one comment on the pull request. ReqGuard writes the comment with its own
+# GITHUB_TOKEN (backend/.env, "Pull requests: Read and write"), so this workflow needs no write permission.
+#
+# Setup in the analysed repository (Settings > Secrets and variables > Actions):
+#   - secret   REQGUARD_KEY     the key from ReqGuard's Reports page ("Make a key"), shown once
+#   - variable REQGUARD_API_URL the backend address, e.g. https://reqguard-api.onrender.com
+#
+# The verdict is never a pass/fail gate here: it comes from fixed rules and is not proof that a release is safe.
+
+name: ReqGuard release readiness
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    # Forks do not get the secret
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Ask ReqGuard for a report and a PR comment
+        env:
+          REQGUARD_KEY: ${{ secrets.REQGUARD_KEY }}
+          REQGUARD_API_URL: ${{ vars.REQGUARD_API_URL }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 300 \
+            -X POST "$REQGUARD_API_URL/ci/pull-request" \
+            -H "Content-Type: application/json" \
+            -H "X-ReqGuard-Key: $REQGUARD_KEY" \
+            -d "{\"pr_number\": $PR_NUMBER, \"repository\": \"$REPOSITORY\"}" \
+            | tee reqguard.json
+          echo
+          echo "Verdict: $(jq -r .verdict_label reqguard.json)"
+          echo "Report:  $(jq -r .report_url reqguard.json)"

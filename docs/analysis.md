@@ -2,7 +2,7 @@
 
 How ReqGuard compares two analysed commits, works out what a change can affect, and finds possible drift between
 requirements, code and tests. Plan: [plans/step-11-plan.md](plans/step-11-plan.md). SRS: FR-13, FR-15, FR-16,
-NFR-06. The report, PDF and PR comment are Step 12.
+NFR-06. The report, PDF and PR comment are Step 12: [reports.md](reports.md).
 
 Everything here is plain code (CLAUDE.md rule 4): no LLM call. Findings point at possible problems to check; they
 are not proof, and no findings does not mean a release is safe (rule 7).
