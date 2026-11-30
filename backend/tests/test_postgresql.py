@@ -529,6 +529,17 @@ def test_trace_tables_have_row_level_security(pg):
     assert dict(rows) == {name: True for name in TRACE_TABLES}
 
 
+ANALYSIS_TABLES = ("analysis_runs", "analysis_findings")
+
+
+def test_analysis_tables_have_row_level_security(pg):
+    rows = pg.execute(
+        text("SELECT relname, relrowsecurity FROM pg_class WHERE relname = ANY(:names)"),
+        {"names": list(ANALYSIS_TABLES)},
+    ).all()
+    assert dict(rows) == {name: True for name in ANALYSIS_TABLES}
+
+
 def test_trace_flow_on_postgresql(pg, client, make_user, fake_models):
     """Connect, analyse (fake GitHub), explicit + unchecked AI links with pgvector embeddings, confirm, CSV."""
     import respx
