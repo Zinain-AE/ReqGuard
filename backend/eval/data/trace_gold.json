@@ -1,0 +1,46 @@
+{
+  "description": "Gold trace links for the sample repository backend/tests/fixtures/repo (acme/shop), with the commits and pull requests of tests/trace_helpers.py. Requirements are approved in this order, so the first is REQ-001. A link is gold when a reviewer reading the code, test, commit or PR would accept it. Developer tags (REQ-xxx) count as gold only when the tagged item really is about that requirement.",
+  "repository": {"owner": "acme", "name": "shop", "default_branch": "main"},
+  "commits": [
+    {"key": "c1", "message": "Initial commit", "files": ["README.md"], "hours": 1},
+    {"key": "c2", "message": "Export sales report as CSV", "files": ["app/reports.py"], "hours": 2},
+    {"key": "c3", "message": "Add password reset email (REQ-002)", "files": ["app/auth.py", "tests/test_auth.py"], "hours": 3}
+  ],
+  "pulls": [
+    {"number": 2, "title": "Password reset", "body": "Sends a reset link.", "head_ref": "feature/REQ-002-reset", "merged": true, "hours": 4},
+    {"number": 1, "title": "Sales report export", "body": "Exports the monthly sales report as a CSV file.", "head_ref": "reports", "merged": false, "hours": 0}
+  ],
+  "branches": [["main", "c3"], ["feature/REQ-002-reset", "c3"], ["feature/REQ-001-sign-in", "c1"]],
+  "requirements": [
+    {
+      "statement": "The customer shall log in with an email address and a password.",
+      "gold": [
+        "file:app/auth.py",
+        "test_function:tests/test_auth.py::test_req_001_login_with_valid_password",
+        "test_function:tests/test_auth.py::test_valid_request_works"
+      ],
+      "note": "The branch feature/REQ-001-sign-in points at the initial commit (README only), so that commit is not gold."
+    },
+    {
+      "statement": "The customer shall reset the password through a link sent by email.",
+      "gold": [
+        "file:app/auth.py",
+        "test_function:tests/test_auth.py::TestReset.test_reset_link_expires",
+        "commit:c3",
+        "pr:2"
+      ]
+    },
+    {
+      "statement": "The admin shall export the monthly sales report as a CSV file.",
+      "gold": [
+        "file:app/reports.py",
+        "commit:c2",
+        "pr:1"
+      ],
+      "note": "app/broken.py is tagged REQ-003 but only holds an unfinished stub with a syntax error; it is not counted as gold."
+    },
+    {"statement": "The rider shall see the driver's location on a live map.", "gold": []},
+    {"statement": "The system shall send an SMS to the customer when an order ships.", "gold": []},
+    {"statement": "The admin shall manage product discounts and coupon codes.", "gold": []}
+  ]
+}

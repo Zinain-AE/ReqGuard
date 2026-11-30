@@ -1,0 +1,546 @@
+{
+  "description": "ReqGuard Step 13 evaluation set. 12 invented client projects, 60 messages in English (en), Banglish (banglish) and Bangla (bn). Names, companies and numbers are made up. Gold labels were written by hand; see backend/eval/README.md for the label rules.",
+  "projects": [
+    {
+      "id": "p01",
+      "name": "FreshBasket grocery app",
+      "messages": [
+        {
+          "id": "p01-m1", "source": "slack", "channel": "#freshbasket-client", "author": "Rafiq Hasan", "sent_at": "2026-10-01T10:05:00+06:00", "language": "en",
+          "text": "Hi team, hope you're well! For the shop app, customers must be able to pay with bKash and Nagad. Also the checkout page should load fast, even on slow 3G.",
+          "gold": [
+            {"id": "p01-r1", "text": "Customers shall be able to pay with bKash and Nagad.", "type": "functional", "source_sentence": "For the shop app, customers must be able to pay with bKash and Nagad.", "vague_words": [], "accepted": true},
+            {"id": "p01-r2", "text": "The checkout page shall load quickly, even on a slow 3G connection.", "type": "non_functional", "nfr_category": "performance", "source_sentence": "Also the checkout page should load fast, even on slow 3G.", "vague_words": ["fast"]}
+          ]
+        },
+        {
+          "id": "p01-m2", "source": "whatsapp", "channel": "FreshBasket", "author": "Rafiq Hasan", "sent_at": "2026-10-02T21:14:00+06:00", "language": "banglish",
+          "text": "Bhai, ekta jinish add korben — order dile customer ke SMS e confirmation jabe. Ar delivery charge Dhaka r bhitore 60 taka hobe.",
+          "gold": [
+            {"id": "p01-r3", "text": "The system shall send the customer an SMS confirmation when an order is placed.", "type": "functional", "source_sentence": "Bhai, ekta jinish add korben — order dile customer ke SMS e confirmation jabe.", "vague_words": [], "accepted": true},
+            {"id": "p01-r4", "text": "The delivery charge inside Dhaka shall be 60 taka.", "type": "functional", "source_sentence": "Ar delivery charge Dhaka r bhitore 60 taka hobe.", "vague_words": [], "accepted": true}
+          ]
+        },
+        {
+          "id": "p01-m3", "source": "gmail", "channel": "FreshBasket requirements", "author": "Rafiq Hasan", "sent_at": "2026-10-04T09:30:00+06:00", "language": "en",
+          "text": "Following up on our call: we need cash on delivery as well, not only mobile payments. Customers must be able to pay with bKash and Nagad, as I said before.",
+          "gold": [
+            {"id": "p01-r5", "text": "Customers shall be able to pay cash on delivery.", "type": "functional", "source_sentence": "Following up on our call: we need cash on delivery as well, not only mobile payments.", "vague_words": []},
+            {"id": "p01-r6", "text": "Customers shall be able to pay using bKash or Nagad.", "type": "functional", "source_sentence": "Customers must be able to pay with bKash and Nagad, as I said before.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p01-m4", "source": "whatsapp", "channel": "FreshBasket", "author": "Rafiq Hasan", "sent_at": "2026-10-06T18:02:00+06:00", "language": "bn",
+          "text": "ঢাকার ভেতরে ডেলিভারি চার্জ ৫০ টাকা হবে, ৬০ না। ধন্যবাদ",
+          "gold": [
+            {"id": "p01-r7", "text": "The delivery charge inside Dhaka shall be 50 taka.", "type": "functional", "source_sentence": "ঢাকার ভেতরে ডেলিভারি চার্জ ৫০ টাকা হবে, ৬০ না।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p01-m5", "source": "telegram", "channel": "FreshBasket dev", "author": "Rafiq Hasan", "sent_at": "2026-10-06T18:40:00+06:00", "language": "banglish",
+          "text": "ok bhai thik ache, kal kotha hobe 👍",
+          "gold": []
+        }
+      ],
+      "duplicates": [["p01-r1", "p01-r6"]],
+      "conflicts": [],
+      "change_requests": [["p01-r4", "p01-r7"]]
+    },
+    {
+      "id": "p02",
+      "name": "GoRide ride sharing",
+      "messages": [
+        {
+          "id": "p02-m1", "source": "jira", "channel": "GORIDE-12", "author": "Tania Akter", "sent_at": "2026-10-01T11:00:00+06:00", "language": "en",
+          "text": "Riders must see the driver's live location on the map while waiting. The app should support many payment options.",
+          "gold": [
+            {"id": "p02-r1", "text": "Riders shall see the driver's live location on a map while waiting for pickup.", "type": "functional", "source_sentence": "Riders must see the driver's live location on the map while waiting.", "vague_words": [], "accepted": true},
+            {"id": "p02-r2", "text": "The app shall support multiple payment options.", "type": "functional", "source_sentence": "The app should support many payment options.", "vague_words": ["many"]}
+          ]
+        },
+        {
+          "id": "p02-m2", "source": "jira", "channel": "GORIDE-15", "author": "Tania Akter", "sent_at": "2026-10-02T12:20:00+06:00", "language": "en",
+          "text": "Drivers need to upload their license and NID photo during sign-up. The admin must approve each driver before they can take rides.",
+          "gold": [
+            {"id": "p02-r3", "text": "Drivers shall upload their driving license and national ID photo during sign-up.", "type": "functional", "source_sentence": "Drivers need to upload their license and NID photo during sign-up.", "vague_words": []},
+            {"id": "p02-r4", "text": "The admin shall approve each driver before the driver can accept rides.", "type": "functional", "source_sentence": "The admin must approve each driver before they can take rides.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p02-m3", "source": "slack", "channel": "#goride", "author": "Tania Akter", "sent_at": "2026-10-03T16:45:00+06:00", "language": "banglish",
+          "text": "Rider ra jeno ride cancel korte pare free te, 2 minute er moddhe. Er pore 30 taka cancellation fee lagbe.",
+          "gold": [
+            {"id": "p02-r5", "text": "Riders shall be able to cancel a ride for free within 2 minutes of booking.", "type": "functional", "source_sentence": "Rider ra jeno ride cancel korte pare free te, 2 minute er moddhe.", "vague_words": []},
+            {"id": "p02-r6", "text": "After 2 minutes, a cancellation fee of 30 taka shall be charged.", "type": "functional", "source_sentence": "Er pore 30 taka cancellation fee lagbe.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p02-m4", "source": "jira", "channel": "GORIDE-15", "author": "Tania Akter", "sent_at": "2026-10-05T10:10:00+06:00", "language": "en",
+          "text": "Correction from the client: drivers do not need admin approval anymore, they can start taking rides right after sign-up.",
+          "gold": [
+            {"id": "p02-r7", "text": "Drivers shall be able to take rides right after sign-up without admin approval.", "type": "functional", "source_sentence": "Correction from the client: drivers do not need admin approval anymore, they can start taking rides right after sign-up.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p02-m5", "source": "whatsapp", "channel": "GoRide", "author": "Tania Akter", "sent_at": "2026-10-06T20:30:00+06:00", "language": "bn",
+          "text": "রাইডের পরে রাইডার ড্রাইভারকে রেটিং দিতে পারবে, ১ থেকে ৫ স্টার।",
+          "gold": [
+            {"id": "p02-r8", "text": "Riders shall be able to rate the driver from 1 to 5 stars after a ride.", "type": "functional", "source_sentence": "রাইডের পরে রাইডার ড্রাইভারকে রেটিং দিতে পারবে, ১ থেকে ৫ স্টার।", "vague_words": []}
+          ]
+        }
+      ],
+      "duplicates": [],
+      "conflicts": [["p02-r4", "p02-r7"]],
+      "change_requests": []
+    },
+    {
+      "id": "p03",
+      "name": "ShikkhaPro school management",
+      "messages": [
+        {
+          "id": "p03-m1", "source": "gmail", "channel": "ShikkhaPro project", "author": "Principal, Green Field School", "sent_at": "2026-10-01T09:00:00+06:00", "language": "en",
+          "text": "Dear team,\nTeachers should be able to enter exam marks for their own classes only. Parents must get an SMS when their child is absent.\nRegards,\nPrincipal",
+          "gold": [
+            {"id": "p03-r1", "text": "Teachers shall be able to enter exam marks only for their own classes.", "type": "functional", "source_sentence": "Teachers should be able to enter exam marks for their own classes only.", "vague_words": [], "accepted": true},
+            {"id": "p03-r2", "text": "The system shall send parents an SMS when their child is absent.", "type": "functional", "source_sentence": "Parents must get an SMS when their child is absent.", "vague_words": [], "accepted": true}
+          ]
+        },
+        {
+          "id": "p03-m2", "source": "gmail", "channel": "ShikkhaPro project", "author": "Principal, Green Field School", "sent_at": "2026-10-02T09:15:00+06:00", "language": "bn",
+          "text": "ফলাফল প্রকাশের পর শিক্ষার্থীরা নিজের রেজাল্ট PDF হিসেবে ডাউনলোড করতে পারবে। সিস্টেমটা সহজ হতে হবে, যাতে বয়স্ক অভিভাবকরাও ব্যবহার করতে পারেন।",
+          "gold": [
+            {"id": "p03-r3", "text": "Students shall be able to download their own result as a PDF after results are published.", "type": "functional", "source_sentence": "ফলাফল প্রকাশের পর শিক্ষার্থীরা নিজের রেজাল্ট PDF হিসেবে ডাউনলোড করতে পারবে।", "vague_words": []},
+            {"id": "p03-r4", "text": "The system shall be easy to use, so that older parents can also use it.", "type": "non_functional", "nfr_category": "usability", "source_sentence": "সিস্টেমটা সহজ হতে হবে, যাতে বয়স্ক অভিভাবকরাও ব্যবহার করতে পারেন।", "vague_words": ["সহজ"]}
+          ]
+        },
+        {
+          "id": "p03-m3", "source": "whatsapp", "channel": "ShikkhaPro", "author": "Vice Principal", "sent_at": "2026-10-04T19:05:00+06:00", "language": "banglish",
+          "text": "Absent hole parents ke SMS na, app notification dilei hobe. SMS er khoroch beshi.",
+          "gold": [
+            {"id": "p03-r5", "text": "The system shall notify parents of an absence by app notification instead of SMS.", "type": "functional", "source_sentence": "Absent hole parents ke SMS na, app notification dilei hobe.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p03-m4", "source": "slack", "channel": "#shikkhapro", "author": "Vice Principal", "sent_at": "2026-10-05T13:40:00+06:00", "language": "en",
+          "text": "Also, the system must keep attendance records for at least 5 years.",
+          "gold": [
+            {"id": "p03-r6", "text": "The system shall keep attendance records for at least 5 years.", "type": "non_functional", "nfr_category": "other", "source_sentence": "Also, the system must keep attendance records for at least 5 years.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p03-m5", "source": "telegram", "channel": "ShikkhaPro teachers", "author": "Vice Principal", "sent_at": "2026-10-07T08:50:00+06:00", "language": "bn",
+          "text": "শিক্ষকরা শুধু নিজের ক্লাসের নম্বর দিতে পারবেন, অন্য ক্লাসের না।",
+          "gold": [
+            {"id": "p03-r7", "text": "Teachers shall enter marks only for their own class, not for other classes.", "type": "functional", "source_sentence": "শিক্ষকরা শুধু নিজের ক্লাসের নম্বর দিতে পারবেন, অন্য ক্লাসের না।", "vague_words": []}
+          ]
+        }
+      ],
+      "duplicates": [["p03-r1", "p03-r7"]],
+      "conflicts": [],
+      "change_requests": [["p03-r2", "p03-r5"]]
+    },
+    {
+      "id": "p04",
+      "name": "DocTime clinic appointments",
+      "messages": [
+        {
+          "id": "p04-m1", "source": "whatsapp", "channel": "DocTime", "author": "Dr. Kamal Uddin", "sent_at": "2026-10-01T22:10:00+06:00", "language": "banglish",
+          "text": "Patient ra online e doctor er appointment book korte parbe. Appointment er 1 ghonta age reminder SMS jabe.",
+          "gold": [
+            {"id": "p04-r1", "text": "Patients shall be able to book a doctor's appointment online.", "type": "functional", "source_sentence": "Patient ra online e doctor er appointment book korte parbe.", "vague_words": [], "accepted": true},
+            {"id": "p04-r2", "text": "The system shall send an SMS reminder 1 hour before the appointment.", "type": "functional", "source_sentence": "Appointment er 1 ghonta age reminder SMS jabe.", "vague_words": [], "accepted": true}
+          ]
+        },
+        {
+          "id": "p04-m2", "source": "gmail", "channel": "DocTime scope", "author": "Dr. Kamal Uddin", "sent_at": "2026-10-02T10:00:00+06:00", "language": "en",
+          "text": "Doctors need to see their daily appointment list when they log in. Prescriptions should be printable in a nice format.",
+          "gold": [
+            {"id": "p04-r3", "text": "Doctors shall see their daily appointment list after logging in.", "type": "functional", "source_sentence": "Doctors need to see their daily appointment list when they log in.", "vague_words": []},
+            {"id": "p04-r4", "text": "The system shall let doctors print prescriptions in a nice format.", "type": "functional", "source_sentence": "Prescriptions should be printable in a nice format.", "vague_words": ["nice"]}
+          ]
+        },
+        {
+          "id": "p04-m3", "source": "whatsapp", "channel": "DocTime", "author": "Dr. Kamal Uddin", "sent_at": "2026-10-03T21:30:00+06:00", "language": "bn",
+          "text": "রিমাইন্ডার এসএমএস অ্যাপয়েন্টমেন্টের ২৪ ঘণ্টা আগে যাবে, ১ ঘণ্টা আগে না।",
+          "gold": [
+            {"id": "p04-r5", "text": "The SMS reminder shall be sent 24 hours before the appointment.", "type": "functional", "source_sentence": "রিমাইন্ডার এসএমএস অ্যাপয়েন্টমেন্টের ২৪ ঘণ্টা আগে যাবে, ১ ঘণ্টা আগে না।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p04-m4", "source": "slack", "channel": "#doctime", "author": "Nadia Islam", "sent_at": "2026-10-05T15:00:00+06:00", "language": "en",
+          "text": "Patient data must be encrypted and only the assigned doctor can view a patient's history.",
+          "gold": [
+            {"id": "p04-r6", "text": "Patient data shall be stored encrypted.", "type": "non_functional", "nfr_category": "security", "source_sentence": "Patient data must be encrypted and only the assigned doctor can view a patient's history.", "vague_words": []},
+            {"id": "p04-r7", "text": "Only the assigned doctor shall be able to view a patient's medical history.", "type": "non_functional", "nfr_category": "security", "source_sentence": "Patient data must be encrypted and only the assigned doctor can view a patient's history.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p04-m5", "source": "telegram", "channel": "DocTime", "author": "Dr. Kamal Uddin", "sent_at": "2026-10-06T09:00:00+06:00", "language": "banglish",
+          "text": "Thank you bhai, apnara onek valo kaj korchen 🙏",
+          "gold": []
+        }
+      ],
+      "duplicates": [],
+      "conflicts": [],
+      "change_requests": [["p04-r2", "p04-r5"]]
+    },
+    {
+      "id": "p05",
+      "name": "KhanaPOS restaurant point of sale",
+      "messages": [
+        {
+          "id": "p05-m1", "source": "slack", "channel": "#khanapos", "author": "Imran Chowdhury", "sent_at": "2026-10-01T14:00:00+06:00", "language": "en",
+          "text": "The cashier must be able to split a bill between several customers. VAT of 15% should be added to every bill automatically.",
+          "gold": [
+            {"id": "p05-r1", "text": "The cashier shall be able to split a bill between several customers.", "type": "functional", "source_sentence": "The cashier must be able to split a bill between several customers.", "vague_words": ["several"]},
+            {"id": "p05-r2", "text": "The system shall add 15% VAT to every bill automatically.", "type": "functional", "source_sentence": "VAT of 15% should be added to every bill automatically.", "vague_words": [], "accepted": true}
+          ]
+        },
+        {
+          "id": "p05-m2", "source": "whatsapp", "channel": "KhanaPOS", "author": "Imran Chowdhury", "sent_at": "2026-10-02T23:10:00+06:00", "language": "banglish",
+          "text": "Kitchen e order ta screen e show korbe, printer lagbe na.",
+          "gold": [
+            {"id": "p05-r3", "text": "New orders shall be shown on a kitchen screen instead of being printed.", "type": "functional", "source_sentence": "Kitchen e order ta screen e show korbe, printer lagbe na.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p05-m3", "source": "gmail", "channel": "KhanaPOS change", "author": "Imran Chowdhury", "sent_at": "2026-10-04T11:20:00+06:00", "language": "en",
+          "text": "Please note: VAT should be 7.5% for takeaway orders, the 15% rate is only for dine-in.",
+          "gold": [
+            {"id": "p05-r4", "text": "VAT shall be 7.5% for takeaway orders, and the 15% rate shall apply only to dine-in orders.", "type": "functional", "source_sentence": "Please note: VAT should be 7.5% for takeaway orders, the 15% rate is only for dine-in.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p05-m4", "source": "whatsapp", "channel": "KhanaPOS", "author": "Imran Chowdhury", "sent_at": "2026-10-05T22:45:00+06:00", "language": "bn",
+          "text": "মাস শেষে মালিক বিক্রির রিপোর্ট এক্সেলে ডাউনলোড করতে পারবে, সবচেয়ে বেশি বিক্রি হওয়া আইটেম সহ।",
+          "gold": [
+            {"id": "p05-r5", "text": "The owner shall be able to download the monthly sales report as an Excel file, including the best-selling items.", "type": "functional", "source_sentence": "মাস শেষে মালিক বিক্রির রিপোর্ট এক্সেলে ডাউনলোড করতে পারবে, সবচেয়ে বেশি বিক্রি হওয়া আইটেম সহ।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p05-m5", "source": "slack", "channel": "#khanapos", "author": "Imran Chowdhury", "sent_at": "2026-10-07T12:00:00+06:00", "language": "banglish",
+          "text": "Kitchen er jonno alada printer lagbe, prottek order print hobe.",
+          "gold": [
+            {"id": "p05-r6", "text": "Each order shall be printed on a separate kitchen printer.", "type": "functional", "source_sentence": "Kitchen er jonno alada printer lagbe, prottek order print hobe.", "vague_words": []}
+          ]
+        }
+      ],
+      "duplicates": [],
+      "conflicts": [["p05-r3", "p05-r6"]],
+      "change_requests": [["p05-r2", "p05-r4"]]
+    },
+    {
+      "id": "p06",
+      "name": "SwiftParcel courier tracking",
+      "messages": [
+        {
+          "id": "p06-m1", "source": "jira", "channel": "SWP-3", "author": "Mehedi Rahman", "sent_at": "2026-10-01T10:30:00+06:00", "language": "en",
+          "text": "Merchants should be able to create a parcel request with pickup and delivery address. Customers must track the parcel status using the tracking ID.",
+          "gold": [
+            {"id": "p06-r1", "text": "Merchants shall be able to create a parcel request with a pickup and a delivery address.", "type": "functional", "source_sentence": "Merchants should be able to create a parcel request with pickup and delivery address.", "vague_words": []},
+            {"id": "p06-r2", "text": "Customers shall be able to track the parcel status with the tracking ID.", "type": "functional", "source_sentence": "Customers must track the parcel status using the tracking ID.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p06-m2", "source": "whatsapp", "channel": "SwiftParcel", "author": "Mehedi Rahman", "sent_at": "2026-10-02T20:00:00+06:00", "language": "banglish",
+          "text": "Tracking page ta ekdom taratari load hote hobe, customer ra wait korte chay na.",
+          "gold": [
+            {"id": "p06-r3", "text": "The tracking page shall load quickly.", "type": "non_functional", "nfr_category": "performance", "source_sentence": "Tracking page ta ekdom taratari load hote hobe, customer ra wait korte chay na.", "vague_words": ["taratari"]}
+          ]
+        },
+        {
+          "id": "p06-m3", "source": "gmail", "channel": "SwiftParcel timeline", "author": "Mehedi Rahman", "sent_at": "2026-10-03T09:10:00+06:00", "language": "en",
+          "text": "Hi, just checking in on the timeline. When can we see the first demo? Thanks!",
+          "gold": []
+        },
+        {
+          "id": "p06-m4", "source": "telegram", "channel": "SwiftParcel ops", "author": "Sharmin Sultana", "sent_at": "2026-10-04T17:25:00+06:00", "language": "bn",
+          "text": "মার্চেন্টরা পিকআপ আর ডেলিভারি ঠিকানা দিয়ে পার্সেল রিকোয়েস্ট তৈরি করতে পারবে।",
+          "gold": [
+            {"id": "p06-r4", "text": "Merchants shall be able to create a parcel request by giving the pickup and delivery addresses.", "type": "functional", "source_sentence": "মার্চেন্টরা পিকআপ আর ডেলিভারি ঠিকানা দিয়ে পার্সেল রিকোয়েস্ট তৈরি করতে পারবে।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p06-m5", "source": "whatsapp", "channel": "SwiftParcel", "author": "Sharmin Sultana", "sent_at": "2026-10-06T19:40:00+06:00", "language": "banglish",
+          "text": "Delivery hoye gele merchant er account e taka 2 diner moddhe transfer hobe. COD er taka cash e o neya jabe hub theke.",
+          "gold": [
+            {"id": "p06-r5", "text": "The merchant's payment shall be transferred to their account within 2 days after delivery.", "type": "functional", "source_sentence": "Delivery hoye gele merchant er account e taka 2 diner moddhe transfer hobe.", "vague_words": []},
+            {"id": "p06-r6", "text": "Merchants shall be able to collect cash-on-delivery money in cash from the hub.", "type": "functional", "source_sentence": "COD er taka cash e o neya jabe hub theke.", "vague_words": []}
+          ]
+        }
+      ],
+      "duplicates": [["p06-r1", "p06-r4"]],
+      "conflicts": [],
+      "change_requests": []
+    },
+    {
+      "id": "p07",
+      "name": "PeopleDesk HR and payroll",
+      "messages": [
+        {
+          "id": "p07-m1", "source": "gmail", "channel": "PeopleDesk requirements", "author": "Farzana Kabir", "sent_at": "2026-10-01T09:45:00+06:00", "language": "en",
+          "text": "Employees must apply for leave from the mobile app and the manager approves it. Salary slips should be generated automatically on the last day of the month.",
+          "gold": [
+            {"id": "p07-r1", "text": "Employees shall be able to apply for leave from the mobile app.", "type": "functional", "source_sentence": "Employees must apply for leave from the mobile app and the manager approves it.", "vague_words": []},
+            {"id": "p07-r2", "text": "The manager shall approve leave requests.", "type": "functional", "source_sentence": "Employees must apply for leave from the mobile app and the manager approves it.", "vague_words": []},
+            {"id": "p07-r3", "text": "The system shall generate salary slips automatically on the last day of each month.", "type": "functional", "source_sentence": "Salary slips should be generated automatically on the last day of the month.", "vague_words": [], "accepted": true}
+          ]
+        },
+        {
+          "id": "p07-m2", "source": "gmail", "channel": "PeopleDesk requirements", "author": "Farzana Kabir", "sent_at": "2026-10-03T10:00:00+06:00", "language": "bn",
+          "text": "বেতন স্লিপ মাসের ১ তারিখে তৈরি হবে, শেষ দিনে না।",
+          "gold": [
+            {"id": "p07-r4", "text": "Salary slips shall be generated on the 1st day of the month.", "type": "functional", "source_sentence": "বেতন স্লিপ মাসের ১ তারিখে তৈরি হবে, শেষ দিনে না।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p07-m3", "source": "slack", "channel": "#peopledesk", "author": "Farzana Kabir", "sent_at": "2026-10-04T16:15:00+06:00", "language": "en",
+          "text": "The system must be secure and reliable.",
+          "gold": [
+            {"id": "p07-r5", "text": "The system shall be secure and reliable.", "type": "non_functional", "nfr_category": "security", "source_sentence": "The system must be secure and reliable.", "vague_words": ["secure", "reliable"]}
+          ]
+        },
+        {
+          "id": "p07-m4", "source": "whatsapp", "channel": "PeopleDesk", "author": "Farzana Kabir", "sent_at": "2026-10-05T21:00:00+06:00", "language": "banglish",
+          "text": "Attendance er jonno fingerprint machine er sathe integrate korte hobe.",
+          "gold": [
+            {"id": "p07-r6", "text": "The system shall integrate with the fingerprint attendance machine.", "type": "functional", "source_sentence": "Attendance er jonno fingerprint machine er sathe integrate korte hobe.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p07-m5", "source": "jira", "channel": "PD-21", "author": "Farzana Kabir", "sent_at": "2026-10-07T11:30:00+06:00", "language": "en",
+          "text": "Employees must apply for leave through the app.",
+          "gold": [
+            {"id": "p07-r7", "text": "Employees shall apply for leave through the app.", "type": "functional", "source_sentence": "Employees must apply for leave through the app.", "vague_words": []}
+          ]
+        }
+      ],
+      "duplicates": [["p07-r1", "p07-r7"]],
+      "conflicts": [],
+      "change_requests": [["p07-r3", "p07-r4"]]
+    },
+    {
+      "id": "p08",
+      "name": "PathShala Online e-learning",
+      "messages": [
+        {
+          "id": "p08-m1", "source": "whatsapp", "channel": "PathShala", "author": "Sabbir Ahmed", "sent_at": "2026-10-01T20:20:00+06:00", "language": "bn",
+          "text": "ভিডিও ক্লাস মোবাইলে স্মুথভাবে চলতে হবে, কম ইন্টারনেটেও।",
+          "gold": [
+            {"id": "p08-r1", "text": "Video classes shall play smoothly on mobile, even on a slow internet connection.", "type": "non_functional", "nfr_category": "performance", "source_sentence": "ভিডিও ক্লাস মোবাইলে স্মুথভাবে চলতে হবে, কম ইন্টারনেটেও।", "vague_words": ["স্মুথভাবে", "কম"]}
+          ]
+        },
+        {
+          "id": "p08-m2", "source": "slack", "channel": "#pathshala", "author": "Sabbir Ahmed", "sent_at": "2026-10-02T15:00:00+06:00", "language": "en",
+          "text": "Students must be able to download lectures for offline viewing.",
+          "gold": [
+            {"id": "p08-r2", "text": "Students shall be able to download lectures for offline viewing.", "type": "functional", "source_sentence": "Students must be able to download lectures for offline viewing.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p08-m3", "source": "slack", "channel": "#pathshala", "author": "Sabbir Ahmed", "sent_at": "2026-10-03T15:30:00+06:00", "language": "banglish",
+          "text": "Teacher ra quiz banate parbe, MCQ ar short question duitai. Quiz er result sathe sathe dekhabe.",
+          "gold": [
+            {"id": "p08-r3", "text": "Teachers shall be able to create quizzes with MCQ and short-answer questions.", "type": "functional", "source_sentence": "Teacher ra quiz banate parbe, MCQ ar short question duitai.", "vague_words": []},
+            {"id": "p08-r4", "text": "The system shall show quiz results immediately after submission.", "type": "functional", "source_sentence": "Quiz er result sathe sathe dekhabe.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p08-m4", "source": "gmail", "channel": "PathShala content", "author": "Sabbir Ahmed", "sent_at": "2026-10-05T10:40:00+06:00", "language": "en",
+          "text": "After a discussion with the content team: lectures must not be downloadable, they should only stream, to protect our content.",
+          "gold": [
+            {"id": "p08-r5", "text": "Lectures shall not be downloadable; they shall only be streamed.", "type": "functional", "source_sentence": "After a discussion with the content team: lectures must not be downloadable, they should only stream, to protect our content.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p08-m5", "source": "telegram", "channel": "PathShala", "author": "Sabbir Ahmed", "sent_at": "2026-10-06T22:00:00+06:00", "language": "banglish",
+          "text": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole.",
+          "gold": [
+            {"id": "p08-r6", "text": "Students shall be able to pay for a course with bKash.", "type": "functional", "source_sentence": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole.", "vague_words": []},
+            {"id": "p08-r7", "text": "The system shall generate a PDF certificate automatically when a student completes a course.", "type": "functional", "source_sentence": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole.", "vague_words": []}
+          ]
+        }
+      ],
+      "duplicates": [],
+      "conflicts": [["p08-r2", "p08-r5"]],
+      "change_requests": []
+    },
+    {
+      "id": "p09",
+      "name": "BariKhoj flat rental listings",
+      "messages": [
+        {
+          "id": "p09-m1", "source": "whatsapp", "channel": "BariKhoj", "author": "Jahid Hossain", "sent_at": "2026-10-01T18:00:00+06:00", "language": "bn",
+          "text": "বাড়িওয়ালারা ছবি সহ ফ্ল্যাটের বিজ্ঞাপন দিতে পারবে, সর্বোচ্চ ১০টা ছবি।",
+          "gold": [
+            {"id": "p09-r1", "text": "Landlords shall be able to post flat listings with up to 10 photos.", "type": "functional", "source_sentence": "বাড়িওয়ালারা ছবি সহ ফ্ল্যাটের বিজ্ঞাপন দিতে পারবে, সর্বোচ্চ ১০টা ছবি।", "vague_words": [], "accepted": true}
+          ]
+        },
+        {
+          "id": "p09-m2", "source": "whatsapp", "channel": "BariKhoj", "author": "Jahid Hossain", "sent_at": "2026-10-02T18:30:00+06:00", "language": "banglish",
+          "text": "Search e area, rent ar room number diye filter korte parbe user.",
+          "gold": [
+            {"id": "p09-r2", "text": "Users shall be able to filter search results by area, rent and number of rooms.", "type": "functional", "source_sentence": "Search e area, rent ar room number diye filter korte parbe user.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p09-m3", "source": "gmail", "channel": "BariKhoj design", "author": "Jahid Hossain", "sent_at": "2026-10-03T12:00:00+06:00", "language": "en",
+          "text": "We want the listing page to look modern and attractive. Also, landlords should be able to upload up to 20 photos per listing.",
+          "gold": [
+            {"id": "p09-r3", "text": "The listing page shall look modern and attractive.", "type": "non_functional", "nfr_category": "usability", "source_sentence": "We want the listing page to look modern and attractive.", "vague_words": ["modern", "attractive"]},
+            {"id": "p09-r4", "text": "Landlords shall be able to upload up to 20 photos per listing.", "type": "functional", "source_sentence": "Also, landlords should be able to upload up to 20 photos per listing.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p09-m4", "source": "telegram", "channel": "BariKhoj", "author": "Jahid Hossain", "sent_at": "2026-10-05T09:20:00+06:00", "language": "bn",
+          "text": "ভাড়াটিয়া সরাসরি বাড়িওয়ালাকে অ্যাপের ভেতর মেসেজ করতে পারবে।",
+          "gold": [
+            {"id": "p09-r5", "text": "Tenants shall be able to message the landlord directly inside the app.", "type": "functional", "source_sentence": "ভাড়াটিয়া সরাসরি বাড়িওয়ালাকে অ্যাপের ভেতর মেসেজ করতে পারবে।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p09-m5", "source": "slack", "channel": "#barikhoj", "author": "Jahid Hossain", "sent_at": "2026-10-05T09:45:00+06:00", "language": "en",
+          "text": "ok noted, thanks",
+          "gold": []
+        }
+      ],
+      "duplicates": [],
+      "conflicts": [],
+      "change_requests": [["p09-r1", "p09-r4"]]
+    },
+    {
+      "id": "p10",
+      "name": "MedStock pharmacy inventory",
+      "messages": [
+        {
+          "id": "p10-m1", "source": "jira", "channel": "MED-7", "author": "Arif Mahmud", "sent_at": "2026-10-01T13:10:00+06:00", "language": "en",
+          "text": "The pharmacist must get an alert when a medicine's stock falls below the reorder level. The system should warn about medicines that expire within 30 days.",
+          "gold": [
+            {"id": "p10-r1", "text": "The pharmacist shall get an alert when a medicine's stock falls below its reorder level.", "type": "functional", "source_sentence": "The pharmacist must get an alert when a medicine's stock falls below the reorder level.", "vague_words": []},
+            {"id": "p10-r2", "text": "The system shall warn about medicines that expire within 30 days.", "type": "functional", "source_sentence": "The system should warn about medicines that expire within 30 days.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p10-m2", "source": "whatsapp", "channel": "MedStock", "author": "Arif Mahmud", "sent_at": "2026-10-02T20:45:00+06:00", "language": "banglish",
+          "text": "Barcode scan kore medicine bikri korte hobe, manual type korar jhamela chara.",
+          "gold": [
+            {"id": "p10-r3", "text": "The pharmacist shall sell medicines by scanning their barcode, without typing them in manually.", "type": "functional", "source_sentence": "Barcode scan kore medicine bikri korte hobe, manual type korar jhamela chara.", "vague_words": ["jhamela chara"]}
+          ]
+        },
+        {
+          "id": "p10-m3", "source": "whatsapp", "channel": "MedStock", "author": "Arif Mahmud", "sent_at": "2026-10-03T21:10:00+06:00", "language": "bn",
+          "text": "মেয়াদ শেষ হওয়ার ৬০ দিন আগে সতর্কবার্তা দিতে হবে।",
+          "gold": [
+            {"id": "p10-r4", "text": "The system shall warn 60 days before a medicine expires.", "type": "functional", "source_sentence": "মেয়াদ শেষ হওয়ার ৬০ দিন আগে সতর্কবার্তা দিতে হবে।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p10-m4", "source": "gmail", "channel": "MedStock scope", "author": "Arif Mahmud", "sent_at": "2026-10-04T10:00:00+06:00", "language": "en",
+          "text": "The software should work offline and sync when the internet comes back, as power cuts are common.",
+          "gold": [
+            {"id": "p10-r5", "text": "The system shall work offline and sync its data when the internet connection returns.", "type": "non_functional", "nfr_category": "reliability", "source_sentence": "The software should work offline and sync when the internet comes back, as power cuts are common.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p10-m5", "source": "telegram", "channel": "MedStock", "author": "Arif Mahmud", "sent_at": "2026-10-06T18:15:00+06:00", "language": "banglish",
+          "text": "Daily sales report ta sundor kore dekhate hobe, chart soho.",
+          "gold": [
+            {"id": "p10-r6", "text": "The system shall show a daily sales report with charts, in a beautiful layout.", "type": "functional", "source_sentence": "Daily sales report ta sundor kore dekhate hobe, chart soho.", "vague_words": ["sundor"]}
+          ]
+        }
+      ],
+      "duplicates": [],
+      "conflicts": [["p10-r2", "p10-r4"]],
+      "change_requests": []
+    },
+    {
+      "id": "p11",
+      "name": "TicketBari event ticketing",
+      "messages": [
+        {
+          "id": "p11-m1", "source": "slack", "channel": "#ticketbari", "author": "Nusrat Jahan", "sent_at": "2026-10-01T12:00:00+06:00", "language": "en",
+          "text": "Users must be able to buy tickets and get a QR code by email. The system should handle a lot of users when ticket sales open.",
+          "gold": [
+            {"id": "p11-r1", "text": "Users shall be able to buy tickets and receive a QR code by email.", "type": "functional", "source_sentence": "Users must be able to buy tickets and get a QR code by email.", "vague_words": []},
+            {"id": "p11-r2", "text": "The system shall handle a lot of concurrent users when ticket sales open.", "type": "non_functional", "nfr_category": "performance", "source_sentence": "The system should handle a lot of users when ticket sales open.", "vague_words": ["a lot"]}
+          ]
+        },
+        {
+          "id": "p11-m2", "source": "whatsapp", "channel": "TicketBari", "author": "Nusrat Jahan", "sent_at": "2026-10-02T19:00:00+06:00", "language": "banglish",
+          "text": "Gate e staff QR scan kore entry dibe, ek ticket diye ekbar e entry hobe.",
+          "gold": [
+            {"id": "p11-r3", "text": "Gate staff shall scan the ticket QR code to let attendees in.", "type": "functional", "source_sentence": "Gate e staff QR scan kore entry dibe, ek ticket diye ekbar e entry hobe.", "vague_words": []},
+            {"id": "p11-r4", "text": "Each ticket shall allow only one entry.", "type": "functional", "source_sentence": "Gate e staff QR scan kore entry dibe, ek ticket diye ekbar e entry hobe.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p11-m3", "source": "whatsapp", "channel": "TicketBari", "author": "Nusrat Jahan", "sent_at": "2026-10-03T20:30:00+06:00", "language": "bn",
+          "text": "ইভেন্ট বাতিল হলে টাকা ৭ দিনের মধ্যে ফেরত দিতে হবে।",
+          "gold": [
+            {"id": "p11-r5", "text": "If an event is cancelled, the ticket money shall be refunded within 7 days.", "type": "functional", "source_sentence": "ইভেন্ট বাতিল হলে টাকা ৭ দিনের মধ্যে ফেরত দিতে হবে।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p11-m4", "source": "gmail", "channel": "TicketBari spec", "author": "Nusrat Jahan", "sent_at": "2026-10-04T09:00:00+06:00", "language": "en",
+          "text": "Users must be able to purchase tickets and receive a QR code via email.",
+          "gold": [
+            {"id": "p11-r6", "text": "Users shall be able to purchase tickets and receive a QR code via email.", "type": "functional", "source_sentence": "Users must be able to purchase tickets and receive a QR code via email.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p11-m5", "source": "slack", "channel": "#ticketbari", "author": "Nusrat Jahan", "sent_at": "2026-10-06T14:20:00+06:00", "language": "banglish",
+          "text": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo.",
+          "gold": [
+            {"id": "p11-r7", "text": "If an event is cancelled, attendees shall get a voucher for a future event instead of a refund.", "type": "functional", "source_sentence": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo.", "vague_words": []}
+          ]
+        }
+      ],
+      "duplicates": [["p11-r1", "p11-r6"]],
+      "conflicts": [["p11-r5", "p11-r7"]],
+      "change_requests": []
+    },
+    {
+      "id": "p12",
+      "name": "KrishiBazar farm marketplace",
+      "messages": [
+        {
+          "id": "p12-m1", "source": "whatsapp", "channel": "KrishiBazar", "author": "Abdul Karim", "sent_at": "2026-10-01T07:30:00+06:00", "language": "bn",
+          "text": "কৃষকরা নিজের ফসলের দাম নিজে ঠিক করতে পারবে। অ্যাপটা বাংলায় হতে হবে।",
+          "gold": [
+            {"id": "p12-r1", "text": "Farmers shall be able to set the price of their own crops.", "type": "functional", "source_sentence": "কৃষকরা নিজের ফসলের দাম নিজে ঠিক করতে পারবে।", "vague_words": [], "accepted": true},
+            {"id": "p12-r2", "text": "The app shall be available in Bangla.", "type": "non_functional", "nfr_category": "usability", "source_sentence": "অ্যাপটা বাংলায় হতে হবে।", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p12-m2", "source": "whatsapp", "channel": "KrishiBazar", "author": "Abdul Karim", "sent_at": "2026-10-02T07:45:00+06:00", "language": "banglish",
+          "text": "Buyer ra kichu product ek sathe order korte parbe, minimum order 10 kg.",
+          "gold": [
+            {"id": "p12-r3", "text": "Buyers shall be able to order multiple products in one order, with a minimum order of 10 kg.", "type": "functional", "source_sentence": "Buyer ra kichu product ek sathe order korte parbe, minimum order 10 kg.", "vague_words": ["kichu"]}
+          ]
+        },
+        {
+          "id": "p12-m3", "source": "gmail", "channel": "KrishiBazar pricing", "author": "Abdul Karim", "sent_at": "2026-10-03T08:00:00+06:00", "language": "en",
+          "text": "Prices will be fixed by our admin team every morning based on the market rate; farmers will not set prices themselves.",
+          "gold": [
+            {"id": "p12-r4", "text": "The admin team shall set crop prices every morning based on the market rate, and farmers shall not set prices themselves.", "type": "functional", "source_sentence": "Prices will be fixed by our admin team every morning based on the market rate; farmers will not set prices themselves.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p12-m4", "source": "telegram", "channel": "KrishiBazar", "author": "Abdul Karim", "sent_at": "2026-10-04T08:10:00+06:00", "language": "banglish",
+          "text": "App e Bangla language thakbe, English o thakbe option hisebe.",
+          "gold": [
+            {"id": "p12-r5", "text": "The app shall offer Bangla, with English as an optional language.", "type": "non_functional", "nfr_category": "usability", "source_sentence": "App e Bangla language thakbe, English o thakbe option hisebe.", "vague_words": []}
+          ]
+        },
+        {
+          "id": "p12-m5", "source": "slack", "channel": "#krishibazar", "author": "Abdul Karim", "sent_at": "2026-10-05T08:00:00+06:00", "language": "en",
+          "text": "Good morning everyone!",
+          "gold": []
+        }
+      ],
+      "duplicates": [],
+      "conflicts": [],
+      "change_requests": [["p12-r1", "p12-r4"]]
+    }
+  ]
+}
