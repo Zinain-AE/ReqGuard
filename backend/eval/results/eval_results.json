@@ -1,0 +1,1979 @@
+{
+ "config": {
+  "date": "2026-11-30 18:34 UTC",
+  "git_commit": "fd05fdd",
+  "machine": "Windows 10, Intel64 Family 6 Model 186 Stepping 3, GenuineIntel, 8 CPUs, Python 3.11.9",
+  "llm_chain": "groq,gemini",
+  "llm_providers": [
+   "groq:openai/gpt-oss-120b",
+   "gemini:gemini-3.8-flash",
+   "gemini:gemini-3.1-flash-lite"
+  ],
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "nli_model": "cross-encoder/nli-deberta-v3-small",
+  "match_threshold": 0.8,
+  "app_thresholds": {
+   "duplicate": 0.85,
+   "conflict_candidate": 0.5,
+   "contradiction": 0.7,
+   "change_request_similarity": 0.75,
+   "trace_similarity": 0.6
+  },
+  "notes": []
+ },
+ "dataset": {
+  "projects": 12,
+  "messages": 60,
+  "messages_by_language": {
+   "en": 26,
+   "banglish": 20,
+   "bn": 14
+  },
+  "messages_without_requirements": 5,
+  "gold_requirements": 78,
+  "gold_by_language": {
+   "en": 37,
+   "banglish": 25,
+   "bn": 16
+  },
+  "gold_non_functional": 13,
+  "gold_with_vague_words": 13,
+  "gold_vague_words": 16,
+  "duplicates": 5,
+  "conflicts": 5,
+  "change_requests": 7
+ },
+ "modes": {
+  "llm": {
+   "extraction": {
+    "seconds": 163.52,
+    "runs": {
+     "runs": 12,
+     "llm_calls": 12,
+     "rule_based_batches": 0,
+     "requirements_created": 78
+    },
+    "written_by": {
+     "groq:openai/gpt-oss-120b": 78
+    },
+    "overall": {
+     "tp": 68,
+     "predicted": 78,
+     "gold": 78,
+     "precision": 0.8717948717948718,
+     "recall": 0.8717948717948718,
+     "f1": 0.8717948717948718,
+     "type_accuracy": 0.9705882352941176,
+     "sentence_precision": 1.0,
+     "sentence_recall": 0.9743589743589743
+    },
+    "by_language": {
+     "en": {
+      "tp": 32,
+      "predicted": 34,
+      "gold": 37,
+      "precision": 0.9411764705882353,
+      "recall": 0.8648648648648649,
+      "f1": 0.9014084507042254,
+      "type_accuracy": 0.9375,
+      "sentence_precision": 1.0,
+      "sentence_recall": 0.9459459459459459
+     },
+     "banglish": {
+      "tp": 21,
+      "predicted": 27,
+      "gold": 25,
+      "precision": 0.7777777777777778,
+      "recall": 0.84,
+      "f1": 0.8076923076923077,
+      "type_accuracy": 1.0,
+      "sentence_precision": 1.0,
+      "sentence_recall": 1.0
+     },
+     "bn": {
+      "tp": 15,
+      "predicted": 17,
+      "gold": 16,
+      "precision": 0.8823529411764706,
+      "recall": 0.9375,
+      "f1": 0.9090909090909091,
+      "type_accuracy": 1.0,
+      "sentence_precision": 1.0,
+      "sentence_recall": 1.0
+     }
+    },
+    "sensitivity": {
+     "0.6": {
+      "tp": 73,
+      "predicted": 78,
+      "gold": 78,
+      "precision": 0.9358974358974359,
+      "recall": 0.9358974358974359,
+      "f1": 0.9358974358974359
+     },
+     "0.7": {
+      "tp": 72,
+      "predicted": 78,
+      "gold": 78,
+      "precision": 0.9230769230769231,
+      "recall": 0.9230769230769231,
+      "f1": 0.9230769230769231
+     },
+     "0.8": {
+      "tp": 68,
+      "predicted": 78,
+      "gold": 78,
+      "precision": 0.8717948717948718,
+      "recall": 0.8717948717948718,
+      "f1": 0.8717948717948718
+     },
+     "0.9": {
+      "tp": 44,
+      "predicted": 78,
+      "gold": 78,
+      "precision": 0.5641025641025641,
+      "recall": 0.5641025641025641,
+      "f1": 0.5641025641025641
+     }
+    },
+    "misses": [
+     {
+      "gold": "p01-r6",
+      "language": "en",
+      "text": "Customers shall be able to pay using bKash or Nagad.",
+      "best_cosine": 0.946,
+      "best_extracted": "The system shall allow customers to pay with bKash and Nagad."
+     },
+     {
+      "gold": "p03-r5",
+      "language": "banglish",
+      "text": "The system shall notify parents of an absence by app notification instead of SMS.",
+      "best_cosine": 0.875,
+      "best_extracted": "The system shall send an SMS to parents when their child is absent."
+     },
+     {
+      "gold": "p04-r6",
+      "language": "en",
+      "text": "Patient data shall be stored encrypted.",
+      "best_cosine": 0.738,
+      "best_extracted": "The system shall encrypt patient data and restrict viewing of a patient's history to the assigned doctor."
+     },
+     {
+      "gold": "p04-r7",
+      "language": "en",
+      "text": "Only the assigned doctor shall be able to view a patient's medical history.",
+      "best_cosine": 0.747,
+      "best_extracted": "The system shall encrypt patient data and restrict viewing of a patient's history to the assigned doctor."
+     },
+     {
+      "gold": "p05-r3",
+      "language": "banglish",
+      "text": "New orders shall be shown on a kitchen screen instead of being printed.",
+      "best_cosine": 0.784,
+      "best_extracted": "The system shall display orders on a kitchen screen."
+     },
+     {
+      "gold": "p07-r2",
+      "language": "en",
+      "text": "The manager shall approve leave requests.",
+      "best_cosine": 0.7,
+      "best_extracted": "The system shall allow employees to apply for leave via the mobile app and allow the manager to approve leave requests."
+     },
+     {
+      "gold": "p11-r1",
+      "language": "en",
+      "text": "Users shall be able to buy tickets and receive a QR code by email.",
+      "best_cosine": 0.973,
+      "best_extracted": "The system shall allow users to purchase tickets and receive a QR code via email."
+     },
+     {
+      "gold": "p11-r4",
+      "language": "banglish",
+      "text": "Each ticket shall allow only one entry.",
+      "best_cosine": 0.573,
+      "best_extracted": "The system shall allow gate staff to scan QR codes to grant entry, and each ticket may be used for entry only once."
+     },
+     {
+      "gold": "p12-r2",
+      "language": "bn",
+      "text": "The app shall be available in Bangla.",
+      "best_cosine": 0.639,
+      "best_extracted": "The system shall support a Bangla language interface."
+     },
+     {
+      "gold": "p12-r5",
+      "language": "banglish",
+      "text": "The app shall offer Bangla, with English as an optional language.",
+      "best_cosine": 0.762,
+      "best_extracted": "The system shall provide a language selection option between Bangla and English."
+     }
+    ],
+    "false_positives": [
+     {
+      "project": "p03",
+      "language": "banglish",
+      "statement": "The system shall not send SMS to parents when a student is absent.",
+      "source": "Absent hole parents ke SMS na, app notification dilei hobe.",
+      "best_cosine": 0.853,
+      "best_gold": "The system shall send parents an SMS when their child is absent."
+     },
+     {
+      "project": "p03",
+      "language": "banglish",
+      "statement": "The system shall send an app notification to parents when a student is absent.",
+      "source": "Absent hole parents ke SMS na, app notification dilei hobe.",
+      "best_cosine": 0.785,
+      "best_gold": "The system shall notify parents of an absence by app notification instead of SMS."
+     },
+     {
+      "project": "p04",
+      "language": "bn",
+      "statement": "The system shall not send a reminder SMS 1 hour before the appointment.",
+      "source": "রিমাইন্ডার এসএমএস অ্যাপয়েন্টমেন্টের ২৪ ঘণ্টা আগে যাবে, ১ ঘণ্টা আগে না।",
+      "best_cosine": 0.836,
+      "best_gold": "The system shall send an SMS reminder 1 hour before the appointment."
+     },
+     {
+      "project": "p04",
+      "language": "en",
+      "statement": "The system shall encrypt patient data and restrict viewing of a patient's history to the assigned doctor.",
+      "source": "Patient data must be encrypted and only the assigned doctor can view a patient's history.",
+      "best_cosine": 0.747,
+      "best_gold": "Only the assigned doctor shall be able to view a patient's medical history."
+     },
+     {
+      "project": "p05",
+      "language": "banglish",
+      "statement": "The system shall display orders on a kitchen screen.",
+      "source": "Kitchen e order ta screen e show korbe, printer lagbe na.",
+      "best_cosine": 0.784,
+      "best_gold": "New orders shall be shown on a kitchen screen instead of being printed."
+     },
+     {
+      "project": "p05",
+      "language": "banglish",
+      "statement": "The system shall not require a printer for kitchen orders.",
+      "source": "Kitchen e order ta screen e show korbe, printer lagbe na.",
+      "best_cosine": 0.64,
+      "best_gold": "New orders shall be shown on a kitchen screen instead of being printed."
+     },
+     {
+      "project": "p07",
+      "language": "en",
+      "statement": "The system shall be reliable.",
+      "source": "The system must be secure and reliable.",
+      "best_cosine": 0.88,
+      "best_gold": "The system shall be secure and reliable."
+     },
+     {
+      "project": "p11",
+      "language": "banglish",
+      "statement": "The system shall not provide monetary refunds when an event is cancelled.",
+      "source": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo.",
+      "best_cosine": 0.721,
+      "best_gold": "If an event is cancelled, attendees shall get a voucher for a future event instead of a refund."
+     },
+     {
+      "project": "p12",
+      "language": "bn",
+      "statement": "The system shall support a Bangla language interface.",
+      "source": "অ্যাপটা বাংলায় হতে হবে।",
+      "best_cosine": 0.757,
+      "best_gold": "The app shall offer Bangla, with English as an optional language."
+     },
+     {
+      "project": "p12",
+      "language": "banglish",
+      "statement": "The system shall provide a language selection option between Bangla and English.",
+      "source": "App e Bangla language thakbe, English o thakbe option hisebe.",
+      "best_cosine": 0.762,
+      "best_gold": "The app shall offer Bangla, with English as an optional language."
+     }
+    ],
+    "type_errors": [
+     {
+      "gold": "p03-r6",
+      "text": "The system shall keep attendance records for at least 5 years.",
+      "gold_type": "non_functional",
+      "extracted_type": "functional"
+     },
+     {
+      "gold": "p10-r5",
+      "text": "The system shall work offline and sync its data when the internet connection returns.",
+      "gold_type": "non_functional",
+      "extracted_type": "functional"
+     }
+    ]
+   },
+   "validation": {
+    "seconds": 100.45,
+    "similarity_unavailable": [],
+    "vague": {
+     "overall": {
+      "requirement_level": {
+       "tp": 11,
+       "predicted": 12,
+       "gold": 13,
+       "precision": 0.9166666666666666,
+       "recall": 0.8461538461538461,
+       "f1": 0.8799999999999999
+      },
+      "word_level": {
+       "tp": 11,
+       "predicted": 12,
+       "gold": 16,
+       "precision": 0.9166666666666666,
+       "recall": 0.6875,
+       "f1": 0.7857142857142857
+      }
+     },
+     "by_language": {
+      "en": {
+       "requirement_level": {
+        "tp": 6,
+        "predicted": 6,
+        "gold": 7,
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1": 0.923076923076923
+       },
+       "word_level": {
+        "tp": 6,
+        "predicted": 6,
+        "gold": 9,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+       }
+      },
+      "banglish": {
+       "requirement_level": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 4,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+       },
+       "word_level": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 4,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+       }
+      },
+      "bn": {
+       "requirement_level": {
+        "tp": 2,
+        "predicted": 3,
+        "gold": 2,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+       },
+       "word_level": {
+        "tp": 2,
+        "predicted": 3,
+        "gold": 3,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+       }
+      }
+     }
+    },
+    "pairs": {
+     "overall": {
+      "duplicate": {
+       "tp": 4,
+       "predicted": 4,
+       "gold": 5,
+       "precision": 1.0,
+       "recall": 0.8,
+       "f1": 0.888888888888889
+      },
+      "conflict": {
+       "tp": 5,
+       "predicted": 5,
+       "gold": 5,
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "change_request": {
+       "tp": 7,
+       "predicted": 7,
+       "gold": 7,
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "any_pair_issue": {
+       "tp": 16,
+       "predicted": 16,
+       "gold": 17,
+       "precision": 1.0,
+       "recall": 0.9411764705882353,
+       "f1": 0.9696969696969697
+      }
+     },
+     "by_language": {
+      "en": {
+       "duplicate": {
+        "tp": 2,
+        "predicted": 2,
+        "gold": 3,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+       },
+       "conflict": {
+        "tp": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "change_request": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "any_pair_issue": {
+        "tp": 7,
+        "predicted": 7,
+        "gold": 8,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333333333333333
+       }
+      },
+      "banglish": {
+       "duplicate": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+       },
+       "conflict": {
+        "tp": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "change_request": {
+        "tp": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "any_pair_issue": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       }
+      },
+      "bn": {
+       "duplicate": {
+        "tp": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "conflict": {
+        "tp": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "change_request": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "any_pair_issue": {
+        "tp": 6,
+        "predicted": 6,
+        "gold": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       }
+      }
+     }
+    },
+    "pair_findings_by_confirmation": {
+     "change_request:confirmed": 7,
+     "conflict:confirmed": 5,
+     "duplicate:confirmed": 4
+    },
+    "pair_errors": [
+     {
+      "error": "missed",
+      "predicted": null,
+      "gold": "duplicate",
+      "pair": [
+       "Customers shall be able to pay with bKash and Nagad.",
+       "Customers shall be able to pay using bKash or Nagad."
+      ]
+     }
+    ],
+    "vague_errors": [
+     {
+      "gold": "p05-r5",
+      "language": "bn",
+      "source": "মাস শেষে মালিক বিক্রির রিপোর্ট এক্সেলে ডাউনলোড করতে পারবে, সবচেয়ে বেশি বিক্রি হওয়া আইটেম সহ।",
+      "gold_words": [],
+      "found_in_source": [
+       "বেশি"
+      ],
+      "flagged": true
+     },
+     {
+      "gold": "p07-r5",
+      "language": "en",
+      "source": "The system must be secure and reliable.",
+      "gold_words": [
+       "reliable",
+       "secure"
+      ],
+      "found_in_source": [],
+      "flagged": false
+     },
+     {
+      "gold": "p08-r1",
+      "language": "bn",
+      "source": "ভিডিও ক্লাস মোবাইলে স্মুথভাবে চলতে হবে, কম ইন্টারনেটেও।",
+      "gold_words": [
+       "কম",
+       "স্মুথভাবে"
+      ],
+      "found_in_source": [
+       "কম"
+      ],
+      "flagged": true
+     },
+     {
+      "gold": "p09-r3",
+      "language": "en",
+      "source": "We want the listing page to look modern and attractive.",
+      "gold_words": [
+       "attractive",
+       "modern"
+      ],
+      "found_in_source": [
+       "modern"
+      ],
+      "flagged": true
+     },
+     {
+      "gold": "p10-r3",
+      "language": "banglish",
+      "source": "Barcode scan kore medicine bikri korte hobe, manual type korar jhamela chara.",
+      "gold_words": [
+       "jhamela chara"
+      ],
+      "found_in_source": [],
+      "flagged": false
+     }
+    ]
+   },
+   "trace": {
+    "seconds": 4.96,
+    "notices": [],
+    "all_links": {
+     "tp": 9,
+     "predicted": 11,
+     "gold": 10,
+     "precision": 0.8181818181818182,
+     "recall": 0.9,
+     "f1": 0.8571428571428572
+    },
+    "explicit_only": {
+     "tp": 6,
+     "predicted": 8,
+     "gold": 10,
+     "precision": 0.75,
+     "recall": 0.6,
+     "f1": 0.6666666666666665
+    },
+    "ai_suggestions": {
+     "tp": 3,
+     "predicted": 3,
+     "gold": 4,
+     "precision": 1.0,
+     "recall": 0.75,
+     "f1": 0.8571428571428571
+    },
+    "dismissed_by_llm": 0,
+    "false_positives": [
+     "The admin shall export the monthly sales report as -> file:app/broken.py",
+     "The customer shall log in with an email address an -> commit:c1"
+    ],
+    "missed": [
+     "The customer shall log in with an email address an -> test_function:tests/test_auth.py::test_valid_request_works"
+    ]
+   },
+   "llm": {
+    "calls": 25,
+    "errors": 0,
+    "answered_by": {
+     "groq:openai/gpt-oss-120b": 25
+    },
+    "error_messages": [],
+    "by_prompt": {
+     "extract_requirements": {
+      "calls": 12,
+      "errors": 0,
+      "mean_seconds": 13.500709300000684,
+      "max_seconds": 21.708932199999253
+     },
+     "classify_pairs": {
+      "calls": 12,
+      "errors": 0,
+      "mean_seconds": 7.5338686083332504,
+      "max_seconds": 11.38771700000143
+     },
+     "verify_links": {
+      "calls": 1,
+      "errors": 0,
+      "mean_seconds": 4.810943299999053,
+      "max_seconds": 4.810943299999053
+     }
+    }
+   }
+  },
+  "fallback": {
+   "extraction": {
+    "seconds": 0.14,
+    "runs": {
+     "runs": 12,
+     "llm_calls": 0,
+     "rule_based_batches": 12,
+     "requirements_created": 66
+    },
+    "written_by": {
+     "rule-based": 66
+    },
+    "overall": {
+     "tp": 32,
+     "predicted": 66,
+     "gold": 78,
+     "precision": 0.48484848484848486,
+     "recall": 0.41025641025641024,
+     "f1": 0.4444444444444444,
+     "type_accuracy": 0.84375,
+     "sentence_precision": 0.9848484848484849,
+     "sentence_recall": 0.8846153846153846
+    },
+    "by_language": {
+     "en": {
+      "tp": 31,
+      "predicted": 32,
+      "gold": 37,
+      "precision": 0.96875,
+      "recall": 0.8378378378378378,
+      "f1": 0.8985507246376812,
+      "type_accuracy": 0.8387096774193549,
+      "sentence_precision": 1.0,
+      "sentence_recall": 0.918918918918919
+     },
+     "banglish": {
+      "tp": 1,
+      "predicted": 21,
+      "gold": 25,
+      "precision": 0.047619047619047616,
+      "recall": 0.04,
+      "f1": 0.043478260869565216,
+      "type_accuracy": 1.0,
+      "sentence_precision": 0.9523809523809523,
+      "sentence_recall": 0.88
+     },
+     "bn": {
+      "tp": 0,
+      "predicted": 13,
+      "gold": 16,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "type_accuracy": null,
+      "sentence_precision": 1.0,
+      "sentence_recall": 0.8125
+     }
+    },
+    "sensitivity": {
+     "0.6": {
+      "tp": 43,
+      "predicted": 66,
+      "gold": 78,
+      "precision": 0.6515151515151515,
+      "recall": 0.5512820512820513,
+      "f1": 0.5972222222222221
+     },
+     "0.7": {
+      "tp": 33,
+      "predicted": 66,
+      "gold": 78,
+      "precision": 0.5,
+      "recall": 0.4230769230769231,
+      "f1": 0.4583333333333333
+     },
+     "0.8": {
+      "tp": 32,
+      "predicted": 66,
+      "gold": 78,
+      "precision": 0.48484848484848486,
+      "recall": 0.41025641025641024,
+      "f1": 0.4444444444444444
+     },
+     "0.9": {
+      "tp": 23,
+      "predicted": 66,
+      "gold": 78,
+      "precision": 0.3484848484848485,
+      "recall": 0.2948717948717949,
+      "f1": 0.3194444444444445
+     }
+    },
+    "misses": [
+     {
+      "gold": "p01-r3",
+      "language": "banglish",
+      "text": "The system shall send the customer an SMS confirmation when an order is placed.",
+      "best_cosine": 0.505,
+      "best_extracted": "Bhai, ekta jinish add korben — order dile customer ke SMS e confirmation jabe."
+     },
+     {
+      "gold": "p01-r5",
+      "language": "en",
+      "text": "Customers shall be able to pay cash on delivery.",
+      "best_cosine": 0.486,
+      "best_extracted": "Customers must be able to pay with bKash and Nagad, as I said before."
+     },
+     {
+      "gold": "p01-r7",
+      "language": "bn",
+      "text": "The delivery charge inside Dhaka shall be 50 taka.",
+      "best_cosine": 0.811,
+      "best_extracted": "Ar delivery charge Dhaka r bhitore 60 taka hobe."
+     },
+     {
+      "gold": "p02-r5",
+      "language": "banglish",
+      "text": "Riders shall be able to cancel a ride for free within 2 minutes of booking.",
+      "best_cosine": 0.479,
+      "best_extracted": "The admin must approve each driver before they can take rides."
+     },
+     {
+      "gold": "p02-r6",
+      "language": "banglish",
+      "text": "After 2 minutes, a cancellation fee of 30 taka shall be charged.",
+      "best_cosine": 0.602,
+      "best_extracted": "Er pore 30 taka cancellation fee lagbe."
+     },
+     {
+      "gold": "p02-r8",
+      "language": "bn",
+      "text": "Riders shall be able to rate the driver from 1 to 5 stars after a ride.",
+      "best_cosine": 0.571,
+      "best_extracted": "The admin must approve each driver before they can take rides."
+     },
+     {
+      "gold": "p03-r3",
+      "language": "bn",
+      "text": "Students shall be able to download their own result as a PDF after results are published.",
+      "best_cosine": 0.331,
+      "best_extracted": "Teachers should be able to enter exam marks for their own classes only."
+     },
+     {
+      "gold": "p03-r4",
+      "language": "bn",
+      "text": "The system shall be easy to use, so that older parents can also use it.",
+      "best_cosine": 0.36,
+      "best_extracted": "Parents must get an SMS when their child is absent."
+     },
+     {
+      "gold": "p03-r5",
+      "language": "banglish",
+      "text": "The system shall notify parents of an absence by app notification instead of SMS.",
+      "best_cosine": 0.853,
+      "best_extracted": "Parents must get an SMS when their child is absent."
+     },
+     {
+      "gold": "p03-r7",
+      "language": "bn",
+      "text": "Teachers shall enter marks only for their own class, not for other classes.",
+      "best_cosine": 0.882,
+      "best_extracted": "Teachers should be able to enter exam marks for their own classes only."
+     },
+     {
+      "gold": "p04-r1",
+      "language": "banglish",
+      "text": "Patients shall be able to book a doctor's appointment online.",
+      "best_cosine": 0.71,
+      "best_extracted": "Doctors need to see their daily appointment list when they log in."
+     },
+     {
+      "gold": "p04-r2",
+      "language": "banglish",
+      "text": "The system shall send an SMS reminder 1 hour before the appointment.",
+      "best_cosine": 0.679,
+      "best_extracted": "Appointment er 1 ghonta age reminder SMS jabe."
+     },
+     {
+      "gold": "p04-r5",
+      "language": "bn",
+      "text": "The SMS reminder shall be sent 24 hours before the appointment.",
+      "best_cosine": 0.622,
+      "best_extracted": "Appointment er 1 ghonta age reminder SMS jabe."
+     },
+     {
+      "gold": "p04-r6",
+      "language": "en",
+      "text": "Patient data shall be stored encrypted.",
+      "best_cosine": 0.74,
+      "best_extracted": "Patient data must be encrypted and only the assigned doctor can view a patient's history."
+     },
+     {
+      "gold": "p05-r3",
+      "language": "banglish",
+      "text": "New orders shall be shown on a kitchen screen instead of being printed.",
+      "best_cosine": 0.609,
+      "best_extracted": "Kitchen e order ta screen e show korbe, printer lagbe na."
+     },
+     {
+      "gold": "p05-r5",
+      "language": "bn",
+      "text": "The owner shall be able to download the monthly sales report as an Excel file, including the best-selling items.",
+      "best_cosine": 0.234,
+      "best_extracted": "Kitchen e order ta screen e show korbe, printer lagbe na."
+     },
+     {
+      "gold": "p05-r6",
+      "language": "banglish",
+      "text": "Each order shall be printed on a separate kitchen printer.",
+      "best_cosine": 0.521,
+      "best_extracted": "Kitchen er jonno alada printer lagbe, prottek order print hobe."
+     },
+     {
+      "gold": "p06-r3",
+      "language": "banglish",
+      "text": "The tracking page shall load quickly.",
+      "best_cosine": 0.491,
+      "best_extracted": "Tracking page ta ekdom taratari load hote hobe, customer ra wait korte chay na."
+     },
+     {
+      "gold": "p06-r4",
+      "language": "bn",
+      "text": "Merchants shall be able to create a parcel request by giving the pickup and delivery addresses.",
+      "best_cosine": 0.948,
+      "best_extracted": "Merchants should be able to create a parcel request with pickup and delivery address."
+     },
+     {
+      "gold": "p06-r5",
+      "language": "banglish",
+      "text": "The merchant's payment shall be transferred to their account within 2 days after delivery.",
+      "best_cosine": 0.442,
+      "best_extracted": "Merchants should be able to create a parcel request with pickup and delivery address."
+     },
+     {
+      "gold": "p06-r6",
+      "language": "banglish",
+      "text": "Merchants shall be able to collect cash-on-delivery money in cash from the hub.",
+      "best_cosine": 0.564,
+      "best_extracted": "Merchants should be able to create a parcel request with pickup and delivery address."
+     },
+     {
+      "gold": "p07-r2",
+      "language": "en",
+      "text": "The manager shall approve leave requests.",
+      "best_cosine": 0.68,
+      "best_extracted": "Employees must apply for leave from the mobile app and the manager approves it."
+     },
+     {
+      "gold": "p07-r4",
+      "language": "bn",
+      "text": "Salary slips shall be generated on the 1st day of the month.",
+      "best_cosine": 0.901,
+      "best_extracted": "Salary slips should be generated automatically on the last day of the month."
+     },
+     {
+      "gold": "p07-r6",
+      "language": "banglish",
+      "text": "The system shall integrate with the fingerprint attendance machine.",
+      "best_cosine": 0.672,
+      "best_extracted": "Attendance er jonno fingerprint machine er sathe integrate korte hobe."
+     },
+     {
+      "gold": "p08-r1",
+      "language": "bn",
+      "text": "Video classes shall play smoothly on mobile, even on a slow internet connection.",
+      "best_cosine": 0.481,
+      "best_extracted": "Students must be able to download lectures for offline viewing."
+     },
+     {
+      "gold": "p08-r3",
+      "language": "banglish",
+      "text": "Teachers shall be able to create quizzes with MCQ and short-answer questions.",
+      "best_cosine": 0.27,
+      "best_extracted": "Students must be able to download lectures for offline viewing."
+     },
+     {
+      "gold": "p08-r4",
+      "language": "banglish",
+      "text": "The system shall show quiz results immediately after submission.",
+      "best_cosine": 0.286,
+      "best_extracted": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole."
+     },
+     {
+      "gold": "p08-r6",
+      "language": "banglish",
+      "text": "Students shall be able to pay for a course with bKash.",
+      "best_cosine": 0.518,
+      "best_extracted": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole."
+     },
+     {
+      "gold": "p08-r7",
+      "language": "banglish",
+      "text": "The system shall generate a PDF certificate automatically when a student completes a course.",
+      "best_cosine": 0.543,
+      "best_extracted": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole."
+     },
+     {
+      "gold": "p09-r1",
+      "language": "bn",
+      "text": "Landlords shall be able to post flat listings with up to 10 photos.",
+      "best_cosine": 0.883,
+      "best_extracted": "Also, landlords should be able to upload up to 20 photos per listing."
+     },
+     {
+      "gold": "p09-r2",
+      "language": "banglish",
+      "text": "Users shall be able to filter search results by area, rent and number of rooms.",
+      "best_cosine": 0.672,
+      "best_extracted": "Search e area, rent ar room number diye filter korte parbe user."
+     },
+     {
+      "gold": "p09-r3",
+      "language": "en",
+      "text": "The listing page shall look modern and attractive.",
+      "best_cosine": 0.331,
+      "best_extracted": "Also, landlords should be able to upload up to 20 photos per listing."
+     },
+     {
+      "gold": "p09-r5",
+      "language": "bn",
+      "text": "Tenants shall be able to message the landlord directly inside the app.",
+      "best_cosine": 0.428,
+      "best_extracted": "Also, landlords should be able to upload up to 20 photos per listing."
+     },
+     {
+      "gold": "p10-r3",
+      "language": "banglish",
+      "text": "The pharmacist shall sell medicines by scanning their barcode, without typing them in manually.",
+      "best_cosine": 0.598,
+      "best_extracted": "Barcode scan kore medicine bikri korte hobe, manual type korar jhamela chara."
+     },
+     {
+      "gold": "p10-r4",
+      "language": "bn",
+      "text": "The system shall warn 60 days before a medicine expires.",
+      "best_cosine": 0.894,
+      "best_extracted": "The system should warn about medicines that expire within 30 days."
+     },
+     {
+      "gold": "p10-r5",
+      "language": "en",
+      "text": "The system shall work offline and sync its data when the internet connection returns.",
+      "best_cosine": 0.796,
+      "best_extracted": "The software should work offline and sync when the internet comes back, as power cuts are common."
+     },
+     {
+      "gold": "p10-r6",
+      "language": "banglish",
+      "text": "The system shall show a daily sales report with charts, in a beautiful layout.",
+      "best_cosine": 0.564,
+      "best_extracted": "Daily sales report ta sundor kore dekhate hobe, chart soho."
+     },
+     {
+      "gold": "p11-r3",
+      "language": "banglish",
+      "text": "Gate staff shall scan the ticket QR code to let attendees in.",
+      "best_cosine": 0.7,
+      "best_extracted": "Users must be able to buy tickets and get a QR code by email."
+     },
+     {
+      "gold": "p11-r4",
+      "language": "banglish",
+      "text": "Each ticket shall allow only one entry.",
+      "best_cosine": 0.424,
+      "best_extracted": "The system should handle a lot of users when ticket sales open."
+     },
+     {
+      "gold": "p11-r5",
+      "language": "bn",
+      "text": "If an event is cancelled, the ticket money shall be refunded within 7 days.",
+      "best_cosine": 0.466,
+      "best_extracted": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo."
+     },
+     {
+      "gold": "p11-r7",
+      "language": "banglish",
+      "text": "If an event is cancelled, attendees shall get a voucher for a future event instead of a refund.",
+      "best_cosine": 0.609,
+      "best_extracted": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo."
+     },
+     {
+      "gold": "p12-r1",
+      "language": "bn",
+      "text": "Farmers shall be able to set the price of their own crops.",
+      "best_cosine": 0.201,
+      "best_extracted": "Buyer ra kichu product ek sathe order korte parbe, minimum order 10 kg."
+     },
+     {
+      "gold": "p12-r2",
+      "language": "bn",
+      "text": "The app shall be available in Bangla.",
+      "best_cosine": 0.525,
+      "best_extracted": "App e Bangla language thakbe, English o thakbe option hisebe."
+     },
+     {
+      "gold": "p12-r3",
+      "language": "banglish",
+      "text": "Buyers shall be able to order multiple products in one order, with a minimum order of 10 kg.",
+      "best_cosine": 0.693,
+      "best_extracted": "Buyer ra kichu product ek sathe order korte parbe, minimum order 10 kg."
+     },
+     {
+      "gold": "p12-r4",
+      "language": "en",
+      "text": "The admin team shall set crop prices every morning based on the market rate, and farmers shall not set prices themselves.",
+      "best_cosine": 0.201,
+      "best_extracted": "Buyer ra kichu product ek sathe order korte parbe, minimum order 10 kg."
+     },
+     {
+      "gold": "p12-r5",
+      "language": "banglish",
+      "text": "The app shall offer Bangla, with English as an optional language.",
+      "best_cosine": 0.625,
+      "best_extracted": "App e Bangla language thakbe, English o thakbe option hisebe."
+     }
+    ],
+    "false_positives": [
+     {
+      "project": "p01",
+      "language": "banglish",
+      "statement": "Bhai, ekta jinish add korben — order dile customer ke SMS e confirmation jabe.",
+      "source": "Bhai, ekta jinish add korben — order dile customer ke SMS e confirmation jabe.",
+      "best_cosine": 0.505,
+      "best_gold": "The system shall send the customer an SMS confirmation when an order is placed."
+     },
+     {
+      "project": "p01",
+      "language": "bn",
+      "statement": "ঢাকার ভেতরে ডেলিভারি চার্জ ৫০ টাকা হবে, ৬০ না।",
+      "source": "ঢাকার ভেতরে ডেলিভারি চার্জ ৫০ টাকা হবে, ৬০ না।",
+      "best_cosine": 0.248,
+      "best_gold": "The delivery charge inside Dhaka shall be 50 taka."
+     },
+     {
+      "project": "p01",
+      "language": "banglish",
+      "statement": "ok bhai thik ache, kal kotha hobe 👍",
+      "source": "ok bhai thik ache, kal kotha hobe 👍",
+      "best_cosine": 0.29,
+      "best_gold": "The delivery charge inside Dhaka shall be 50 taka."
+     },
+     {
+      "project": "p02",
+      "language": "banglish",
+      "statement": "Er pore 30 taka cancellation fee lagbe.",
+      "source": "Er pore 30 taka cancellation fee lagbe.",
+      "best_cosine": 0.602,
+      "best_gold": "After 2 minutes, a cancellation fee of 30 taka shall be charged."
+     },
+     {
+      "project": "p03",
+      "language": "bn",
+      "statement": "ফলাফল প্রকাশের পর শিক্ষার্থীরা নিজের রেজাল্ট PDF হিসেবে ডাউনলোড করতে পারবে।",
+      "source": "ফলাফল প্রকাশের পর শিক্ষার্থীরা নিজের রেজাল্ট PDF হিসেবে ডাউনলোড করতে পারবে।",
+      "best_cosine": 0.223,
+      "best_gold": "Students shall be able to download their own result as a PDF after results are published."
+     },
+     {
+      "project": "p03",
+      "language": "bn",
+      "statement": "সিস্টেমটা সহজ হতে হবে, যাতে বয়স্ক অভিভাবকরাও ব্যবহার করতে পারেন।",
+      "source": "সিস্টেমটা সহজ হতে হবে, যাতে বয়স্ক অভিভাবকরাও ব্যবহার করতে পারেন।",
+      "best_cosine": 0.191,
+      "best_gold": "The system shall send parents an SMS when their child is absent."
+     },
+     {
+      "project": "p03",
+      "language": "banglish",
+      "statement": "Absent hole parents ke SMS na, app notification dilei hobe.",
+      "source": "Absent hole parents ke SMS na, app notification dilei hobe.",
+      "best_cosine": 0.662,
+      "best_gold": "The system shall notify parents of an absence by app notification instead of SMS."
+     },
+     {
+      "project": "p04",
+      "language": "banglish",
+      "statement": "Patient ra online e doctor er appointment book korte parbe.",
+      "source": "Patient ra online e doctor er appointment book korte parbe.",
+      "best_cosine": 0.654,
+      "best_gold": "Patients shall be able to book a doctor's appointment online."
+     },
+     {
+      "project": "p04",
+      "language": "banglish",
+      "statement": "Appointment er 1 ghonta age reminder SMS jabe.",
+      "source": "Appointment er 1 ghonta age reminder SMS jabe.",
+      "best_cosine": 0.679,
+      "best_gold": "The system shall send an SMS reminder 1 hour before the appointment."
+     },
+     {
+      "project": "p04",
+      "language": "bn",
+      "statement": "রিমাইন্ডার এসএমএস অ্যাপয়েন্টমেন্টের ২৪ ঘণ্টা আগে যাবে, ১ ঘণ্টা আগে না।",
+      "source": "রিমাইন্ডার এসএমএস অ্যাপয়েন্টমেন্টের ২৪ ঘণ্টা আগে যাবে, ১ ঘণ্টা আগে না।",
+      "best_cosine": 0.212,
+      "best_gold": "The system shall send an SMS reminder 1 hour before the appointment."
+     },
+     {
+      "project": "p05",
+      "language": "banglish",
+      "statement": "Kitchen e order ta screen e show korbe, printer lagbe na.",
+      "source": "Kitchen e order ta screen e show korbe, printer lagbe na.",
+      "best_cosine": 0.609,
+      "best_gold": "New orders shall be shown on a kitchen screen instead of being printed."
+     },
+     {
+      "project": "p05",
+      "language": "bn",
+      "statement": "মাস শেষে মালিক বিক্রির রিপোর্ট এক্সেলে ডাউনলোড করতে পারবে, সবচেয়ে বেশি বিক্রি হওয়া আইটেম সহ।",
+      "source": "মাস শেষে মালিক বিক্রির রিপোর্ট এক্সেলে ডাউনলোড করতে পারবে, সবচেয়ে বেশি বিক্রি হওয়া আইটেম সহ।",
+      "best_cosine": 0.094,
+      "best_gold": "New orders shall be shown on a kitchen screen instead of being printed."
+     },
+     {
+      "project": "p05",
+      "language": "banglish",
+      "statement": "Kitchen er jonno alada printer lagbe, prottek order print hobe.",
+      "source": "Kitchen er jonno alada printer lagbe, prottek order print hobe.",
+      "best_cosine": 0.521,
+      "best_gold": "Each order shall be printed on a separate kitchen printer."
+     },
+     {
+      "project": "p06",
+      "language": "banglish",
+      "statement": "Tracking page ta ekdom taratari load hote hobe, customer ra wait korte chay na.",
+      "source": "Tracking page ta ekdom taratari load hote hobe, customer ra wait korte chay na.",
+      "best_cosine": 0.491,
+      "best_gold": "The tracking page shall load quickly."
+     },
+     {
+      "project": "p06",
+      "language": "bn",
+      "statement": "মার্চেন্টরা পিকআপ আর ডেলিভারি ঠিকানা দিয়ে পার্সেল রিকোয়েস্ট তৈরি করতে পারবে।",
+      "source": "মার্চেন্টরা পিকআপ আর ডেলিভারি ঠিকানা দিয়ে পার্সেল রিকোয়েস্ট তৈরি করতে পারবে।",
+      "best_cosine": 0.137,
+      "best_gold": "The tracking page shall load quickly."
+     },
+     {
+      "project": "p06",
+      "language": "banglish",
+      "statement": "Delivery hoye gele merchant er account e taka 2 diner moddhe transfer hobe.",
+      "source": "Delivery hoye gele merchant er account e taka 2 diner moddhe transfer hobe.",
+      "best_cosine": 0.44,
+      "best_gold": "The merchant's payment shall be transferred to their account within 2 days after delivery."
+     },
+     {
+      "project": "p06",
+      "language": "banglish",
+      "statement": "COD er taka cash e o neya jabe hub theke.",
+      "source": "COD er taka cash e o neya jabe hub theke.",
+      "best_cosine": 0.402,
+      "best_gold": "Merchants shall be able to collect cash-on-delivery money in cash from the hub."
+     },
+     {
+      "project": "p07",
+      "language": "bn",
+      "statement": "বেতন স্লিপ মাসের ১ তারিখে তৈরি হবে, শেষ দিনে না।",
+      "source": "বেতন স্লিপ মাসের ১ তারিখে তৈরি হবে, শেষ দিনে না।",
+      "best_cosine": 0.189,
+      "best_gold": "The system shall integrate with the fingerprint attendance machine."
+     },
+     {
+      "project": "p07",
+      "language": "banglish",
+      "statement": "Attendance er jonno fingerprint machine er sathe integrate korte hobe.",
+      "source": "Attendance er jonno fingerprint machine er sathe integrate korte hobe.",
+      "best_cosine": 0.672,
+      "best_gold": "The system shall integrate with the fingerprint attendance machine."
+     },
+     {
+      "project": "p08",
+      "language": "bn",
+      "statement": "ভিডিও ক্লাস মোবাইলে স্মুথভাবে চলতে হবে, কম ইন্টারনেটেও।",
+      "source": "ভিডিও ক্লাস মোবাইলে স্মুথভাবে চলতে হবে, কম ইন্টারনেটেও।",
+      "best_cosine": 0.183,
+      "best_gold": "Students shall be able to pay for a course with bKash."
+     },
+     {
+      "project": "p08",
+      "language": "banglish",
+      "statement": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole.",
+      "source": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole.",
+      "best_cosine": 0.543,
+      "best_gold": "The system shall generate a PDF certificate automatically when a student completes a course."
+     },
+     {
+      "project": "p09",
+      "language": "banglish",
+      "statement": "Search e area, rent ar room number diye filter korte parbe user.",
+      "source": "Search e area, rent ar room number diye filter korte parbe user.",
+      "best_cosine": 0.672,
+      "best_gold": "Users shall be able to filter search results by area, rent and number of rooms."
+     },
+     {
+      "project": "p09",
+      "language": "bn",
+      "statement": "ভাড়াটিয়া সরাসরি বাড়িওয়ালাকে অ্যাপের ভেতর মেসেজ করতে পারবে।",
+      "source": "ভাড়াটিয়া সরাসরি বাড়িওয়ালাকে অ্যাপের ভেতর মেসেজ করতে পারবে।",
+      "best_cosine": 0.158,
+      "best_gold": "The listing page shall look modern and attractive."
+     },
+     {
+      "project": "p10",
+      "language": "banglish",
+      "statement": "Barcode scan kore medicine bikri korte hobe, manual type korar jhamela chara.",
+      "source": "Barcode scan kore medicine bikri korte hobe, manual type korar jhamela chara.",
+      "best_cosine": 0.598,
+      "best_gold": "The pharmacist shall sell medicines by scanning their barcode, without typing them in manually."
+     },
+     {
+      "project": "p10",
+      "language": "bn",
+      "statement": "মেয়াদ শেষ হওয়ার ৬০ দিন আগে সতর্কবার্তা দিতে হবে।",
+      "source": "মেয়াদ শেষ হওয়ার ৬০ দিন আগে সতর্কবার্তা দিতে হবে।",
+      "best_cosine": 0.188,
+      "best_gold": "The system shall show a daily sales report with charts, in a beautiful layout."
+     },
+     {
+      "project": "p10",
+      "language": "en",
+      "statement": "The software should work offline and sync when the internet comes back, as power cuts are common.",
+      "source": "The software should work offline and sync when the internet comes back, as power cuts are common.",
+      "best_cosine": 0.796,
+      "best_gold": "The system shall work offline and sync its data when the internet connection returns."
+     },
+     {
+      "project": "p10",
+      "language": "banglish",
+      "statement": "Daily sales report ta sundor kore dekhate hobe, chart soho.",
+      "source": "Daily sales report ta sundor kore dekhate hobe, chart soho.",
+      "best_cosine": 0.564,
+      "best_gold": "The system shall show a daily sales report with charts, in a beautiful layout."
+     },
+     {
+      "project": "p11",
+      "language": "banglish",
+      "statement": "Gate e staff QR scan kore entry dibe, ek ticket diye ekbar e entry hobe.",
+      "source": "Gate e staff QR scan kore entry dibe, ek ticket diye ekbar e entry hobe.",
+      "best_cosine": 0.568,
+      "best_gold": "Gate staff shall scan the ticket QR code to let attendees in."
+     },
+     {
+      "project": "p11",
+      "language": "bn",
+      "statement": "ইভেন্ট বাতিল হলে টাকা ৭ দিনের মধ্যে ফেরত দিতে হবে।",
+      "source": "ইভেন্ট বাতিল হলে টাকা ৭ দিনের মধ্যে ফেরত দিতে হবে।",
+      "best_cosine": 0.179,
+      "best_gold": "Gate staff shall scan the ticket QR code to let attendees in."
+     },
+     {
+      "project": "p11",
+      "language": "banglish",
+      "statement": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo.",
+      "source": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo.",
+      "best_cosine": 0.609,
+      "best_gold": "If an event is cancelled, attendees shall get a voucher for a future event instead of a refund."
+     },
+     {
+      "project": "p12",
+      "language": "bn",
+      "statement": "কৃষকরা নিজের ফসলের দাম নিজে ঠিক করতে পারবে।",
+      "source": "কৃষকরা নিজের ফসলের দাম নিজে ঠিক করতে পারবে।",
+      "best_cosine": 0.306,
+      "best_gold": "The app shall offer Bangla, with English as an optional language."
+     },
+     {
+      "project": "p12",
+      "language": "bn",
+      "statement": "অ্যাপটা বাংলায় হতে হবে।",
+      "source": "অ্যাপটা বাংলায় হতে হবে।",
+      "best_cosine": 0.344,
+      "best_gold": "The app shall offer Bangla, with English as an optional language."
+     },
+     {
+      "project": "p12",
+      "language": "banglish",
+      "statement": "Buyer ra kichu product ek sathe order korte parbe, minimum order 10 kg.",
+      "source": "Buyer ra kichu product ek sathe order korte parbe, minimum order 10 kg.",
+      "best_cosine": 0.693,
+      "best_gold": "Buyers shall be able to order multiple products in one order, with a minimum order of 10 kg."
+     },
+     {
+      "project": "p12",
+      "language": "banglish",
+      "statement": "App e Bangla language thakbe, English o thakbe option hisebe.",
+      "source": "App e Bangla language thakbe, English o thakbe option hisebe.",
+      "best_cosine": 0.625,
+      "best_gold": "The app shall offer Bangla, with English as an optional language."
+     }
+    ],
+    "type_errors": [
+     {
+      "gold": "p04-r7",
+      "text": "Only the assigned doctor shall be able to view a patient's medical history.",
+      "gold_type": "non_functional",
+      "extracted_type": "functional"
+     },
+     {
+      "gold": "p07-r5",
+      "text": "The system shall be secure and reliable.",
+      "gold_type": "non_functional",
+      "extracted_type": "functional"
+     },
+     {
+      "gold": "p03-r6",
+      "text": "The system shall keep attendance records for at least 5 years.",
+      "gold_type": "non_functional",
+      "extracted_type": "functional"
+     },
+     {
+      "gold": "p01-r2",
+      "text": "The checkout page shall load quickly, even on a slow 3G connection.",
+      "gold_type": "non_functional",
+      "extracted_type": "functional"
+     },
+     {
+      "gold": "p11-r2",
+      "text": "The system shall handle a lot of concurrent users when ticket sales open.",
+      "gold_type": "non_functional",
+      "extracted_type": "functional"
+     }
+    ]
+   },
+   "validation": {
+    "seconds": 3.67,
+    "similarity_unavailable": [],
+    "vague": {
+     "overall": {
+      "requirement_level": {
+       "tp": 11,
+       "predicted": 12,
+       "gold": 13,
+       "precision": 0.9166666666666666,
+       "recall": 0.8461538461538461,
+       "f1": 0.8799999999999999
+      },
+      "word_level": {
+       "tp": 11,
+       "predicted": 12,
+       "gold": 16,
+       "precision": 0.9166666666666666,
+       "recall": 0.6875,
+       "f1": 0.7857142857142857
+      }
+     },
+     "by_language": {
+      "en": {
+       "requirement_level": {
+        "tp": 6,
+        "predicted": 6,
+        "gold": 7,
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1": 0.923076923076923
+       },
+       "word_level": {
+        "tp": 6,
+        "predicted": 6,
+        "gold": 9,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+       }
+      },
+      "banglish": {
+       "requirement_level": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 4,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+       },
+       "word_level": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 4,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+       }
+      },
+      "bn": {
+       "requirement_level": {
+        "tp": 2,
+        "predicted": 3,
+        "gold": 2,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+       },
+       "word_level": {
+        "tp": 2,
+        "predicted": 3,
+        "gold": 3,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+       }
+      }
+     }
+    },
+    "pairs": {
+     "overall": {
+      "duplicate": {
+       "tp": 5,
+       "predicted": 5,
+       "gold": 5,
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "conflict": {
+       "tp": 5,
+       "predicted": 20,
+       "gold": 5,
+       "precision": 0.25,
+       "recall": 1.0,
+       "f1": 0.4
+      },
+      "change_request": {
+       "tp": 5,
+       "predicted": 5,
+       "gold": 7,
+       "precision": 1.0,
+       "recall": 0.7142857142857143,
+       "f1": 0.8333333333333333
+      },
+      "any_pair_issue": {
+       "tp": 17,
+       "predicted": 30,
+       "gold": 17,
+       "precision": 0.5666666666666667,
+       "recall": 1.0,
+       "f1": 0.7234042553191489
+      }
+     },
+     "by_language": {
+      "en": {
+       "duplicate": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "conflict": {
+        "tp": 2,
+        "predicted": 11,
+        "gold": 2,
+        "precision": 0.18181818181818182,
+        "recall": 1.0,
+        "f1": 0.3076923076923077
+       },
+       "change_request": {
+        "tp": 1,
+        "predicted": 1,
+        "gold": 3,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+       },
+       "any_pair_issue": {
+        "tp": 8,
+        "predicted": 15,
+        "gold": 8,
+        "precision": 0.5333333333333333,
+        "recall": 1.0,
+        "f1": 0.6956521739130436
+       }
+      },
+      "banglish": {
+       "duplicate": {
+        "tp": 0,
+        "predicted": 0,
+        "gold": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+       },
+       "conflict": {
+        "tp": 2,
+        "predicted": 7,
+        "gold": 2,
+        "precision": 0.2857142857142857,
+        "recall": 1.0,
+        "f1": 0.4444444444444445
+       },
+       "change_request": {
+        "tp": 1,
+        "predicted": 1,
+        "gold": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "any_pair_issue": {
+        "tp": 3,
+        "predicted": 8,
+        "gold": 3,
+        "precision": 0.375,
+        "recall": 1.0,
+        "f1": 0.5454545454545454
+       }
+      },
+      "bn": {
+       "duplicate": {
+        "tp": 2,
+        "predicted": 2,
+        "gold": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "conflict": {
+        "tp": 1,
+        "predicted": 2,
+        "gold": 1,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+       },
+       "change_request": {
+        "tp": 3,
+        "predicted": 3,
+        "gold": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "any_pair_issue": {
+        "tp": 6,
+        "predicted": 7,
+        "gold": 6,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1": 0.923076923076923
+       }
+      }
+     }
+    },
+    "pair_findings_by_confirmation": {
+     "conflict:unconfirmed": 20,
+     "duplicate:unconfirmed": 5,
+     "change_request:unconfirmed": 5
+    },
+    "pair_errors": [
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Customers shall be able to pay with bKash and Nagad.",
+       "Customers shall be able to pay cash on delivery."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Customers shall be able to pay cash on delivery.",
+       "Customers shall be able to pay using bKash or Nagad."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Riders shall be able to cancel a ride for free within 2 minutes of booking.",
+       "After 2 minutes, a cancellation fee of 30 taka shall be charged."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Patients shall be able to book a doctor's appointment online.",
+       "Only the assigned doctor shall be able to view a patient's medical history."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "The system shall send an SMS reminder 1 hour before the appointment.",
+       "Doctors shall see their daily appointment list after logging in."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Doctors shall see their daily appointment list after logging in.",
+       "Only the assigned doctor shall be able to view a patient's medical history."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": "change_request",
+      "pair": [
+       "The system shall add 15% VAT to every bill automatically.",
+       "VAT shall be 7.5% for takeaway orders, and the 15% rate shall apply only to dine-in orders."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Merchants shall be able to create a parcel request with a pickup and a delivery address.",
+       "Customers shall be able to track the parcel status with the tracking ID."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Merchants shall be able to create a parcel request with a pickup and a delivery address.",
+       "Merchants shall be able to collect cash-on-delivery money in cash from the hub."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Customers shall be able to track the parcel status with the tracking ID.",
+       "Merchants shall be able to create a parcel request by giving the pickup and delivery addresses."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Merchants shall be able to create a parcel request by giving the pickup and delivery addresses.",
+       "Merchants shall be able to collect cash-on-delivery money in cash from the hub."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Users shall be able to buy tickets and receive a QR code by email.",
+       "Gate staff shall scan the ticket QR code to let attendees in."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "The system shall handle a lot of concurrent users when ticket sales open.",
+       "Each ticket shall allow only one entry."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": null,
+      "pair": [
+       "Gate staff shall scan the ticket QR code to let attendees in.",
+       "Users shall be able to purchase tickets and receive a QR code via email."
+      ]
+     },
+     {
+      "error": "false_positive",
+      "predicted": "conflict",
+      "gold": "change_request",
+      "pair": [
+       "Farmers shall be able to set the price of their own crops.",
+       "The admin team shall set crop prices every morning based on the market rate, and farmers shall not set prices themselves."
+      ]
+     }
+    ],
+    "vague_errors": [
+     {
+      "gold": "p05-r5",
+      "language": "bn",
+      "source": "মাস শেষে মালিক বিক্রির রিপোর্ট এক্সেলে ডাউনলোড করতে পারবে, সবচেয়ে বেশি বিক্রি হওয়া আইটেম সহ।",
+      "gold_words": [],
+      "found_in_source": [
+       "বেশি"
+      ],
+      "flagged": true
+     },
+     {
+      "gold": "p07-r5",
+      "language": "en",
+      "source": "The system must be secure and reliable.",
+      "gold_words": [
+       "reliable",
+       "secure"
+      ],
+      "found_in_source": [],
+      "flagged": false
+     },
+     {
+      "gold": "p08-r1",
+      "language": "bn",
+      "source": "ভিডিও ক্লাস মোবাইলে স্মুথভাবে চলতে হবে, কম ইন্টারনেটেও।",
+      "gold_words": [
+       "কম",
+       "স্মুথভাবে"
+      ],
+      "found_in_source": [
+       "কম"
+      ],
+      "flagged": true
+     },
+     {
+      "gold": "p09-r3",
+      "language": "en",
+      "source": "We want the listing page to look modern and attractive.",
+      "gold_words": [
+       "attractive",
+       "modern"
+      ],
+      "found_in_source": [
+       "modern"
+      ],
+      "flagged": true
+     },
+     {
+      "gold": "p10-r3",
+      "language": "banglish",
+      "source": "Barcode scan kore medicine bikri korte hobe, manual type korar jhamela chara.",
+      "gold_words": [
+       "jhamela chara"
+      ],
+      "found_in_source": [],
+      "flagged": false
+     }
+    ]
+   },
+   "trace": {
+    "seconds": 0.12,
+    "notices": [
+     "Suggestions were not checked by AI: no AI model is configured."
+    ],
+    "all_links": {
+     "tp": 9,
+     "predicted": 11,
+     "gold": 10,
+     "precision": 0.8181818181818182,
+     "recall": 0.9,
+     "f1": 0.8571428571428572
+    },
+    "explicit_only": {
+     "tp": 6,
+     "predicted": 8,
+     "gold": 10,
+     "precision": 0.75,
+     "recall": 0.6,
+     "f1": 0.6666666666666665
+    },
+    "ai_suggestions": {
+     "tp": 3,
+     "predicted": 3,
+     "gold": 4,
+     "precision": 1.0,
+     "recall": 0.75,
+     "f1": 0.8571428571428571
+    },
+    "dismissed_by_llm": 0,
+    "false_positives": [
+     "The admin shall export the monthly sales report as -> file:app/broken.py",
+     "The customer shall log in with an email address an -> commit:c1"
+    ],
+    "missed": [
+     "The customer shall log in with an email address an -> test_function:tests/test_auth.py::test_valid_request_works"
+    ]
+   }
+  }
+ },
+ "performance": {
+  "model_load_seconds": {
+   "embedding_model": 0.0,
+   "nli_model": 0.0
+  },
+  "fallback": {
+   "messages_200": {
+    "messages": 200,
+    "requirements": 247,
+    "extraction_runs": 2,
+    "rule_based_batches": 24,
+    "seconds": {
+     "store_messages": 0.02,
+     "extraction": 0.3,
+     "validation": 779.38,
+     "total": 779.71
+    },
+    "validation_steps": {
+     "pairs.db_load": 0.04,
+     "pairs.model_load": 0.0,
+     "pairs.embeddings": 1.86,
+     "pairs.nli": 776.32,
+     "pairs.llm": 0.04
+    },
+    "per_message_ms": 3898.5,
+    "similarity_unavailable": null
+   },
+   "repo_500": {
+    "files": 500,
+    "python_files": 500,
+    "test_functions": 300,
+    "requirements": 30,
+    "changed_files_second_commit": 20,
+    "seconds": {
+     "parse_only": 0.48,
+     "first_analysis": 5.44,
+     "second_analysis_with_drift": 0.76
+    },
+    "first": {
+     "explicit": 200,
+     "suggested": 18,
+     "dismissed": 0,
+     "unchecked": 18
+    },
+    "second": {
+     "drift_open": 24,
+     "drift_high": 16
+    }
+   }
+  },
+  "llm": {
+   "messages_200": {
+    "messages": 200,
+    "requirements": 258,
+    "extraction_runs": 3,
+    "rule_based_batches": 0,
+    "seconds": {
+     "store_messages": 0.02,
+     "extraction": 507.75,
+     "validation": 658.3,
+     "total": 1166.07
+    },
+    "validation_steps": {
+     "pairs.db_load": 3.27,
+     "pairs.model_load": 0.0,
+     "pairs.embeddings": 2.29,
+     "pairs.nli": 605.88,
+     "pairs.llm": 45.54
+    },
+    "per_message_ms": 5830.3,
+    "similarity_unavailable": null
+   },
+   "repo_500": {
+    "files": 500,
+    "python_files": 500,
+    "test_functions": 300,
+    "requirements": 30,
+    "changed_files_second_commit": 20,
+    "seconds": {
+     "parse_only": 1.21,
+     "first_analysis": 21.46,
+     "second_analysis_with_drift": 1.74
+    },
+    "first": {
+     "explicit": 200,
+     "suggested": 8,
+     "dismissed": 10,
+     "unchecked": 0
+    },
+    "second": {
+     "drift_open": 24,
+     "drift_high": 16
+    }
+   },
+   "llm": {
+    "calls": 32,
+    "errors": 1,
+    "answered_by": {
+     "groq:openai/gpt-oss-120b": 29,
+     "gemini:gemini-3.1-flash-lite": 2
+    },
+    "error_messages": [
+     "openai/gpt-oss-120b, gemini-3.8-flash are unavailable and gemini-3.1-flash-lite failed: Gemini did not answer in time. Try again later."
+    ],
+    "by_prompt": {
+     "extract_requirements": {
+      "calls": 24,
+      "errors": 0,
+      "mean_seconds": 21.125790008332995,
+      "max_seconds": 28.20557220000046
+     },
+     "classify_pairs": {
+      "calls": 6,
+      "errors": 1,
+      "mean_seconds": 7.523712166666883,
+      "max_seconds": 20.52501570000095
+     },
+     "verify_links": {
+      "calls": 2,
+      "errors": 0,
+      "mean_seconds": 3.3163743499990233,
+      "max_seconds": 4.8043469000003824
+     }
+    }
+   }
+  }
+ }
+}
