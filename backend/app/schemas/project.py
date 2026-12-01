@@ -88,3 +88,16 @@ class ProjectSummary(BaseModel):
     # Approved requirements with at least one live trace link (accepted, or explicit and not rejected)
     traced: int
     last_activity: datetime
+
+
+class ProjectAttention(BaseModel):
+    """What needs a person in one project (the Home page's "Needs attention")."""
+
+    project_id: int
+    # Open (not rejected) conflict findings of requirements that are not rejected or merged
+    conflicts: int
+    # Unanswered questions in an active link
+    questions_shared: int
+    tasks_need_review: int
+    # Requirements with an approval in force and no live (not rejected) test case
+    approved_untested: int

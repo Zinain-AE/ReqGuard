@@ -197,6 +197,13 @@ class AnalysisOverview(BaseModel):
     settings: AnalysisSettingsOut
 
 
+class AnalysisSnapshots(BaseModel):
+    """The repository and its analysed commits, without the current run (the Reports page)."""
+
+    repo: RepoOut | None
+    snapshots: list[SnapshotRef]
+
+
 class RunRequest(BaseModel):
     """Both default: the default base (previous analysis) and the analysed head."""
 

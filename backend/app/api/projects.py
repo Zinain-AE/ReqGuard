@@ -3,12 +3,27 @@
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Response, status
-from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import exists, func, or_, select
+from sqlalchemy.orm import Session
 
+from app.ai.clarify import link_state, utcnow
 from app.api.deps import CurrentUser, DbSession, OwnedProject
-from app.models import Message, Project, Requirement, Task, TraceLink
-from app.schemas.project import ProjectCreate, ProjectOut, ProjectSummary, ProjectUpdate
+from app.models import (
+    ClarificationAnswer,
+    ClarificationLink,
+    ClarificationQuestion,
+    Message,
+    Project,
+    Requirement,
+    Task,
+    TaskGroup,
+    TestCase,
+    TraceLink,
+    ValidationFinding,
+)
+from app.models.clarification import link_questions
+from app.models.queries import approved_clause
+from app.schemas.project import ProjectAttention, ProjectCreate, ProjectOut, ProjectSummary, ProjectUpdate
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -43,47 +58,98 @@ def _aware(value: datetime | None) -> datetime | None:
 
 
 def build_summary(db: Session, project: Project) -> ProjectSummary:
-    """Read-only counts along the lifecycle: messages, requirements, approved, tasks, traced."""
+    """Read-only counts along the lifecycle: messages, requirements, approved, tasks, traced.
+
+    Two queries (every page shows these counts, and each round trip to the database costs time)."""
     pid = project.id
-
-    def count(model) -> int:
-        return db.scalar(select(func.count()).select_from(model).where(model.project_id == pid)) or 0
-
-    def latest(model, column) -> datetime | None:
-        return _aware(db.scalar(select(func.max(column)).where(model.project_id == pid)))
-
-    requirements = db.scalars(
-        select(Requirement)
-        .where(Requirement.project_id == pid)
-        .options(selectinload(Requirement.versions), selectinload(Requirement.approvals))
-    ).all()
-    approved_ids = {r.id for r in requirements if r.approval is not None}
-    linked_ids = set(
-        db.scalars(
-            select(TraceLink.requirement_id).where(
-                TraceLink.project_id == pid,
-                or_(
-                    TraceLink.status == "accepted",
-                    (TraceLink.origin == "explicit") & (TraceLink.status == "suggested"),
-                ),
-            )
-        )
+    live_link = exists().where(
+        TraceLink.requirement_id == Requirement.id,
+        TraceLink.project_id == pid,
+        or_(
+            TraceLink.status == "accepted",
+            (TraceLink.origin == "explicit") & (TraceLink.status == "suggested"),
+        ),
     )
-    moments = [
-        _aware(project.updated_at),
-        latest(Message, Message.imported_at),
-        latest(Requirement, Requirement.updated_at),
-        latest(Task, Task.updated_at),
-        latest(TraceLink, TraceLink.updated_at),
-    ]
+    rows = db.execute(
+        select(Requirement.status, approved_clause(), live_link).where(Requirement.project_id == pid)
+    ).all()
+
+    def scalar(query):
+        return query.scalar_subquery()
+
+    totals = db.execute(
+        select(
+            scalar(select(func.count()).select_from(Message).where(Message.project_id == pid)),
+            scalar(select(func.count()).select_from(Task).where(Task.project_id == pid)),
+            scalar(select(func.max(Message.imported_at)).where(Message.project_id == pid)),
+            scalar(select(func.max(Requirement.updated_at)).where(Requirement.project_id == pid)),
+            scalar(select(func.max(Task.updated_at)).where(Task.project_id == pid)),
+            scalar(select(func.max(TraceLink.updated_at)).where(TraceLink.project_id == pid)),
+        )
+    ).one()
+    messages, tasks, *latest = totals
+    moments = [_aware(project.updated_at), *(_aware(m) for m in latest)]
     return ProjectSummary(
         project_id=pid,
-        messages=count(Message),
-        requirements=sum(1 for r in requirements if r.status not in ("rejected", "merged")),
-        approved=len(approved_ids),
-        tasks=count(Task),
-        traced=len(approved_ids & linked_ids),
+        messages=messages or 0,
+        requirements=sum(1 for status, _, _ in rows if status not in ("rejected", "merged")),
+        approved=sum(1 for _, approved, _ in rows if approved),
+        tasks=tasks or 0,
+        traced=sum(1 for _, approved, linked in rows if approved and linked),
         last_activity=max(m for m in moments if m is not None),
+    )
+
+
+@router.get("/{project_id}/attention", response_model=ProjectAttention)
+def project_attention(project: OwnedProject, db: DbSession) -> ProjectAttention:
+    """What needs a person in this project, for the Home page (counts only, instead of four full lists)."""
+    return build_attention(db, project)
+
+
+def build_attention(db: Session, project: Project) -> ProjectAttention:
+    pid = project.id
+    open_requirement = Requirement.status.not_in(("rejected", "merged"))
+    conflicts = db.scalar(
+        select(func.count())
+        .select_from(ValidationFinding)
+        .join(ValidationFinding.requirement)
+        .where(
+            Requirement.project_id == pid,
+            open_requirement,
+            ValidationFinding.category == "conflict",
+            ValidationFinding.status != "rejected",
+        )
+    )
+    tasks = db.scalar(
+        select(func.count())
+        .select_from(Task)
+        .join(TaskGroup, Task.group_id == TaskGroup.id)
+        .where(TaskGroup.project_id == pid, Task.needs_review.is_(True))
+    )
+    live_test_case = exists().where(TestCase.requirement_id == Requirement.id, TestCase.status != "rejected")
+    untested = db.scalar(
+        select(func.count()).select_from(Requirement).where(Requirement.project_id == pid, approved_clause(), ~live_test_case)
+    )
+    # A question is shared while it has no answer and is in an active link (app/ai/clarify.py question_state).
+    # Expiry is compared in Python, as question_state does (SQLite keeps naive datetimes).
+    at = utcnow()
+    unanswered_links = db.execute(
+        select(ClarificationQuestion.id, ClarificationLink)
+        .join(ClarificationQuestion.requirement)
+        .join(link_questions, link_questions.c.question_id == ClarificationQuestion.id)
+        .join(ClarificationLink, ClarificationLink.id == link_questions.c.link_id)
+        .where(
+            Requirement.project_id == pid,
+            ~exists().where(ClarificationAnswer.question_id == ClarificationQuestion.id),
+        )
+    ).all()
+    shared = {qid for qid, link in unanswered_links if link_state(link, at) == "active"}
+    return ProjectAttention(
+        project_id=pid,
+        conflicts=conflicts or 0,
+        questions_shared=len(shared),
+        tasks_need_review=tasks or 0,
+        approved_untested=untested or 0,
     )
 
 

@@ -14,7 +14,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, object_session, selectinload
 
 from app.ai.llm import LLMClient
 from app.ai.test_cases import mark_for_review
@@ -25,6 +25,7 @@ from app.nlp.pair_check_jobs import queue_pair_check
 from app.models import (
     AcceptanceCriterion,
     ClarificationQuestion,
+    Message,
     Project,
     Requirement,
     RequirementApproval,
@@ -34,6 +35,7 @@ from app.models import (
     TestCase,
     User,
     ValidationFinding,
+    VoiceAudio,
 )
 from app.nlp.extraction import extract_requirements
 from app.nlp.pair_checks import check_similarity
@@ -79,6 +81,26 @@ _LOAD = (
     selectinload(Requirement.criteria).selectinload(AcceptanceCriterion.versions),
     selectinload(Requirement.test_cases).selectinload(TestCase.versions),
     selectinload(Requirement.task).selectinload(Task.assignee),
+    # The other requirement's current statement (ValidationFindingOut.related_statement), in one query
+    selectinload(Requirement.findings)
+    .joinedload(ValidationFinding.related_requirement)
+    .selectinload(Requirement.versions),
+)
+
+# What _out reads, and nothing more: the list is loaded on every visit of the Requirements page and each query is
+# a round trip to the database. Many-to-one rows (author, message, approver, assignee) are joined into their
+# parent's query; message text, raw record and audio are not read.
+_LIST_LOAD = (
+    selectinload(Requirement.versions).joinedload(RequirementVersion.created_by),
+    selectinload(Requirement.sources)
+    .joinedload(RequirementSource.message)
+    .load_only(Message.source, Message.channel, Message.author, Message.sent_at, Message.kind),
+    selectinload(Requirement.findings),
+    selectinload(Requirement.questions).selectinload(ClarificationQuestion.answers),
+    selectinload(Requirement.answers),
+    selectinload(Requirement.approvals).joinedload(RequirementApproval.approved_by),
+    selectinload(Requirement.test_cases),
+    joinedload(Requirement.task).joinedload(Task.assignee),
 )
 
 
@@ -159,13 +181,21 @@ def mark_task_for_review(requirement: Requirement, reason: str) -> None:
 
 def _detail(r: Requirement) -> RequirementDetail:
     now = datetime.now(UTC)
+    # Which source messages have stored audio, in one query that does not read the audio itself
+    db = object_session(r)
+    message_ids = {s.message_id for s in r.sources}
+    with_audio = (
+        set(db.scalars(select(VoiceAudio.message_id).where(VoiceAudio.message_id.in_(message_ids))))
+        if db is not None and message_ids
+        else set()
+    )
     return RequirementDetail(
         **_out(r).model_dump(exclude={"sources"}),
         sources=[
             RequirementSourceDetail(
                 **_source(s),
                 message_text=s.message.text,
-                has_audio=s.message.audio is not None,
+                has_audio=s.message_id in with_audio,
                 voice=VoiceInfo.of(s.message.raw) if s.message.kind == "voice" else None,
             )
             for s in r.sources
@@ -322,7 +352,9 @@ def list_requirements(
     status_: Annotated[RequirementStatus | None, Query(alias="status")] = None,
     type_: Annotated[RequirementType | None, Query(alias="type")] = None,
 ) -> list[RequirementOut]:
-    query = select(Requirement).where(Requirement.project_id == project.id).options(*_LOAD).order_by(Requirement.number)
+    query = (
+        select(Requirement).where(Requirement.project_id == project.id).options(*_LIST_LOAD).order_by(Requirement.number)
+    )
     if status_:
         query = query.where(Requirement.status == status_)
     items = [_out(r) for r in db.scalars(query).all()]
@@ -338,6 +370,7 @@ def list_findings(project: OwnedProject, db: DbSession) -> list[ValidationFindin
             select(ValidationFinding)
             .join(ValidationFinding.requirement)
             .where(Requirement.project_id == project.id)
+            .options(joinedload(ValidationFinding.related_requirement).selectinload(Requirement.versions))
             .order_by(Requirement.number, ValidationFinding.id)
         )
     )

@@ -35,6 +35,7 @@ from app.models import (
     TestCase,
     TraceLink,
 )
+from app.models.queries import approved_clause
 from app.rules.detect import default_base, is_outdated, run_detection, snapshot_by_sha
 from app.schemas.trace import AnalysisResult, RecoverResult
 from app.trace.explicit import add_explicit_links, find_explicit
@@ -46,19 +47,20 @@ MAX_COMMIT_FILE_REQUESTS = 100
 
 
 def approved_requirements(db: Session, project_id: int) -> list[Requirement]:
-    """Approved requirements of the project, by number, with what links and coverage need."""
-    requirements = db.scalars(
-        select(Requirement)
-        .where(Requirement.project_id == project_id)
-        .order_by(Requirement.number)
-        .options(
-            selectinload(Requirement.versions),
-            selectinload(Requirement.approvals),
-            selectinload(Requirement.criteria).selectinload(AcceptanceCriterion.versions),
-            selectinload(Requirement.test_cases).selectinload(TestCase.versions),
-        )
-    ).all()
-    return [r for r in requirements if r.approval is not None]
+    """Approved requirements of the project, by number, with what links and coverage need. The approval is
+    checked in the query (app/models/queries.py), so only approved rows and their children are loaded."""
+    return list(
+        db.scalars(
+            select(Requirement)
+            .where(Requirement.project_id == project_id, approved_clause())
+            .order_by(Requirement.number)
+            .options(
+                selectinload(Requirement.versions),
+                selectinload(Requirement.criteria).selectinload(AcceptanceCriterion.versions),
+                selectinload(Requirement.test_cases).selectinload(TestCase.versions),
+            )
+        ).all()
+    )
 
 
 def existing_links(db: Session, repo: Repository) -> dict[tuple[int, str, str], TraceLink]:

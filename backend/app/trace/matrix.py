@@ -4,11 +4,11 @@ Used by the Traceability page, the requirement panel and the CSV export. Dismiss
 are not shown; rejected links are, so a person can undo the rejection.
 """
 
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
-from app.models import Repository, Requirement, TraceLink
+from app.models import RepoCommit, RepoFile, RepoPull, RepoSnapshot, Repository, Requirement, TraceLink
 from app.rules.detect import drift_badges
 from app.schemas.trace import (
     CriterionCoverage,
@@ -21,7 +21,7 @@ from app.schemas.trace import (
     TraceSummary,
 )
 from app.trace.coverage import LEVELS, CaseRef, CriterionRef, coverage
-from app.trace.targets import all_targets, github_url
+from app.trace.targets import github_url
 
 REVIEWED = ("accepted", "edited")
 _STATUS_ORDER = {"accepted": 0, "suggested": 1, "rejected": 2}
@@ -120,7 +120,30 @@ def links_by_requirement(db: Session, repo: Repository | None) -> dict[int, list
 
 
 def present_keys(db: Session, repo: Repository | None) -> set[tuple[str, str]]:
-    return {(t.target_type, t.key) for t in all_targets(db, repo)} if repo else set()
+    """The (target_type, key) of every target of all_targets(), read as keys only: no texts, docstrings or
+    commit messages, and the symbols only of test files (they give the test_function keys)."""
+    if repo is None:
+        return set()
+    keys: set[tuple[str, str]] = set()
+    if repo.head_sha:
+        snapshot_id = (
+            select(RepoSnapshot.id)
+            .where(RepoSnapshot.repository_id == repo.id, RepoSnapshot.commit_sha == repo.head_sha)
+            .scalar_subquery()
+        )
+        files = db.execute(
+            select(RepoFile.path, RepoFile.kind, case((RepoFile.kind != "code", RepoFile.symbols)))
+            .where(RepoFile.snapshot_id == snapshot_id, RepoFile.kind != "other")
+        ).all()
+        for path, kind, symbols in files:
+            if kind == "code":
+                keys.add(("file", path))
+                continue
+            keys.add(("test_file", path))
+            keys.update(("test_function", f"{path}::{s['qualname']}") for s in symbols or [] if s["kind"] == "test")
+    keys.update(("commit", sha) for sha in db.scalars(select(RepoCommit.sha).where(RepoCommit.repository_id == repo.id)))
+    keys.update(("pr", str(n)) for n in db.scalars(select(RepoPull.number).where(RepoPull.repository_id == repo.id)))
+    return keys
 
 
 def build_matrix(

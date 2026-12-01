@@ -417,3 +417,16 @@ def test_csv_export(client, project, setup, db_session_factory):
     assert "app/broken.py [ID match, not confirmed, confidence 1.00]" in req3
     assert "app/reports.py [AI suggestion, not confirmed, confidence 0.80]" in req3
     assert rid
+
+
+def test_present_keys_are_the_keys_of_all_targets(project, setup, db_session_factory):
+    """The matrix reads only the keys (app/trace/matrix.py present_keys); they must be those of all_targets."""
+    from app.models import Repository
+    from app.trace.matrix import present_keys
+    from app.trace.targets import all_targets
+
+    with db_session_factory() as db:
+        repo = db.query(Repository).filter_by(project_id=project[2]).one()
+        expected = {(t.target_type, t.key) for t in all_targets(db, repo)}
+        assert {t for t, _ in expected} == {"file", "test_file", "test_function", "commit", "pr"}
+        assert present_keys(db, repo) == expected

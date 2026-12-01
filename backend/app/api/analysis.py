@@ -9,16 +9,17 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import CurrentUser, DbSession, OwnedProject
 from app.api.repos import _bad_gateway, github_client, project_repo, require_repo
 from app.code.analyze import detect_changes, prepare_snapshot
 from app.connectors.http import ConnectorError
-from app.models import AnalysisFinding, AnalysisRun, Project, RepoCommit, Repository
+from app.models import AnalysisFinding, AnalysisRun, Project, RepoCommit, RepoSnapshot, Repository
 from app.rules.detect import current_run, default_base, is_outdated, list_snapshots, refresh_summary, snapshot_by_sha
 from app.rules.risk import ALL_RULES, RuleSettings
 from app.schemas.analysis import (
+    AnalysisSnapshots,
     AnalysisOverview,
     AnalysisSettingsIn,
     AnalysisSettingsOut,
@@ -73,12 +74,14 @@ _SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
 _STATUS_RANK = {"open": 0, "acknowledged": 1, "dismissed": 2}
 
 
-def run_out(db: Session, repo: Repository, run: AnalysisRun) -> RunOut:
-    commits = _commits(db, repo, [run.base_sha, run.head_sha])
+def run_out(db: Session, repo: Repository, run: AnalysisRun, commits: dict[str, RepoCommit] | None = None) -> RunOut:
+    """`commits`: already loaded commits by sha (the overview reads them with the snapshots' ones)."""
+    if commits is None:
+        commits = _commits(db, repo, [run.base_sha, run.head_sha])
     findings = db.scalars(
         select(AnalysisFinding)
         .where(AnalysisFinding.run_id == run.id)
-        .options(selectinload(AnalysisFinding.decided_by))
+        .options(joinedload(AnalysisFinding.decided_by))
     ).all()
     ordered = sorted(findings, key=lambda f: (_STATUS_RANK[f.status], _SEVERITY_RANK[f.severity], f.id))
     return RunOut(
@@ -106,9 +109,11 @@ def _settings_out(repo: Repository | None) -> AnalysisSettingsOut:
     )
 
 
-def _snapshot_refs(db: Session, repo: Repository) -> list[SnapshotRef]:
-    snapshots = list_snapshots(db, repo)
-    commits = _commits(db, repo, [s.commit_sha for s in snapshots])
+def _snapshot_refs(
+    db: Session, repo: Repository, snapshots: list[RepoSnapshot] | None = None, commits: dict[str, RepoCommit] | None = None
+) -> list[SnapshotRef]:
+    snapshots = list_snapshots(db, repo) if snapshots is None else snapshots
+    commits = _commits(db, repo, [s.commit_sha for s in snapshots]) if commits is None else commits
     return [
         SnapshotRef(
             sha=s.commit_sha,
@@ -147,13 +152,26 @@ def _finding(db: Session, project: Project, finding_id: int) -> AnalysisFinding:
 def get_analysis(project: OwnedProject, db: DbSession) -> AnalysisOverview:
     """The current run (the newest for the analysed head), the analysed commits to compare, and the settings."""
     repo = project_repo(db, project)
+    if repo is None:
+        return AnalysisOverview(repo=None, snapshots=[], run=None, settings=_settings_out(None))
     run = current_run(db, repo)
+    snapshots = list_snapshots(db, repo)
+    # The commits of the snapshots and of the run, in one query
+    shas = [s.commit_sha for s in snapshots] + ([run.base_sha, run.head_sha] if run else [])
+    commits = _commits(db, repo, shas)
     return AnalysisOverview(
-        repo=repo_out(repo) if repo else None,
-        snapshots=_snapshot_refs(db, repo) if repo else [],
-        run=run_out(db, repo, run) if run and repo else None,
+        repo=repo_out(repo),
+        snapshots=_snapshot_refs(db, repo, snapshots, commits),
+        run=run_out(db, repo, run, commits) if run else None,
         settings=_settings_out(repo),
     )
+
+
+@router.get("/snapshots")
+def get_snapshots(project: OwnedProject, db: DbSession) -> AnalysisSnapshots:
+    """Only the repository and its analysed commits (the Reports page), without the run and its findings."""
+    repo = project_repo(db, project)
+    return AnalysisSnapshots(repo=repo_out(repo) if repo else None, snapshots=_snapshot_refs(db, repo) if repo else [])
 
 
 @router.get("/runs/{run_id}")

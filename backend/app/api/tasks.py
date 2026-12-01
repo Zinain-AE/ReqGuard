@@ -10,7 +10,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.api.deps import DbSession, OptionalLLM, OwnedProject
 from app.connectors.http import ConnectorError, NotConfiguredError
@@ -47,14 +47,16 @@ from app.tasks.grouping import group_requirements
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["tasks"])
 
+# Many-to-one rows (the requirement, the three members) are joined into the tasks query: each selectin level is
+# one more round trip to the database
 _REQUIREMENT = (
-    selectinload(TaskGroup.tasks).selectinload(Task.requirement).selectinload(Requirement.versions),
-    selectinload(TaskGroup.tasks).selectinload(Task.requirement).selectinload(Requirement.approvals),
-    selectinload(TaskGroup.tasks).selectinload(Task.requirement).selectinload(Requirement.test_cases),
-    selectinload(TaskGroup.tasks).selectinload(Task.requirement).selectinload(Requirement.criteria),
-    selectinload(TaskGroup.tasks).selectinload(Task.assignee),
-    selectinload(TaskGroup.tasks).selectinload(Task.suggested_assignee),
-    selectinload(TaskGroup.tasks).selectinload(Task.alternative_assignee),
+    selectinload(TaskGroup.tasks).joinedload(Task.requirement).selectinload(Requirement.versions),
+    selectinload(TaskGroup.tasks).joinedload(Task.requirement).selectinload(Requirement.approvals),
+    selectinload(TaskGroup.tasks).joinedload(Task.requirement).selectinload(Requirement.test_cases),
+    selectinload(TaskGroup.tasks).joinedload(Task.requirement).selectinload(Requirement.criteria),
+    selectinload(TaskGroup.tasks).joinedload(Task.assignee),
+    selectinload(TaskGroup.tasks).joinedload(Task.suggested_assignee),
+    selectinload(TaskGroup.tasks).joinedload(Task.alternative_assignee),
 )
 
 
