@@ -1,9 +1,11 @@
 """Database connection: engine, session factory and the Base class for models."""
 
 import sqlite3
+import time
 from collections.abc import Generator
 
-from sqlalchemy import JSON, MetaData, create_engine, event
+from fastapi import Request
+from sqlalchemy import JSON, MetaData, create_engine, event, exc
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -13,8 +15,37 @@ from app.core.config import settings
 # SQLite needs this flag because FastAPI may use the connection from another thread
 connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 
-engine = create_engine(settings.database_url, connect_args=connect_args, pool_pre_ping=True)
+_pool = (
+    {} if settings.database_url.startswith("sqlite") else
+    {"pool_size": settings.db_pool_size, "max_overflow": settings.db_max_overflow}
+)
+engine = create_engine(settings.database_url, connect_args=connect_args, **_pool)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+# Every query is a round trip to the database (about 60 ms to Supabase from here), so a connection is only checked
+# ("pinged") before use when it sat idle in the pool for this long; one used moments ago is not checked again.
+PING_AFTER_IDLE_SECONDS = 30
+
+
+@event.listens_for(engine, "checkin")
+def _mark_idle(_dbapi_connection, record) -> None:
+    record.info["idle_since"] = time.monotonic()
+
+
+@event.listens_for(engine, "checkout")
+def _ping_if_idle(dbapi_connection, record, _proxy) -> None:
+    """Like pool_pre_ping, but only for connections idle for PING_AFTER_IDLE_SECONDS. A dead connection is
+    replaced by a new one (the pool retries the checkout on DisconnectionError). A new connection has no
+    "idle_since" (its info is cleared when it is invalidated), so it is not pinged."""
+    idle_since = record.info.get("idle_since")
+    if idle_since is None or time.monotonic() - idle_since < PING_AFTER_IDLE_SECONDS:
+        return
+    try:
+        alive = engine.dialect.do_ping(dbapi_connection)
+    except Exception as error:
+        raise exc.DisconnectionError() from error
+    if not alive:
+        raise exc.DisconnectionError()
 
 
 @event.listens_for(Engine, "connect")
@@ -47,10 +78,17 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-def get_db() -> Generator[Session, None, None]:
-    """FastAPI dependency: one database session per request, always closed."""
+def get_db(request: Request) -> Generator[Session, None, None]:
+    """FastAPI dependency: one database session per request, always closed.
+
+    GET requests only read, so on PostgreSQL they run in autocommit: no BEGIN before the first query and no
+    ROLLBACK when the connection goes back to the pool, two round trips fewer on every page load. (The one GET
+    that writes, the Gmail OAuth callback, commits a single change, which autocommit stores the same way.)
+    """
     db = SessionLocal()
     try:
+        if request.method == "GET" and engine.dialect.name == "postgresql":
+            db.connection(execution_options={"isolation_level": "AUTOCOMMIT"})
         yield db
     finally:
         db.close()

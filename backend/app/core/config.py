@@ -22,6 +22,11 @@ class Settings(BaseSettings):
 
     # Database: falls back to a local SQLite file when DATABASE_URL is empty
     database_url: str = ""
+    # Connections kept open (a new one to Supabase takes about 0.4 s), and how many more a burst may open. Pages
+    # send several requests at once. Together they must stay within the database pooler's limit (15 on Supabase
+    # free); the scheduler and the background jobs share them.
+    db_pool_size: int = 10
+    db_max_overflow: int = 5
 
     # LLM: providers asked in this order; the next one only when one is busy, rate limited or timed out
     llm_chain: str = "groq,gemini"
