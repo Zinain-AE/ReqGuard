@@ -2,6 +2,7 @@
 // Requests go to the same-origin route /api/backend/<path>, which adds the login token
 // (kept in an httpOnly cookie) and forwards to FastAPI. See app/api/backend/[...path]/route.ts.
 
+import { clearApiCache, isRead, sharedRead } from "./apiCache";
 import { messageQuery } from "./messageQuery";
 
 export class ApiError extends Error {
@@ -54,8 +55,11 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
 
 // Calls FastAPI `${path}` and returns the parsed JSON body.
 // Throws ApiError when the response status is not 2xx; on 401 it also sends the user to /login.
+// Reads are shared between components (lib/apiCache.ts); any change clears what was shared.
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const read = isRead(init);
   try {
+    if (read) return await sharedRead(path, () => request<T>(`/api/backend${path}`, init));
     return await request<T>(`/api/backend${path}`, init);
   } catch (err) {
     if (err instanceof ApiError && err.status === 401 && typeof window !== "undefined") {
@@ -65,6 +69,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       window.location.href = `/login?next=${encodeURIComponent(next)}`;
     }
     throw err;
+  } finally {
+    // Also after a failed change: part of it may have been stored
+    if (!read) clearApiCache();
   }
 }
 
@@ -83,6 +90,7 @@ export function getHealth() {
 export type User = { id: number; name: string; email: string; created_at: string };
 
 export function login(email: string, password: string, remember: boolean) {
+  clearApiCache();
   return request<{ ok: true }>("/api/auth/login", { method: "POST", body: json({ email, password, remember }) });
 }
 
@@ -115,6 +123,7 @@ export function resetPassword(token: string, password: string, confirmPassword: 
 }
 
 export function logout() {
+  clearApiCache();
   return request<{ ok: true }>("/api/auth/logout", { method: "POST" });
 }
 
@@ -189,6 +198,19 @@ export type ProjectSummary = {
 
 export function getProjectSummary(id: number | string) {
   return apiFetch<ProjectSummary>(`/projects/${id}/summary`);
+}
+
+// What needs a person in a project (the Home page's "Needs attention"), counted by the backend
+export type ProjectAttention = {
+  project_id: number;
+  conflicts: number; // open possible conflicts of requirements that are not rejected or merged
+  questions_shared: number; // unanswered questions in an active link
+  tasks_need_review: number;
+  approved_untested: number; // approved requirements without a live test case
+};
+
+export function getProjectAttention(id: number | string) {
+  return apiFetch<ProjectAttention>(`/projects/${id}/attention`);
 }
 
 // ---------- Team ----------
@@ -1548,6 +1570,13 @@ export type AnalysisOverview = {
 
 export function getAnalysis(projectId: number | string) {
   return apiFetch<AnalysisOverview>(`/projects/${projectId}/analysis`);
+}
+
+// Only the repository and its analysed commits (no run or findings), for the Reports page
+export type AnalysisSnapshots = Pick<AnalysisOverview, "repo" | "snapshots">;
+
+export function getAnalysisSnapshots(projectId: number | string) {
+  return apiFetch<AnalysisSnapshots>(`/projects/${projectId}/analysis/snapshots`);
 }
 
 export function runAnalysis(projectId: number | string, baseSha?: string | null, headSha?: string | null) {

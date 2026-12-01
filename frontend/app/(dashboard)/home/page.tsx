@@ -16,13 +16,11 @@ import {
 } from "@/components/ui";
 import {
   getMe,
+  getProjectAttention,
   getProjectSummary,
-  listFindings,
   listProjects,
-  listQuestions,
-  listRequirements,
-  listTasks,
   type Project,
+  type ProjectAttention,
   type ProjectSummary,
 } from "@/lib/api";
 import { setSelectedProject, useSelectedProject } from "@/lib/selectedProject";
@@ -209,52 +207,37 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 // What needs a person across all projects. An item whose data could not be read is left out.
 async function attentionFor(project: Project): Promise<AttentionItem[]> {
-  const [findings, questions, board, requirements] = await Promise.allSettled([
-    listFindings(project.id),
-    listQuestions(project.id),
-    listTasks(project.id, { needs_review: true }),
-    listRequirements(project.id),
-  ]);
+  let counts: ProjectAttention;
+  try {
+    counts = await getProjectAttention(project.id);
+  } catch {
+    return [];
+  }
   const items: AttentionItem[] = [];
   const add = (key: string, count: number, label: string, href: string, tone: BadgeTone) => {
     if (count > 0) items.push({ key: `${project.id}-${key}`, project, count, label, href, tone });
   };
-  // Requirements that are still open; findings of rejected or merged ones need no work
-  const open =
-    requirements.status === "fulfilled"
-      ? new Set(requirements.value.filter((r) => r.status !== "rejected" && r.status !== "merged").map((r) => r.id))
-      : null;
-
-  if (findings.status === "fulfilled") {
-    const n = findings.value.filter(
-      (f) => f.category === "conflict" && f.status !== "rejected" && (!open || open.has(f.requirement_id)),
-    ).length;
-    add("conflicts", n, plural(n, "possible conflict", "possible conflicts"), "/requirements", "danger");
-  }
-  if (questions.status === "fulfilled") {
-    const n = questions.value.filter((q) => q.state === "shared").length;
-    add(
-      "questions",
-      n,
-      plural(n, "clarification question waiting for the client", "clarification questions waiting for the client"),
-      "/clarifications",
-      "warning",
-    );
-  }
-  if (board.status === "fulfilled") {
-    const n = board.value.groups.flatMap((g) => g.tasks).filter((t) => t.needs_review).length;
-    add("tasks", n, plural(n, "task needs review", "tasks need review"), "/tasks", "warning");
-  }
-  if (requirements.status === "fulfilled") {
-    const n = requirements.value.filter((r) => r.approval && r.test_case_count === 0).length;
-    add(
-      "untested",
-      n,
-      plural(n, "approved requirement without test cases", "approved requirements without test cases"),
-      "/test-cases",
-      "warning",
-    );
-  }
+  const { conflicts, questions_shared, tasks_need_review, approved_untested } = counts;
+  add("conflicts", conflicts, plural(conflicts, "possible conflict", "possible conflicts"), "/requirements", "danger");
+  add(
+    "questions",
+    questions_shared,
+    plural(
+      questions_shared,
+      "clarification question waiting for the client",
+      "clarification questions waiting for the client",
+    ),
+    "/clarifications",
+    "warning",
+  );
+  add("tasks", tasks_need_review, plural(tasks_need_review, "task needs review", "tasks need review"), "/tasks", "warning");
+  add(
+    "untested",
+    approved_untested,
+    plural(approved_untested, "approved requirement without test cases", "approved requirements without test cases"),
+    "/test-cases",
+    "warning",
+  );
   return items;
 }
 

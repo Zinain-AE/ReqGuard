@@ -11,11 +11,11 @@ import { ToastStack, useToasts } from "@/components/Toast";
 import { ErrorBanner, NoticeBanner, errorText, inputClass, primaryButton } from "@/components/ui";
 import {
   generateReport,
-  getAnalysis,
+  getAnalysisSnapshots,
   getReport,
   listReports,
   reportPullRequest,
-  type AnalysisOverview,
+  type AnalysisSnapshots,
   type ReleaseReport,
   type ReportListItem,
 } from "@/lib/api";
@@ -27,7 +27,7 @@ export default function ReportsView({ projectId }: { projectId: string }) {
   // Read once: later changes to ?report= come from this page itself
   const params = useSearchParams();
   const [requested] = useState(() => Number(params.get("report")) || null);
-  const [overview, setOverview] = useState<AnalysisOverview | null>(null);
+  const [overview, setOverview] = useState<AnalysisSnapshots | null>(null);
   const [reports, setReports] = useState<ReportListItem[] | null>(null);
   const [report, setReport] = useState<ReleaseReport | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -38,7 +38,7 @@ export default function ReportsView({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getAnalysis(projectId), listReports(projectId)])
+    Promise.all([getAnalysisSnapshots(projectId), listReports(projectId)])
       .then(async ([analysis, list]) => {
         if (cancelled) return;
         setOverview(analysis);
