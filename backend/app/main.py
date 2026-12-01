@@ -29,6 +29,7 @@ from app.api import (
 from app.connectors.scheduler import start_scheduler
 from app.core.config import settings
 from app.core.db import get_db
+from app.core.request_timing import RequestTimingMiddleware, configure_logging
 from app.nlp.preload import start_preload
 
 
@@ -50,6 +51,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                     await task
 
 
+configure_logging()
 app = FastAPI(title="ReqGuard API", version="0.1.0", lifespan=lifespan)
 
 # Allow the Next.js frontend to call the API from the browser
@@ -60,6 +62,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Outermost: one timing line per request (and a Server-Timing header), see app/core/request_timing.py
+app.add_middleware(RequestTimingMiddleware)
 
 app.include_router(auth.router)
 app.include_router(projects.router)

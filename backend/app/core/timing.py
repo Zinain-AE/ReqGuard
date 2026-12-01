@@ -22,20 +22,31 @@ class Timings:
         self.name = name
         self.started = time.perf_counter()
         self.steps: dict[str, float] = {}
+        self.counts: dict[str, int] = {}
 
     def add(self, name: str, seconds: float) -> None:
         self.steps[name] = self.steps.get(name, 0.0) + seconds
+
+    def count(self, name: str, n: int = 1) -> None:
+        self.counts[name] = self.counts.get(name, 0) + n
 
     @property
     def total(self) -> float:
         return time.perf_counter() - self.started
 
     def summary(self) -> str:
-        parts = " ".join(f"{name}={seconds * 1000:.0f}ms" for name, seconds in self.steps.items())
-        return f"{self.name}: total={self.total * 1000:.0f}ms {parts}".rstrip()
+        parts = [f"total={self.total * 1000:.0f}ms"]
+        parts += [f"{name}={seconds * 1000:.0f}ms" for name, seconds in self.steps.items()]
+        parts += [f"{name}={n}" for name, n in self.counts.items()]
+        return f"{self.name}: {' '.join(parts)}"
 
 
 _current: ContextVar[Timings | None] = ContextVar("timings", default=None)
+
+
+def current() -> Timings | None:
+    """The timing running in this context, if any."""
+    return _current.get()
 
 
 @contextmanager
