@@ -32,7 +32,9 @@ link_questions = Table(
     "clarification_link_questions",
     Base.metadata,
     Column("link_id", ForeignKey("clarification_links.id", ondelete="CASCADE"), primary_key=True),
-    Column("question_id", ForeignKey("clarification_questions.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "question_id", ForeignKey("clarification_questions.id", ondelete="CASCADE"), primary_key=True, index=True
+    ),
 )
 
 

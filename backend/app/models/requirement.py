@@ -46,7 +46,7 @@ class Requirement(Base):
     code: Mapped[str] = mapped_column(String(20))
     origin: Mapped[str] = mapped_column(String(10))
     status: Mapped[str] = mapped_column(String(20), default="suggested")
-    merged_into_id: Mapped[int | None] = mapped_column(ForeignKey("requirements.id", ondelete="SET NULL"))
+    merged_into_id: Mapped[int | None] = mapped_column(ForeignKey("requirements.id", ondelete="SET NULL"), index=True)
     # Why it was rejected (optional). Kept through accept and undo, so undoing brings the reason back
     reject_reason: Mapped[str | None] = mapped_column(Text)
     # The status before the last accept / reject, which undo returns to. None when there is nothing to undo

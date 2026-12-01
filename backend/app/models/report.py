@@ -13,7 +13,18 @@ the key is shown once when it is made.
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base, JsonType
@@ -27,6 +38,7 @@ class ReleaseReport(Base):
     __table_args__ = (
         CheckConstraint(f"trigger IN {REPORT_TRIGGERS}", name="trigger"),
         CheckConstraint(f"verdict IN {VERDICTS}", name="verdict"),
+        Index("ix_release_reports_project_id_created_at", "project_id", "created_at"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

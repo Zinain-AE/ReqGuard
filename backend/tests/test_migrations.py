@@ -58,6 +58,15 @@ def test_upgrade_and_downgrade(tmp_path, monkeypatch):
         c["name"] for c in inspect(engine).get_columns("messages")
     }
     assert "voice_language" in {c["name"] for c in inspect(engine).get_columns("projects")}
+    # Read path indexes (e5f6a7b8c9d0)
+    for table, index in (
+        ("clarification_link_questions", "ix_clarification_link_questions_question_id"),
+        ("requirements", "ix_requirements_merged_into_id"),
+        ("release_reports", "ix_release_reports_project_id_created_at"),
+        ("analysis_runs", "ix_analysis_runs_repository_id_head_sha"),
+        ("tasks", "ix_tasks_jira_issue_key"),
+    ):
+        assert index in {i["name"] for i in inspect(engine).get_indexes(table)}
     assert "ck_projects_voice_language" in {c["name"] for c in inspect(engine).get_check_constraints("projects")}
     assert {"related_requirement_id", "score"} <= {c["name"] for c in inspect(engine).get_columns("validation_findings")}
     with engine.begin() as connection:  # the pair categories pass the recreated check constraint

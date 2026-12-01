@@ -18,6 +18,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -47,7 +48,10 @@ FINDING_CATEGORIES = (
 
 class AnalysisRun(Base):
     __tablename__ = "analysis_runs"
-    __table_args__ = (CheckConstraint(f"trigger IN {RUN_TRIGGERS}", name="trigger"),)
+    __table_args__ = (
+        CheckConstraint(f"trigger IN {RUN_TRIGGERS}", name="trigger"),
+        Index("ix_analysis_runs_repository_id_head_sha", "repository_id", "head_sha"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)

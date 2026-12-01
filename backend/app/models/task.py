@@ -110,7 +110,7 @@ class Task(Base):
     needs_review_reason: Mapped[str | None] = mapped_column(Text)
     # The requirement version the task was made for
     requirement_version: Mapped[int] = mapped_column(Integer)
-    jira_issue_key: Mapped[str | None] = mapped_column(String(50))
+    jira_issue_key: Mapped[str | None] = mapped_column(String(50), index=True)
     jira_pushed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
