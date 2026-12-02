@@ -1,7 +1,7 @@
 {
  "config": {
-  "date": "2026-11-30 18:34 UTC",
-  "git_commit": "fd05fdd",
+  "date": "2026-12-02 16:16 UTC",
+  "git_commit": "6c56985",
   "machine": "Windows 10, Intel64 Family 6 Model 186 Stepping 3, GenuineIntel, 8 CPUs, Python 3.11.9",
   "llm_chain": "groq,gemini",
   "llm_providers": [
@@ -17,9 +17,14 @@
    "conflict_candidate": 0.5,
    "contradiction": 0.7,
    "change_request_similarity": 0.75,
+   "similarity_top_k": 5,
    "trace_similarity": 0.6
   },
-  "notes": []
+  "notes": [],
+  "model_load_seconds": {
+   "embedding_model": 14.44,
+   "nli_model": 2.83
+  }
  },
  "dataset": {
   "projects": 12,
@@ -46,94 +51,94 @@
  "modes": {
   "llm": {
    "extraction": {
-    "seconds": 163.52,
+    "seconds": 177.0,
     "runs": {
      "runs": 12,
      "llm_calls": 12,
      "rule_based_batches": 0,
-     "requirements_created": 78
+     "requirements_created": 76
     },
     "written_by": {
-     "groq:openai/gpt-oss-120b": 78
+     "groq:openai/gpt-oss-120b": 76
     },
     "overall": {
-     "tp": 68,
-     "predicted": 78,
+     "tp": 64,
+     "predicted": 76,
      "gold": 78,
-     "precision": 0.8717948717948718,
-     "recall": 0.8717948717948718,
-     "f1": 0.8717948717948718,
-     "type_accuracy": 0.9705882352941176,
+     "precision": 0.8421052631578947,
+     "recall": 0.8205128205128205,
+     "f1": 0.8311688311688312,
+     "type_accuracy": 1.0,
      "sentence_precision": 1.0,
-     "sentence_recall": 0.9743589743589743
+     "sentence_recall": 0.9487179487179487
     },
     "by_language": {
      "en": {
-      "tp": 32,
+      "tp": 30,
       "predicted": 34,
       "gold": 37,
-      "precision": 0.9411764705882353,
-      "recall": 0.8648648648648649,
-      "f1": 0.9014084507042254,
-      "type_accuracy": 0.9375,
+      "precision": 0.8823529411764706,
+      "recall": 0.8108108108108109,
+      "f1": 0.8450704225352113,
+      "type_accuracy": 1.0,
       "sentence_precision": 1.0,
-      "sentence_recall": 0.9459459459459459
+      "sentence_recall": 0.918918918918919
      },
      "banglish": {
-      "tp": 21,
-      "predicted": 27,
+      "tp": 20,
+      "predicted": 26,
       "gold": 25,
-      "precision": 0.7777777777777778,
-      "recall": 0.84,
-      "f1": 0.8076923076923077,
+      "precision": 0.7692307692307693,
+      "recall": 0.8,
+      "f1": 0.7843137254901961,
       "type_accuracy": 1.0,
       "sentence_precision": 1.0,
       "sentence_recall": 1.0
      },
      "bn": {
-      "tp": 15,
-      "predicted": 17,
+      "tp": 14,
+      "predicted": 16,
       "gold": 16,
-      "precision": 0.8823529411764706,
-      "recall": 0.9375,
-      "f1": 0.9090909090909091,
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1": 0.875,
       "type_accuracy": 1.0,
       "sentence_precision": 1.0,
-      "sentence_recall": 1.0
+      "sentence_recall": 0.9375
      }
     },
     "sensitivity": {
      "0.6": {
-      "tp": 73,
-      "predicted": 78,
+      "tp": 71,
+      "predicted": 76,
       "gold": 78,
-      "precision": 0.9358974358974359,
-      "recall": 0.9358974358974359,
-      "f1": 0.9358974358974359
+      "precision": 0.9342105263157895,
+      "recall": 0.9102564102564102,
+      "f1": 0.922077922077922
      },
      "0.7": {
-      "tp": 72,
-      "predicted": 78,
+      "tp": 70,
+      "predicted": 76,
       "gold": 78,
-      "precision": 0.9230769230769231,
-      "recall": 0.9230769230769231,
-      "f1": 0.9230769230769231
+      "precision": 0.9210526315789473,
+      "recall": 0.8974358974358975,
+      "f1": 0.9090909090909091
      },
      "0.8": {
-      "tp": 68,
-      "predicted": 78,
+      "tp": 64,
+      "predicted": 76,
       "gold": 78,
-      "precision": 0.8717948717948718,
-      "recall": 0.8717948717948718,
-      "f1": 0.8717948717948718
+      "precision": 0.8421052631578947,
+      "recall": 0.8205128205128205,
+      "f1": 0.8311688311688312
      },
      "0.9": {
-      "tp": 44,
-      "predicted": 78,
+      "tp": 43,
+      "predicted": 76,
       "gold": 78,
-      "precision": 0.5641025641025641,
-      "recall": 0.5641025641025641,
-      "f1": 0.5641025641025641
+      "precision": 0.5657894736842105,
+      "recall": 0.5512820512820513,
+      "f1": 0.5584415584415585
      }
     },
     "misses": [
@@ -145,25 +150,32 @@
       "best_extracted": "The system shall allow customers to pay with bKash and Nagad."
      },
      {
-      "gold": "p03-r5",
-      "language": "banglish",
-      "text": "The system shall notify parents of an absence by app notification instead of SMS.",
-      "best_cosine": 0.875,
-      "best_extracted": "The system shall send an SMS to parents when their child is absent."
+      "gold": "p02-r4",
+      "language": "en",
+      "text": "The admin shall approve each driver before the driver can accept rides.",
+      "best_cosine": 0.78,
+      "best_extracted": "The system shall not require admin approval for drivers before they can start taking rides."
+     },
+     {
+      "gold": "p03-r7",
+      "language": "bn",
+      "text": "Teachers shall enter marks only for their own class, not for other classes.",
+      "best_cosine": 0.835,
+      "best_extracted": "The system shall allow teachers to enter exam marks only for the classes they teach."
      },
      {
       "gold": "p04-r6",
       "language": "en",
       "text": "Patient data shall be stored encrypted.",
-      "best_cosine": 0.738,
-      "best_extracted": "The system shall encrypt patient data and restrict viewing of a patient's history to the assigned doctor."
+      "best_cosine": 0.72,
+      "best_extracted": "The system shall encrypt patient data and restrict access so that only the assigned doctor can view a patient's history."
      },
      {
       "gold": "p04-r7",
       "language": "en",
       "text": "Only the assigned doctor shall be able to view a patient's medical history.",
-      "best_cosine": 0.747,
-      "best_extracted": "The system shall encrypt patient data and restrict viewing of a patient's history to the assigned doctor."
+      "best_cosine": 0.768,
+      "best_extracted": "The system shall encrypt patient data and restrict access so that only the assigned doctor can view a patient's history."
      },
      {
       "gold": "p05-r3",
@@ -176,8 +188,22 @@
       "gold": "p07-r2",
       "language": "en",
       "text": "The manager shall approve leave requests.",
-      "best_cosine": 0.7,
-      "best_extracted": "The system shall allow employees to apply for leave via the mobile app and allow the manager to approve leave requests."
+      "best_cosine": 0.689,
+      "best_extracted": "The system shall allow employees to apply for leave via the mobile app and allow managers to approve leave requests."
+     },
+     {
+      "gold": "p08-r3",
+      "language": "banglish",
+      "text": "Teachers shall be able to create quizzes with MCQ and short-answer questions.",
+      "best_cosine": 0.764,
+      "best_extracted": "The system shall enable teachers to create quizzes that include both multiple‑choice questions and short‑answer questions."
+     },
+     {
+      "gold": "p08-r6",
+      "language": "banglish",
+      "text": "Students shall be able to pay for a course with bKash.",
+      "best_cosine": 0.737,
+      "best_extracted": "The system shall accept bKash payments for course purchases."
      },
      {
       "gold": "p11-r1",
@@ -190,41 +216,32 @@
       "gold": "p11-r4",
       "language": "banglish",
       "text": "Each ticket shall allow only one entry.",
-      "best_cosine": 0.573,
-      "best_extracted": "The system shall allow gate staff to scan QR codes to grant entry, and each ticket may be used for entry only once."
+      "best_cosine": 0.602,
+      "best_extracted": "The system shall enable gate staff to scan a ticket’s QR code to grant entry, and each ticket shall permit entry only once."
      },
      {
       "gold": "p12-r2",
       "language": "bn",
       "text": "The app shall be available in Bangla.",
-      "best_cosine": 0.639,
-      "best_extracted": "The system shall support a Bangla language interface."
+      "best_cosine": 0.65,
+      "best_extracted": "The system shall provide a Bangla language interface."
+     },
+     {
+      "gold": "p12-r4",
+      "language": "en",
+      "text": "The admin team shall set crop prices every morning based on the market rate, and farmers shall not set prices themselves.",
+      "best_cosine": 0.745,
+      "best_extracted": "The system shall not allow farmers to set product prices."
      },
      {
       "gold": "p12-r5",
       "language": "banglish",
       "text": "The app shall offer Bangla, with English as an optional language.",
-      "best_cosine": 0.762,
-      "best_extracted": "The system shall provide a language selection option between Bangla and English."
+      "best_cosine": 0.766,
+      "best_extracted": "The system shall support both Bangla and English language options."
      }
     ],
     "false_positives": [
-     {
-      "project": "p03",
-      "language": "banglish",
-      "statement": "The system shall not send SMS to parents when a student is absent.",
-      "source": "Absent hole parents ke SMS na, app notification dilei hobe.",
-      "best_cosine": 0.853,
-      "best_gold": "The system shall send parents an SMS when their child is absent."
-     },
-     {
-      "project": "p03",
-      "language": "banglish",
-      "statement": "The system shall send an app notification to parents when a student is absent.",
-      "source": "Absent hole parents ke SMS na, app notification dilei hobe.",
-      "best_cosine": 0.785,
-      "best_gold": "The system shall notify parents of an absence by app notification instead of SMS."
-     },
      {
       "project": "p04",
       "language": "bn",
@@ -236,9 +253,9 @@
      {
       "project": "p04",
       "language": "en",
-      "statement": "The system shall encrypt patient data and restrict viewing of a patient's history to the assigned doctor.",
+      "statement": "The system shall encrypt patient data and restrict access so that only the assigned doctor can view a patient's history.",
       "source": "Patient data must be encrypted and only the assigned doctor can view a patient's history.",
-      "best_cosine": 0.747,
+      "best_cosine": 0.768,
       "best_gold": "Only the assigned doctor shall be able to view a patient's medical history."
      },
      {
@@ -266,47 +283,66 @@
       "best_gold": "The system shall be secure and reliable."
      },
      {
+      "project": "p08",
+      "language": "banglish",
+      "statement": "The system shall enable teachers to create quizzes that include both multiple‑choice questions and short‑answer questions.",
+      "source": "Teacher ra quiz banate parbe, MCQ ar short question duitai.",
+      "best_cosine": 0.764,
+      "best_gold": "Teachers shall be able to create quizzes with MCQ and short-answer questions."
+     },
+     {
+      "project": "p08",
+      "language": "banglish",
+      "statement": "The system shall accept bKash payments for course purchases.",
+      "source": "Course kinle bKash e payment korbe, ar certificate PDF auto generate hobe course sesh hole.",
+      "best_cosine": 0.737,
+      "best_gold": "Students shall be able to pay for a course with bKash."
+     },
+     {
       "project": "p11",
       "language": "banglish",
-      "statement": "The system shall not provide monetary refunds when an event is cancelled.",
+      "statement": "The system shall not provide cash refunds when an event is cancelled.",
       "source": "Refund er kono dorkar nai, event cancel hole next event er voucher dibo.",
-      "best_cosine": 0.721,
+      "best_cosine": 0.685,
       "best_gold": "If an event is cancelled, attendees shall get a voucher for a future event instead of a refund."
      },
      {
       "project": "p12",
       "language": "bn",
-      "statement": "The system shall support a Bangla language interface.",
+      "statement": "The system shall provide a Bangla language interface.",
       "source": "অ্যাপটা বাংলায় হতে হবে।",
-      "best_cosine": 0.757,
+      "best_cosine": 0.764,
       "best_gold": "The app shall offer Bangla, with English as an optional language."
      },
      {
       "project": "p12",
+      "language": "en",
+      "statement": "The system shall allow admins to set product prices each morning based on market rates.",
+      "source": "Prices will be fixed by our admin team every morning based on the market rate; farmers will not set prices themselves.",
+      "best_cosine": 0.654,
+      "best_gold": "The admin team shall set crop prices every morning based on the market rate, and farmers shall not set prices themselves."
+     },
+     {
+      "project": "p12",
+      "language": "en",
+      "statement": "The system shall not allow farmers to set product prices.",
+      "source": "Prices will be fixed by our admin team every morning based on the market rate; farmers will not set prices themselves.",
+      "best_cosine": 0.745,
+      "best_gold": "The admin team shall set crop prices every morning based on the market rate, and farmers shall not set prices themselves."
+     },
+     {
+      "project": "p12",
       "language": "banglish",
-      "statement": "The system shall provide a language selection option between Bangla and English.",
+      "statement": "The system shall support both Bangla and English language options.",
       "source": "App e Bangla language thakbe, English o thakbe option hisebe.",
-      "best_cosine": 0.762,
+      "best_cosine": 0.766,
       "best_gold": "The app shall offer Bangla, with English as an optional language."
      }
     ],
-    "type_errors": [
-     {
-      "gold": "p03-r6",
-      "text": "The system shall keep attendance records for at least 5 years.",
-      "gold_type": "non_functional",
-      "extracted_type": "functional"
-     },
-     {
-      "gold": "p10-r5",
-      "text": "The system shall work offline and sync its data when the internet connection returns.",
-      "gold_type": "non_functional",
-      "extracted_type": "functional"
-     }
-    ]
+    "type_errors": []
    },
    "validation": {
-    "seconds": 100.45,
+    "seconds": 103.97,
     "similarity_unavailable": [],
     "vague": {
      "overall": {
@@ -601,7 +637,7 @@
     ]
    },
    "trace": {
-    "seconds": 4.96,
+    "seconds": 9.33,
     "notices": [],
     "all_links": {
      "tp": 9,
@@ -647,27 +683,27 @@
      "extract_requirements": {
       "calls": 12,
       "errors": 0,
-      "mean_seconds": 13.500709300000684,
-      "max_seconds": 21.708932199999253
+      "mean_seconds": 14.5822062749999,
+      "max_seconds": 21.041832500000055
      },
      "classify_pairs": {
       "calls": 12,
       "errors": 0,
-      "mean_seconds": 7.5338686083332504,
-      "max_seconds": 11.38771700000143
+      "mean_seconds": 8.31160790833322,
+      "max_seconds": 11.851637400000072
      },
      "verify_links": {
       "calls": 1,
       "errors": 0,
-      "mean_seconds": 4.810943299999053,
-      "max_seconds": 4.810943299999053
+      "mean_seconds": 9.115161300000182,
+      "max_seconds": 9.115161300000182
      }
     }
    }
   },
   "fallback": {
    "extraction": {
-    "seconds": 0.14,
+    "seconds": 0.16,
     "runs": {
      "runs": 12,
      "llm_calls": 0,
@@ -1357,14 +1393,14 @@
     ],
     "type_errors": [
      {
-      "gold": "p04-r7",
-      "text": "Only the assigned doctor shall be able to view a patient's medical history.",
+      "gold": "p07-r5",
+      "text": "The system shall be secure and reliable.",
       "gold_type": "non_functional",
       "extracted_type": "functional"
      },
      {
-      "gold": "p07-r5",
-      "text": "The system shall be secure and reliable.",
+      "gold": "p04-r7",
+      "text": "Only the assigned doctor shall be able to view a patient's medical history.",
       "gold_type": "non_functional",
       "extracted_type": "functional"
      },
@@ -1389,7 +1425,7 @@
     ]
    },
    "validation": {
-    "seconds": 3.67,
+    "seconds": 3.83,
     "similarity_unavailable": [],
     "vague": {
      "overall": {
@@ -1810,7 +1846,7 @@
     ]
    },
    "trace": {
-    "seconds": 0.12,
+    "seconds": 0.16,
     "notices": [
      "Suggestions were not checked by AI: no AI model is configured."
     ],
@@ -1850,30 +1886,29 @@
   }
  },
  "performance": {
-  "model_load_seconds": {
-   "embedding_model": 0.0,
-   "nli_model": 0.0
-  },
   "fallback": {
    "messages_200": {
     "messages": 200,
     "requirements": 247,
+    "requirement_pairs": 30381,
+    "similar_pairs": 3665,
+    "nli_pairs": 785,
     "extraction_runs": 2,
     "rule_based_batches": 24,
     "seconds": {
-     "store_messages": 0.02,
-     "extraction": 0.3,
-     "validation": 779.38,
-     "total": 779.71
+     "store_messages": 0.03,
+     "extraction": 0.35,
+     "validation": 112.42,
+     "total": 112.8
     },
     "validation_steps": {
-     "pairs.db_load": 0.04,
+     "pairs.db_load": 0.05,
      "pairs.model_load": 0.0,
-     "pairs.embeddings": 1.86,
-     "pairs.nli": 776.32,
-     "pairs.llm": 0.04
+     "pairs.embeddings": 1.91,
+     "pairs.nli": 109.51,
+     "pairs.llm": 0.01
     },
-    "per_message_ms": 3898.5,
+    "per_message_ms": 564.0,
     "similarity_unavailable": null
    },
    "repo_500": {
@@ -1883,9 +1918,9 @@
     "requirements": 30,
     "changed_files_second_commit": 20,
     "seconds": {
-     "parse_only": 0.48,
-     "first_analysis": 5.44,
-     "second_analysis_with_drift": 0.76
+     "parse_only": 0.49,
+     "first_analysis": 5.49,
+     "second_analysis_with_drift": 0.87
     },
     "first": {
      "explicit": 200,
@@ -1902,23 +1937,26 @@
   "llm": {
    "messages_200": {
     "messages": 200,
-    "requirements": 258,
+    "requirements": 259,
+    "requirement_pairs": 33411,
+    "similar_pairs": 4830,
+    "nli_pairs": 844,
     "extraction_runs": 3,
     "rule_based_batches": 0,
     "seconds": {
-     "store_messages": 0.02,
-     "extraction": 507.75,
-     "validation": 658.3,
-     "total": 1166.07
+     "store_messages": 0.03,
+     "extraction": 499.78,
+     "validation": 92.35,
+     "total": 592.16
     },
     "validation_steps": {
-     "pairs.db_load": 3.27,
+     "pairs.db_load": 0.05,
      "pairs.model_load": 0.0,
-     "pairs.embeddings": 2.29,
-     "pairs.nli": 605.88,
-     "pairs.llm": 45.54
+     "pairs.embeddings": 0.98,
+     "pairs.nli": 48.35,
+     "pairs.llm": 41.79
     },
-    "per_message_ms": 5830.3,
+    "per_message_ms": 2960.8,
     "similarity_unavailable": null
    },
    "repo_500": {
@@ -1928,15 +1966,15 @@
     "requirements": 30,
     "changed_files_second_commit": 20,
     "seconds": {
-     "parse_only": 1.21,
-     "first_analysis": 21.46,
-     "second_analysis_with_drift": 1.74
+     "parse_only": 0.84,
+     "first_analysis": 16.86,
+     "second_analysis_with_drift": 1.22
     },
     "first": {
      "explicit": 200,
-     "suggested": 8,
-     "dismissed": 10,
-     "unchecked": 0
+     "suggested": 18,
+     "dismissed": 0,
+     "unchecked": 18
     },
     "second": {
      "drift_open": 24,
@@ -1945,32 +1983,32 @@
    },
    "llm": {
     "calls": 32,
-    "errors": 1,
+    "errors": 3,
     "answered_by": {
-     "groq:openai/gpt-oss-120b": 29,
-     "gemini:gemini-3.1-flash-lite": 2
+     "groq:openai/gpt-oss-120b": 29
     },
     "error_messages": [
+     "All AI models are busy or out of free quota. Try again later.",
      "openai/gpt-oss-120b, gemini-3.8-flash are unavailable and gemini-3.1-flash-lite failed: Gemini did not answer in time. Try again later."
     ],
     "by_prompt": {
      "extract_requirements": {
       "calls": 24,
       "errors": 0,
-      "mean_seconds": 21.125790008332995,
-      "max_seconds": 28.20557220000046
+      "mean_seconds": 20.799302529166578,
+      "max_seconds": 26.791380599999684
      },
      "classify_pairs": {
       "calls": 6,
       "errors": 1,
-      "mean_seconds": 7.523712166666883,
-      "max_seconds": 20.52501570000095
+      "mean_seconds": 6.943949333333269,
+      "max_seconds": 17.90532979999989
      },
      "verify_links": {
       "calls": 2,
-      "errors": 0,
-      "mean_seconds": 3.3163743499990233,
-      "max_seconds": 4.8043469000003824
+      "errors": 2,
+      "mean_seconds": 5.031218600000102,
+      "max_seconds": 10.060560699999769
      }
     }
    }

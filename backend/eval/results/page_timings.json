@@ -1,0 +1,543 @@
+{
+  "setup": "Project 3 on Supabase, backend uvicorn (1 worker, models preloaded), frontend production build, headless Chromium on the same Windows machine; 1 warm-up + 5 loads per page, medians. ready_ms = navigation to the end of the last API call.",
+  "before": {
+    "commit": "7b0a269",
+    "measured": "2026-12-02 00:24 +0600",
+    "pages": {
+      "home": {
+        "ready_ms": 5004,
+        "requests": 14,
+        "calls": {
+          "/health": {
+            "per_load": 0.8,
+            "median_ms": 493.5
+          },
+          "/auth/me": {
+            "per_load": 1.6,
+            "median_ms": 549
+          },
+          "/projects": {
+            "per_load": 1.6,
+            "median_ms": 620
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 0.8,
+            "median_ms": 564.5
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 0.8,
+            "median_ms": 1314
+          },
+          "/projects/3/summary": {
+            "per_load": 2.4,
+            "median_ms": 1319
+          },
+          "/projects/3/clarifications/questions": {
+            "per_load": 0.8,
+            "median_ms": 901
+          },
+          "/projects/3/requirements/findings": {
+            "per_load": 0.8,
+            "median_ms": 1057
+          },
+          "/projects/3/tasks?needs_review=true": {
+            "per_load": 0.8,
+            "median_ms": 1627
+          },
+          "/projects/3/requirements?": {
+            "per_load": 0.8,
+            "median_ms": 3441.5
+          }
+        }
+      },
+      "requirements": {
+        "ready_ms": 5004,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 0.8,
+            "median_ms": 578
+          },
+          "/projects": {
+            "per_load": 0.8,
+            "median_ms": 549.5
+          },
+          "/auth/me": {
+            "per_load": 0.8,
+            "median_ms": 715.5
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 0.8,
+            "median_ms": 736
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 0.8,
+            "median_ms": 924
+          },
+          "/projects/3/summary": {
+            "per_load": 0.8,
+            "median_ms": 2483.5
+          },
+          "/projects/3/requirements?": {
+            "per_load": 0.8,
+            "median_ms": 3879.5
+          }
+        }
+      },
+      "messages": {
+        "ready_ms": 4436,
+        "requests": 9,
+        "calls": {
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 467
+          },
+          "/health": {
+            "per_load": 1,
+            "median_ms": 499
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 642
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 900
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 831
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 1447
+          },
+          "/projects/3/messages?page=1&page_size=50": {
+            "per_load": 1,
+            "median_ms": 1999
+          },
+          "/projects/3/messages/59/audio": {
+            "per_load": 1,
+            "median_ms": 945
+          },
+          "/projects/3/messages/57/audio": {
+            "per_load": 1,
+            "median_ms": 988
+          }
+        }
+      },
+      "tasks": {
+        "ready_ms": 3473,
+        "requests": 7,
+        "calls": {
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 478
+          },
+          "/health": {
+            "per_load": 1,
+            "median_ms": 461
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 473
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 562
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 689
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 1743
+          },
+          "/projects/3/tasks": {
+            "per_load": 1,
+            "median_ms": 2602
+          }
+        }
+      },
+      "traceability": {
+        "ready_ms": 3146,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 0.8,
+            "median_ms": 358
+          },
+          "/projects": {
+            "per_load": 0.8,
+            "median_ms": 437
+          },
+          "/auth/me": {
+            "per_load": 0.8,
+            "median_ms": 416
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 0.8,
+            "median_ms": 498
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 0.8,
+            "median_ms": 712.5
+          },
+          "/projects/3/summary": {
+            "per_load": 0.8,
+            "median_ms": 1128
+          },
+          "/projects/3/trace": {
+            "per_load": 0.8,
+            "median_ms": 2261
+          }
+        }
+      },
+      "analysis": {
+        "ready_ms": 2505,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 394
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 387
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 429
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 489
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 498
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 1464
+          },
+          "/projects/3/analysis": {
+            "per_load": 1,
+            "median_ms": 1603
+          }
+        }
+      },
+      "reports": {
+        "ready_ms": 2937,
+        "requests": 10,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 352
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 353
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 383
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 424
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 489
+          },
+          "/projects/3/reports": {
+            "per_load": 1,
+            "median_ms": 785
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 1357
+          },
+          "/projects/3/analysis": {
+            "per_load": 1,
+            "median_ms": 1325
+          },
+          "/projects/3/reports/ci-key": {
+            "per_load": 1,
+            "median_ms": 357
+          },
+          "/projects/3/reports/14": {
+            "per_load": 1,
+            "median_ms": 400
+          }
+        }
+      }
+    }
+  },
+  "after": {
+    "commit": "6c56985 + NFR-01 pair-check change",
+    "measured": "2026-12-02 +0600",
+    "pages": {
+      "home": {
+        "ready_ms": 1128,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 108
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 135
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 203
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 215
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 271
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 367
+          },
+          "/projects/3/attention": {
+            "per_load": 1,
+            "median_ms": 659
+          }
+        }
+      },
+      "requirements": {
+        "ready_ms": 1944,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 125
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 143
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 220
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 272
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 252
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 411
+          },
+          "/projects/3/requirements?": {
+            "per_load": 1,
+            "median_ms": 1751
+          }
+        }
+      },
+      "messages": {
+        "ready_ms": 2632,
+        "requests": 9,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 153
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 150
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 192
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 293
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 510
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 513
+          },
+          "/projects/3/messages?page=1&page_size=50": {
+            "per_load": 1,
+            "median_ms": 1068
+          },
+          "/projects/3/messages/59/audio": {
+            "per_load": 1,
+            "median_ms": 1269
+          },
+          "/projects/3/messages/57/audio": {
+            "per_load": 1,
+            "median_ms": 932
+          }
+        }
+      },
+      "tasks": {
+        "ready_ms": 950,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 110
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 114
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 161
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 202
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 303
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 337
+          },
+          "/projects/3/tasks": {
+            "per_load": 1,
+            "median_ms": 752
+          }
+        }
+      },
+      "traceability": {
+        "ready_ms": 1569,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 117
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 118
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 172
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 191
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 244
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 305
+          },
+          "/projects/3/trace": {
+            "per_load": 1,
+            "median_ms": 1343
+          }
+        }
+      },
+      "analysis": {
+        "ready_ms": 847,
+        "requests": 7,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 114
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 124
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 163
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 207
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 251
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 340
+          },
+          "/projects/3/analysis": {
+            "per_load": 1,
+            "median_ms": 622
+          }
+        }
+      },
+      "reports": {
+        "ready_ms": 1158,
+        "requests": 10,
+        "calls": {
+          "/health": {
+            "per_load": 1,
+            "median_ms": 117
+          },
+          "/auth/me": {
+            "per_load": 1,
+            "median_ms": 118
+          },
+          "/projects": {
+            "per_load": 1,
+            "median_ms": 166
+          },
+          "/projects/3/messages/unseen": {
+            "per_load": 1,
+            "median_ms": 211
+          },
+          "/projects/3/clarifications/unseen": {
+            "per_load": 1,
+            "median_ms": 291
+          },
+          "/projects/3/summary": {
+            "per_load": 1,
+            "median_ms": 368
+          },
+          "/projects/3/analysis/snapshots": {
+            "per_load": 1,
+            "median_ms": 467
+          },
+          "/projects/3/reports": {
+            "per_load": 1,
+            "median_ms": 559
+          },
+          "/projects/3/reports/ci-key": {
+            "per_load": 1,
+            "median_ms": 321
+          },
+          "/projects/3/reports/14": {
+            "per_load": 1,
+            "median_ms": 345
+          }
+        }
+      }
+    }
+  }
+}

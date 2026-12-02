@@ -28,7 +28,8 @@ yet.
 | `data/trace_gold.json` | 6 requirements and their gold links in the sample repo `tests/fixtures/repo` |
 | `run_eval.py` | The evaluation, as a CLI and as `run()` (used by `tests/test_eval.py`) |
 | `synthetic.py` | Seeded generators for the timings: 200 messages and a 500-file Python repository |
-| `results/` | The last run's results |
+| `page_timings.mjs` | Page load timings in a browser (Playwright, installed outside the repo; usage in the file) |
+| `results/` | The last run's results; `page_timings.json` holds page loads before and after the `perf-loading` work |
 
 ## Labels (`data/conversations.json`)
 
