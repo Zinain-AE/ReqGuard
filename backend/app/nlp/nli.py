@@ -11,7 +11,7 @@ from typing import Protocol
 import numpy as np
 
 from app.core.config import settings
-from app.nlp.similarity import LazyModel, ModelUnavailable
+from app.nlp.similarity import LazyModel, ModelUnavailable, from_cache_first
 
 __all__ = ["ContradictionModel", "ModelUnavailable", "contradiction_both_ways", "get_nli"]
 
@@ -29,7 +29,7 @@ class CrossEncoderNLI:
         import torch
         from sentence_transformers import CrossEncoder
 
-        self._model = CrossEncoder(name, device="cpu", activation_fn=torch.nn.Identity())
+        self._model = from_cache_first(CrossEncoder, name, device="cpu", activation_fn=torch.nn.Identity())
         labels = {int(i): str(label).lower() for i, label in self._model.config.id2label.items()}
         found = [i for i, label in labels.items() if label == "contradiction"]
         if not found:

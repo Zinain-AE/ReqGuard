@@ -65,3 +65,27 @@ def test_similarity_matrix_is_the_cosine_of_unit_vectors():
     a, b = np.array([1.0, 0.0]), np.array([0.6, 0.8])
     assert np.allclose(similarity_matrix([a, b]), [[1.0, 0.6], [0.6, 1.0]])
     assert similarity_matrix([]).shape == (0, 0)
+
+
+def test_models_load_from_the_cache_before_asking_the_hub():
+    from app.nlp.similarity import from_cache_first
+
+    calls = []
+
+    def cached(name, **kwargs):
+        calls.append(kwargs)
+        return name
+
+    assert from_cache_first(cached, "m", device="cpu") == "m"
+    assert calls == [{"local_files_only": True, "device": "cpu"}]
+
+    calls.clear()
+
+    def not_cached(name, **kwargs):
+        calls.append(kwargs)
+        if kwargs.get("local_files_only"):
+            raise OSError("not in the cache")
+        return name
+
+    assert from_cache_first(not_cached, "m", device="cpu") == "m"
+    assert calls == [{"local_files_only": True, "device": "cpu"}, {"device": "cpu"}]

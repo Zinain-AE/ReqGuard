@@ -68,6 +68,15 @@ class LazyModel(Generic[T]):
             self._model, self._failed_at, self._reason = None, None, ""
 
 
+def from_cache_first(load: Callable[..., T], name: str, **kwargs) -> T:
+    """Load a Hugging Face model from the local cache without asking the Hub (a check per file at every start,
+    seconds, and it fails without network); download it only when it is not cached yet."""
+    try:
+        return load(name, local_files_only=True, **kwargs)
+    except Exception:  # not cached (or only partly): the normal load downloads what is missing
+        return load(name, **kwargs)
+
+
 class Embedder(Protocol):
     name: str
 
@@ -81,7 +90,7 @@ class SentenceEmbedder:
         from sentence_transformers import SentenceTransformer
 
         self.name = name
-        self._model = SentenceTransformer(name, device="cpu")
+        self._model = from_cache_first(SentenceTransformer, name, device="cpu")
 
     def encode(self, texts: Sequence[str]) -> list[list[float]]:
         vectors = self._model.encode(
