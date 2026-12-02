@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -38,6 +38,10 @@ class PairVerdict(Base):
     )
     relation: Mapped[str] = mapped_column(String(30))
     reason: Mapped[str] = mapped_column(Text)
+    # The NLI contradiction score (higher of both directions) the pair had when it was judged. The NLI model gives
+    # the same score for the same two versions, so a pair with this stored is not run through NLI again. None for
+    # verdicts stored before the score was kept.
+    contradiction: Mapped[float | None] = mapped_column(Float)
     # provider:model that answered, e.g. "groq:openai/gpt-oss-120b"
     ai_model: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -759,21 +759,25 @@ def perf_messages(llm, count: int = 200) -> dict:
         db.commit()
     t["validation"] = time.perf_counter() - step
     t["total"] = time.perf_counter() - started
-    # Not timed: how many requirement pairs were similar enough to go through the NLI model (both directions each)
+    # Not timed: how many requirement pairs reached the similarity gate, and how many of them went through the NLI
+    # model (both directions each): each requirement's top k (app/nlp/pair_checks.py candidate_pairs)
     open_statements = [
         r.current.statement
         for r in db.scalars(select(Requirement).where(Requirement.project_id == project.id)).all()
         if r.status not in pair_checks.CLOSED
     ]
-    nli_pairs = 0
+    similar_pairs = nli_pairs = 0
     if len(open_statements) > 1 and not validation.similarity_unavailable_reason:
         vectors = _vectors(similarity.get_embedder(), open_statements)
-        nli_pairs = int(np.triu(vectors @ vectors.T >= pair_checks.CONFLICT_CANDIDATE, k=1).sum())
+        scores = vectors @ vectors.T
+        similar_pairs = int(np.triu(scores >= pair_checks.CONFLICT_CANDIDATE, k=1).sum())
+        nli_pairs = len(pair_checks.candidate_pairs(scores, range(len(open_statements)), settings.similarity_top_k))
     db.close()
     return {
         "messages": count,
         "requirements": created,
         "requirement_pairs": len(open_statements) * (len(open_statements) - 1) // 2,
+        "similar_pairs": similar_pairs,
         "nli_pairs": nli_pairs,
         "extraction_runs": runs,
         "rule_based_batches": rule_batches,
@@ -1024,7 +1028,14 @@ def write_report(results: dict, path: Path) -> None:
                 out.append(f"- {label}: validation steps of the 200 messages: {steps}.")
                 if "nli_pairs" in p["messages_200"]:
                     m = p["messages_200"]
-                    out.append(f"  - {m['nli_pairs']} of {m['requirement_pairs']} requirement pairs went through NLI (both directions).")
+                    if "similar_pairs" in m:
+                        out.append(
+                            f"  - {m['similar_pairs']} of {m['requirement_pairs']} requirement pairs reached the "
+                            f"similarity gate; {m['nli_pairs']} of them (each requirement's top "
+                            f"{cfg['app_thresholds'].get('similarity_top_k', '?')}) went through NLI (both directions)."
+                        )
+                    else:
+                        out.append(f"  - {m['nli_pairs']} of {m['requirement_pairs']} requirement pairs went through NLI (both directions).")
             if isinstance(p, dict) and "llm" in p:
                 answered = ", ".join(f"`{k}` ({v})" for k, v in p["llm"]["answered_by"].items())
                 out.append(f"- {label}: {p['llm']['calls']} LLM calls ({p['llm']['errors']} failed), answered by {answered}.")
@@ -1124,6 +1135,7 @@ def run(
                 "conflict_candidate": pair_checks.CONFLICT_CANDIDATE,
                 "contradiction": pair_checks.CONTRADICTION,
                 "change_request_similarity": settings.change_request_similarity,
+                "similarity_top_k": settings.similarity_top_k,
                 "trace_similarity": settings.trace_similarity,
             },
             "notes": notes,

@@ -1,10 +1,12 @@
 """Storing pair findings and embeddings: batching, re-runs, rule 2, closed requirements, unavailable models."""
 
+import numpy as np
 import pytest
 from sqlalchemy import select
 
+from app.core.config import settings
 from app.models import PairVerdict, Project, Requirement, RequirementEmbedding, RequirementVersion, User
-from app.nlp.pair_checks import check_similarity
+from app.nlp.pair_checks import candidate_pairs, check_similarity
 from app.nlp.validate import validate_project, validate_requirement
 from tests.fake_llm import FakeLLM
 from tests.fake_models import BASE, vector_at
@@ -346,7 +348,8 @@ def test_a_new_version_is_asked_again(db, project, similar, llm):
     assert len(llm.pair_calls) == 2
 
 
-def test_pairs_are_sent_in_batches(db, project, fake_models, llm):
+def test_pairs_are_sent_in_batches(db, project, fake_models, llm, monkeypatch):
+    monkeypatch.setattr(settings, "similarity_top_k", 6)  # every other requirement is among the top k
     for n in range(1, 8):
         statement = f"The customer shall pay by card number {n}."
         fake_models.embedder.vectors[statement] = BASE  # all alike: 7 * 6 / 2 = 21 candidate pairs
@@ -364,3 +367,115 @@ def test_a_decided_finding_is_not_changed_by_the_llm(db, project, similar, llm):
     llm.relate(A, B, "unrelated")
     llm_run(db, project, llm)
     assert checked(new) == [("duplicate", "REQ-001", "unconfirmed", None)]
+
+
+# ---------- NFR-01: top k pairs, stored NLI scores ----------
+
+
+def test_candidate_pairs_are_the_k_most_similar_above_the_gate():
+    scores = np.array(
+        [
+            [1.0, 0.9, 0.8, 0.6, 0.4],
+            [0.9, 1.0, 0.7, 0.7, 0.2],
+            [0.8, 0.7, 1.0, 0.1, 0.1],
+            [0.6, 0.7, 0.1, 1.0, 0.95],
+            [0.4, 0.2, 0.1, 0.95, 1.0],
+        ]
+    )
+    assert candidate_pairs(scores, [0], 2) == {(0, 1), (0, 2)}
+    assert candidate_pairs(scores, [0], 5) == {(0, 1), (0, 2), (0, 3)}  # 0.4 is below the gate
+    assert candidate_pairs(scores, [1], 1) == {(0, 1)}
+    assert candidate_pairs(scores, [3], 2) == {(3, 4), (1, 3)}
+    assert candidate_pairs(scores, [1, 3], 1) == {(0, 1), (3, 4)}  # a union, each pair once
+    # Tie 0.7 between 2 and 3: the lower index first; 3 still comes in, as 1 is among 3's 2 most similar
+    assert candidate_pairs(scores, [1], 2) == {(0, 1), (1, 2), (1, 3)}
+    assert candidate_pairs(scores, [0], 0) == set()
+
+
+def test_checking_the_changed_ones_finds_the_same_pairs_as_checking_all():
+    rng = np.random.default_rng(7)
+    vectors = rng.normal(size=(30, 8))
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    scores = vectors @ vectors.T * 0.5 + 0.5  # spread over 0-1 so the gate matters
+    every = candidate_pairs(scores, range(30), 3)
+    assert len(every) <= 30 * 3
+    for changed in ([0], [5, 17], list(range(10, 20))):
+        assert candidate_pairs(scores, changed, 3) == {p for p in every if p[0] in changed or p[1] in changed}
+
+
+def many_similar(db, project, fake_models, n: int, apart: bool = False):
+    """REQ-001..REQ-n, REQ-k at similarity 0.5 + k/100 to the newest, REQ-(n+1) (BASE). The older ones are close
+    to each other (so the newest is not among their most similar), or far `apart` (so it is each one's closest)."""
+    olds = []
+    for k in range(1, n + 1):
+        statement = f"The customer shall pay by method {k}."
+        fake_models.embedder.vectors[statement] = vector_at(0.5 + k / 100, axis=k if apart else 1)
+        olds.append(add(db, project, statement, k))
+    newest = "The customer shall pay by any method."
+    fake_models.embedder.vectors[newest] = BASE
+    return olds, add(db, project, newest, n + 1)
+
+
+def asked_with_newest(fake_models) -> set[str]:
+    (call,) = fake_models.nli.calls
+    return {premise for premise, _ in call[: len(call) // 2]}
+
+
+def test_a_new_requirement_is_compared_with_its_k_most_similar_only(db, project, fake_models):
+    olds, new = many_similar(db, project, fake_models, 8)
+    run(db, project, [new.id])
+    assert asked_with_newest(fake_models) == {o.current.statement for o in olds[3:]}  # the 5 closest of 8
+
+
+def test_a_requirement_that_has_the_new_one_as_its_closest_is_compared_too(db, project, fake_models):
+    olds, new = many_similar(db, project, fake_models, 8, apart=True)
+    run(db, project, [new.id])
+    assert asked_with_newest(fake_models) == {o.current.statement for o in olds}
+
+
+def test_a_finding_outside_the_top_k_is_kept_and_one_below_the_gate_is_removed(db, project, fake_models, monkeypatch):
+    olds, new = many_similar(db, project, fake_models, 3)
+    for old in olds:
+        fake_models.nli.contradict(old.current.statement, new.current.statement, 0.9)
+    run(db, project, [new.id])
+    assert sorted(code for _, code, _ in pair_findings(new)) == ["REQ-001", "REQ-002", "REQ-003"]
+
+    monkeypatch.setattr(settings, "similarity_top_k", 1)
+    fake_models.embedder.vectors[olds[0].current.statement] = vector_at(0.3, axis=1)  # no longer similar
+    db.query(RequirementEmbedding).delete()
+    db.commit()
+    run(db, project, [new.id])
+    # REQ-003 was checked again; REQ-002 is similar but outside the top 1, so its finding stays; REQ-001 is gone
+    assert sorted(code for _, code, _ in pair_findings(new)) == ["REQ-002", "REQ-003"]
+
+
+def test_a_pair_judged_before_skips_nli(db, project, similar, llm):
+    fake_models = similar
+    fake_models.nli.contradict(A, B, 0.8)
+    llm.relate(A, B, "conflict")
+    add(db, project, A, 1)
+    new = add(db, project, B, 2)
+    llm_run(db, project, llm)
+    first = (checked(new), [(f.reason, f.score) for f in new.findings])
+    (verdict,) = db.scalars(select(PairVerdict)).all()
+    assert verdict.contradiction == 0.8
+
+    llm_run(db, project, llm)
+    assert len(fake_models.nli.calls) == 1  # the second check used the stored score
+    assert len(llm.pair_calls) == 1
+    assert (checked(new), [(f.reason, f.score) for f in new.findings]) == first
+
+
+def test_a_verdict_without_a_score_runs_nli_and_gets_one(db, project, similar, llm):
+    llm.relate(A, B, "duplicate")
+    add(db, project, A, 1)
+    add(db, project, B, 2)
+    llm_run(db, project, llm)
+    verdict = db.scalars(select(PairVerdict)).one()
+    verdict.contradiction = None  # as stored before NFR-01
+    db.commit()
+
+    llm_run(db, project, llm)
+    assert len(similar.nli.calls) == 2
+    db.refresh(verdict)
+    assert verdict.contradiction == 0.02  # the fake NLI's default

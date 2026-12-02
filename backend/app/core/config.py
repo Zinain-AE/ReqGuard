@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # Similarity to an ACCEPTED requirement from which a different statement may be a change request. Below it,
     # similar requirements are usually separate features (e.g. "reset password by email" vs "verify email").
     change_request_similarity: float = 0.75
+    # Pair checks compare two requirements only when one is among the other's k most similar (NFR-01: comparing
+    # every pair grows with the square of the number of requirements)
+    similarity_top_k: int = 5
 
     # Background auto-sync of API sources (app/connectors/scheduler.py), inside the API process. Needs exactly one
     # backend worker; set False for tests and for deploys with several workers or instances.

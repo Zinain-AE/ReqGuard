@@ -3,7 +3,11 @@ conflicts and change requests.
 
 1. Every open requirement (not rejected or merged) gets an embedding of its current statement
    (app/nlp/similarity.py); the cosine similarity of each pair says how close they are.
-2. Pairs at CONFLICT_CANDIDATE or more go through the NLI model both ways (app/nlp/nli.py).
+2. Each new or changed requirement is paired with its k most similar ones (settings.similarity_top_k), and with
+   those that have it among their k most similar, when the pair reaches CONFLICT_CANDIDATE; those pairs go
+   through the NLI model both ways (app/nlp/nli.py), in one batch. Comparing
+   every pair grew with the square of the number of requirements (NFR-01). A pair judged before keeps its NLI
+   score with the LLM's verdict and is not run through NLI again.
 3. classify_pair turns the two scores into a candidate: at most one finding per pair. It goes on the newer
    requirement (higher REQ number) and points at the older one.
 4. The LLM checks every candidate (batched; answers kept per pair of versions in requirement_pair_verdicts).
@@ -186,6 +190,29 @@ def settle_pair(
     return replace(describe(category, old, new, s, c), confirmation="confirmed", explanation=reason)
 
 
+def candidate_pairs(scores: np.ndarray, scope: Iterable[int], k: int) -> set[tuple[int, int]]:
+    """The pairs to check, as (i, j) indexes with i < j, that involve an index in `scope`: a pair is checked when
+    either one is among the other's `k` most similar (ties: the lower index first) and their similarity reaches
+    CONFLICT_CANDIDATE. `scores` is the similarity matrix.
+
+    Both directions count, so checking only the changed requirements finds the same pairs for them as checking
+    the whole project; the whole project still has at most n * k pairs."""
+    n = len(scores)
+    if k <= 0 or n < 2:
+        return set()
+    others = np.array(scores, dtype=np.float64)
+    np.fill_diagonal(others, -np.inf)
+    nearest = np.argsort(-others, axis=1, kind="stable")[:, :k]
+    wanted = set(scope)
+    pairs: set[tuple[int, int]] = set()
+    for i in range(n):
+        for j in nearest[i]:
+            j = int(j)
+            if others[i, j] >= CONFLICT_CANDIDATE and (i in wanted or j in wanted):
+                pairs.add((min(i, j), max(i, j)))
+    return pairs
+
+
 def _item(r: Requirement) -> PairItem:
     return PairItem(id=r.id, code=r.code, number=r.number, status=r.status, statement=r.current.statement)
 
@@ -195,9 +222,15 @@ def _is_open(finding: ValidationFinding) -> bool:
 
 
 def judge_pairs(
-    db: Session, llm: LLMClient | None, pairs: Sequence[tuple[RequirementVersion, RequirementVersion]]
+    db: Session,
+    llm: LLMClient | None,
+    pairs: Sequence[tuple[RequirementVersion, RequirementVersion]],
+    contradictions: dict[tuple[int, int], float] | None = None,
 ) -> dict[tuple[int, int], tuple[str, str]]:
     """The LLM's (relation, reason) for each (older, newer) version pair, by version ids. The caller commits.
+
+    `contradictions`: the NLI score of each pair, by version ids. It is stored with the verdict (and added to a
+    stored verdict that has none), so the pair skips NLI the next time.
 
     Stored answers are used first; the rest go to the LLM in batches and are stored. "Not enough information"
     is not stored, so it is asked again next time. A pair with no answer (no LLM, an LLM error, an answer that
@@ -207,13 +240,17 @@ def judge_pairs(
         return {}
     older_ids = {old.id for old, _ in pairs}
     newer_ids = {new.id for _, new in pairs}
+    contradictions = contradictions or {}
     answers: dict[tuple[int, int], tuple[str, str]] = {}
     for verdict in db.scalars(
         select(PairVerdict).where(
             PairVerdict.older_version_id.in_(older_ids), PairVerdict.newer_version_id.in_(newer_ids)
         )
     ):
-        answers[(verdict.older_version_id, verdict.newer_version_id)] = (verdict.relation, verdict.reason)
+        key = (verdict.older_version_id, verdict.newer_version_id)
+        answers[key] = (verdict.relation, verdict.reason)
+        if verdict.contradiction is None and key in contradictions:
+            verdict.contradiction = contradictions[key]
     missing = list(dict.fromkeys((old, new) for old, new in pairs if (old.id, new.id) not in answers))
     if llm is None or not missing:
         return answers
@@ -249,6 +286,7 @@ def judge_pairs(
                         newer_version_id=new.id,
                         relation=judgement.relation,
                         reason=judgement.reason,
+                        contradiction=contradictions.get((old.id, new.id)),
                         ai_model=llm.last_model,
                     )
                 )
@@ -259,6 +297,31 @@ def judge_pairs(
     db.add_all(v for v in new_verdicts if v.older_version_id in existing and v.newer_version_id in existing)
     db.flush()
     return answers
+
+
+def _stored_contradictions(db: Session, keys: Sequence[tuple[int, int]]) -> dict[tuple[int, int], float]:
+    """NLI scores kept with earlier verdicts, by (older, newer) version ids."""
+    if not keys:
+        return {}
+    wanted = set(keys)
+    rows = db.execute(
+        select(PairVerdict.older_version_id, PairVerdict.newer_version_id, PairVerdict.contradiction).where(
+            PairVerdict.older_version_id.in_({o for o, _ in wanted}),
+            PairVerdict.newer_version_id.in_({n for _, n in wanted}),
+            PairVerdict.contradiction.is_not(None),
+        )
+    ).all()
+    return {(o, n): c for o, n, c in rows if (o, n) in wanted}
+
+
+def _left_unchecked(
+    a: int, b: int | None, index: dict[int, int], scores: np.ndarray, checked: set[tuple[int, int]]
+) -> bool:
+    """The pair reaches CONFLICT_CANDIDATE but was not among the pairs checked (outside the top k)."""
+    if b is None or a not in index or b not in index:
+        return False
+    i, j = sorted((index[a], index[b]))
+    return (i, j) not in checked and scores[i, j] >= CONFLICT_CANDIDATE
 
 
 def check_similarity(
@@ -311,15 +374,20 @@ def check_similarity(
         # A version deleted meanwhile (another extraction replaced its suggestion) is left out of the batch
         candidates = [r for r in candidates if r.current.id in vectors]
         scores = similarity.similarity_matrix([vectors[r.current.id] for r in candidates])
-        pairs = []
-        for i, j in np.argwhere(np.triu(scores >= CONFLICT_CANDIDATE, k=1)):
-            old, new = candidates[int(i)], candidates[int(j)]
-            if changed is None or old.id in changed or new.id in changed:
-                pairs.append((old, new, float(scores[i, j])))
+        index = {r.id: i for i, r in enumerate(candidates)}
+        scope = range(len(candidates)) if changed is None else [index[i] for i in changed if i in index]
+        checked = candidate_pairs(scores, scope, settings.similarity_top_k)
+        pairs = [(candidates[i], candidates[j], float(scores[i, j])) for i, j in sorted(checked)]
+        keys = [(old.current.id, new.current.id) for old, new, _ in pairs]
+        stored = _stored_contradictions(db, keys)
+        to_run = [(old, new) for (old, new, _), key in zip(pairs, keys, strict=True) if key not in stored]
         with step("pairs.nli"):
-            contradictions = nli.contradiction_both_ways(
-                nli_model, [(old.current.statement, new.current.statement) for old, new, _ in pairs]
+            scored = nli.contradiction_both_ways(
+                nli_model, [(old.current.statement, new.current.statement) for old, new in to_run]
             )
+        ran = {(old.current.id, new.current.id): c for (old, new), c in zip(to_run, scored, strict=True)}
+        known = {**ran, **stored}
+        contradictions = [known[key] for key in keys]
     except Exception as exc:
         logger.exception("Similarity checks failed")
         return f"The similarity checks failed: {exc}"[:500]
@@ -330,7 +398,7 @@ def check_similarity(
         if candidate is not None:
             flagged.append((old, new, s, c, candidate))
     with step("pairs.llm"):
-        verdicts = judge_pairs(db, llm, [(old.current, new.current) for old, new, *_ in flagged])
+        verdicts = judge_pairs(db, llm, [(old.current, new.current) for old, new, *_ in flagged], known)
     wanted: dict[tuple[int, str, int], PairDraft] = {}
     for old, new, s, c, candidate in flagged:
         relation, reason = verdicts.get((old.current.id, new.current.id), (None, None))
@@ -346,6 +414,8 @@ def check_similarity(
             related = finding.related_requirement_id
             if changed is not None and requirement.id not in changed and related not in changed:
                 continue  # this pair was not checked
+            if _left_unchecked(requirement.id, related, index, scores, checked):
+                continue  # still similar, but not among the top k this time: its finding is kept
             found = wanted.get((requirement.id, finding.rule, related))
             if found is None:
                 requirement.findings.remove(finding)
