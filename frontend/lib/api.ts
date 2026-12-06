@@ -420,6 +420,7 @@ export type Message = {
   has_audio: boolean; // the audio is stored and can be played
   can_retranscribe: boolean; // the audio is stored or can be downloaded again from the source
   voice: VoiceInfo | null;
+  requirements_extracted_at: string | null; // null = requirement extraction has not read it yet
 };
 
 export type MessagePage = { items: Message[]; total: number; page: number; page_size: number };

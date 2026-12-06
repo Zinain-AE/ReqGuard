@@ -1,9 +1,10 @@
 "use client";
 
-// A voice note: the 🎤 badge, its transcript or why there is none, Retry for failed ones, and a player when the
-// audio was kept (KEEP_AUDIO=true on the server, or not transcribed yet).
+// A voice note, as in docs/design/Messages.html: its transcript (or why there is none), a muted "Voice note ·
+// transcribed in Bangla" line, Retry for failed ones, and a player row with Re-transcribe when the audio was kept
+// (KEEP_AUDIO=true on the server, or not transcribed yet).
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { errorText } from "@/components/ui";
 import { stageVars } from "@/lib/stages";
 import {
@@ -16,7 +17,7 @@ import {
 } from "@/lib/api";
 
 function duration(seconds: number | null | undefined) {
-  if (seconds == null) return "";
+  if (seconds == null || !Number.isFinite(seconds)) return "";
   const s = Math.round(seconds);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
@@ -35,15 +36,77 @@ export function VoiceBadge({ voice }: { voice?: VoiceInfo | null }) {
   );
 }
 
-export function VoicePlayer({ projectId, messageId }: { projectId: string; messageId: number }) {
-  // No captions track: the transcript is shown next to the player
+// Small ghost button of the player row
+const smallButton =
+  "inline-flex items-center rounded-md border border-line-strong bg-white/[0.04] px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+// Round play button, a position bar and the time; `children` go at the end of the row (Re-transcribe)
+export function VoicePlayer({
+  projectId,
+  messageId,
+  knownDuration,
+  children,
+}: {
+  projectId: string;
+  messageId: number;
+  knownDuration?: number | null; // from the server, for formats whose length the browser cannot read up front
+  children?: React.ReactNode;
+}) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [length, setLength] = useState<number | null>(knownDuration ?? null);
+  const progress = length ? Math.min(100, (time / length) * 100) : 0;
+
+  function toggle() {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => setPlaying(false));
+    else a.pause();
+  }
+
   return (
-    <audio
-      controls
-      preload="metadata"
-      src={messageAudioUrl(projectId, messageId)}
-      className="mt-2 h-8 w-full max-w-xs rounded-md border border-line bg-subtle"
-    />
+    <div className="mt-2.5 flex flex-wrap items-center gap-3">
+      {/* No captions track: the transcript is shown above the player */}
+      <audio
+        ref={audio}
+        preload="metadata"
+        src={messageAudioUrl(projectId, messageId)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setLength(e.currentTarget.duration)}
+      />
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={playing ? "Pause voice note" : "Play voice note"}
+        className="flex size-[34px] shrink-0 items-center justify-center rounded-full! bg-collect/20 text-sm text-[#7FE3D6] transition-colors hover:bg-collect/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={length ?? 0}
+        step={0.1}
+        value={Math.min(time, length ?? 0)}
+        disabled={!length}
+        onChange={(e) => {
+          const t = Number(e.target.value);
+          if (audio.current) audio.current.currentTime = t;
+          setTime(t);
+        }}
+        aria-label="Position in the voice note"
+        style={{ "--progress": `${progress}%` } as React.CSSProperties}
+        className="voice-range min-w-24 flex-1"
+      />
+      <span className="text-[13px] text-muted tabular-nums">
+        {duration(time) || "0:00"} / {duration(length) || "–:––"}
+      </span>
+      {children}
+    </div>
   );
 }
 
@@ -57,16 +120,13 @@ const RETRANSCRIBE_LANGUAGES = [
   { value: "en", label: "English" },
 ] as const;
 
-const smallButton =
-  "rounded-md border border-line-strong bg-panel px-2 py-0.5 text-xs font-medium text-ink transition hover:border-stage/50 hover:text-stage disabled:opacity-50";
-
 type Props = {
   projectId: string;
   message: Pick<
     Message,
     "id" | "text" | "transcript_status" | "transcript_error" | "has_audio" | "can_retranscribe" | "voice"
   >;
-  // Shown instead of the plain transcript (e.g. the expandable text of the Messages table)
+  // Shown instead of the plain transcript (e.g. the expandable text of the Messages list)
   transcript?: React.ReactNode;
   // After Retry or Re-transcribe changed the message
   onRetried?: (message: Message) => void;
@@ -76,22 +136,81 @@ function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-// "bangla", plus how it got there: "auto-corrected from hindi" / "chosen"
-function LanguageLabel({ voice }: { voice: VoiceInfo | null }) {
-  if (!voice?.language) return null;
-  const note = voice.retried
-    ? `auto-corrected from ${voice.detected_language ?? "another language"}`
-    : voice.requested_language && voice.requested_language !== "auto"
-      ? "chosen"
-      : "";
+// "Voice note · 0:19 · transcribed in Bangla · auto-corrected from Hindi · 1 earlier transcript kept"
+function VoiceLine({ voice, done }: { voice: VoiceInfo | null; done: boolean }) {
+  const parts = ["Voice note"];
+  const length = duration(voice?.duration);
+  if (length) parts.push(length);
+  if (done && voice?.language) {
+    parts.push(`transcribed in ${voice.language[0].toUpperCase()}${voice.language.slice(1)}`);
+    if (voice.retried) parts.push(`auto-corrected from ${voice.detected_language ?? "another language"}`);
+    else if (voice.requested_language && voice.requested_language !== "auto") parts.push("language chosen");
+    if (voice.previous_transcripts > 0) parts.push(`${plural(voice.previous_transcripts, "earlier transcript")} kept`);
+  }
   return (
-    <span
-      className="font-mono text-[11px] text-ink-2"
-      title={voice.retry_reason ? `Transcribed again as Bangla: ${voice.retry_reason}` : undefined}
+    <p
+      className="mt-1 text-[13px] text-muted"
+      title={[voice?.filename, voice?.retry_reason && `Transcribed again as Bangla: ${voice.retry_reason}`]
+        .filter(Boolean)
+        .join("\n") || undefined}
     >
-      {voice.language}
-      {note && ` · ${note}`}
-      {voice.previous_transcripts > 0 && ` · ${plural(voice.previous_transcripts, "earlier transcript")} kept`}
+      <span aria-hidden="true">🎤 </span>
+      {parts.join(" · ")}
+    </p>
+  );
+}
+
+// "Re-transcribe", then a choice of language
+function Retranscribe({
+  enabled,
+  onPick,
+}: {
+  enabled: boolean;
+  onPick: (language: "bn" | "en") => void;
+}) {
+  const [choosing, setChoosing] = useState(false);
+  if (!choosing) {
+    return (
+      <button
+        type="button"
+        onClick={() => setChoosing(true)}
+        disabled={!enabled}
+        title={
+          enabled
+            ? "Transcribe this voice note again and extract its requirements again"
+            : "The audio was deleted after transcription (KEEP_AUDIO=false). Upload the file again to re-transcribe."
+        }
+        className={smallButton}
+      >
+        Re-transcribe
+      </button>
+    );
+  }
+  return (
+    <span className="flex items-center gap-1.5 text-[13px] text-muted">
+      as
+      {RETRANSCRIBE_LANGUAGES.map((l) => (
+        <button
+          key={l.value}
+          type="button"
+          onClick={() => {
+            setChoosing(false);
+            onPick(l.value);
+          }}
+          title={`Transcribe this voice note again as ${l.label} and extract its requirements again`}
+          className={smallButton}
+        >
+          {l.label}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() => setChoosing(false)}
+        aria-label="Cancel re-transcribe"
+        className="rounded-md px-1.5 py-1 text-muted transition-colors hover:text-ink"
+      >
+        ✕
+      </button>
     </span>
   );
 }
@@ -131,14 +250,16 @@ export default function VoiceNote({ projectId, message, transcript, onRetried }:
   }
 
   const canTranscribeAgain = status === "done" || status === "failed";
+  const again =
+    canTranscribeAgain &&
+    (busy === "bn" || busy === "en" ? (
+      <span className="text-[13px] text-muted italic">Transcribing again...</span>
+    ) : (
+      <Retranscribe enabled={busy === "" && message.can_retranscribe} onPick={(l) => void transcribeAgain(l)} />
+    ));
 
   return (
     <div>
-      <div className="mb-1 flex flex-wrap items-center gap-2">
-        <VoiceBadge voice={message.voice} />
-        {status === "done" && <LanguageLabel voice={message.voice} />}
-      </div>
-
       {status === "done" ? (
         message.text ? (
           (transcript ?? <p className="leading-relaxed whitespace-pre-line text-ink">{message.text}</p>)
@@ -147,14 +268,14 @@ export default function VoiceNote({ projectId, message, transcript, onRetried }:
         )
       ) : status && WAITING[status] ? (
         <p className="text-ink-2 italic">
-          {busy === "bn" || busy === "en" ? "Transcribing again..." : WAITING[status]}
+          {WAITING[status]}
           {message.transcript_error && (
             <span className="block text-xs text-muted not-italic">{message.transcript_error}</span>
           )}
         </p>
       ) : (
         <div className="text-sm">
-          <p className="text-ink-2">voice (not transcribed)</p>
+          <p className="text-ink-2">Not transcribed</p>
           {message.transcript_error && <p className="mt-0.5 text-xs text-warn">{message.transcript_error}</p>}
           {status === "failed" && (
             <button type="button" onClick={retry} disabled={busy !== ""} className={`mt-1.5 ${smallButton}`}>
@@ -164,31 +285,17 @@ export default function VoiceNote({ projectId, message, transcript, onRetried }:
         </div>
       )}
 
-      {canTranscribeAgain && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
-          <span>Re-transcribe as:</span>
-          {RETRANSCRIBE_LANGUAGES.map((l) => (
-            <button
-              key={l.value}
-              type="button"
-              onClick={() => transcribeAgain(l.value)}
-              disabled={busy !== "" || !message.can_retranscribe}
-              title={
-                message.can_retranscribe
-                  ? `Transcribe this voice note again as ${l.label} and extract its requirements again`
-                  : "The audio was deleted after transcription (KEEP_AUDIO=false). Upload the file again to re-transcribe."
-              }
-              className={smallButton}
-            >
-              {busy === l.value ? "Transcribing..." : l.label}
-            </button>
-          ))}
-        </div>
-      )}
-      {done && <p className="mt-1 text-xs text-ok">{done}</p>}
-      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+      <VoiceLine voice={message.voice} done={status === "done"} />
 
-      {message.has_audio && <VoicePlayer projectId={projectId} messageId={message.id} />}
+      {message.has_audio ? (
+        <VoicePlayer projectId={projectId} messageId={message.id} knownDuration={message.voice?.duration}>
+          {again}
+        </VoicePlayer>
+      ) : (
+        again && <div className="mt-2.5">{again}</div>
+      )}
+      {done && <p className="mt-1.5 text-xs text-ok">{done}</p>}
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );
 }

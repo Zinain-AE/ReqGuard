@@ -223,14 +223,58 @@ body {
   animation: alarm-ring 1.8s ease-out infinite;
 }
 
+/* A teal dot with a widening ring: a source that is syncing right now */
+@keyframes live-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(95 208 193 / 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(95 208 193 / 0);
+  }
+}
+
+.live {
+  animation: live-ring 1.6s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .liquid,
   .skeleton,
   .rise-in,
   .slide-in,
-  .alarm {
+  .alarm,
+  .live {
     animation: none;
   }
+}
+
+/* Voice note position: a thin bar, teal up to --progress */
+.voice-range {
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-collect) var(--progress, 0%),
+    rgb(255 255 255 / 0.12) var(--progress, 0%)
+  );
+  cursor: pointer;
+}
+
+.voice-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7fe3d6;
+}
+
+.voice-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: #7fe3d6;
 }
 
 /* No pills: rounded-full becomes the control radius (dots up to 12px still render round) */

@@ -160,6 +160,7 @@ def test_list_is_newest_first(client, loaded):
     assert first["source"] == "meeting_notes"  # dated 2026-10-01, newest
     assert first["sent_at"].endswith(("Z", "+00:00"))
     assert "raw" not in first
+    assert first["requirements_extracted_at"] is None  # not processed by extraction yet
 
 
 def test_filter_by_source(client, loaded):

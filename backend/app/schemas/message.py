@@ -60,6 +60,8 @@ class MessageOut(BaseModel):
     # Re-transcribe as Bangla / English is possible: the audio is stored or the connector can download it again
     can_retranscribe: bool = False
     voice: VoiceInfo | None = None
+    # When requirement extraction last read this message; null = not processed yet
+    requirements_extracted_at: UtcDatetime | None = None
 
 
 class RetranscribeRequest(BaseModel):
