@@ -65,7 +65,7 @@ export default function RuleSettingsPanel({
                   type="checkbox"
                   checked={!disabled.includes(rule.id)}
                   onChange={(e) => toggle(rule.id, e.target.checked)}
-                  className="mt-0.5 size-4 accent-stage"
+                  className="mt-0.5 size-4 accent-accent"
                 />
                 <span>
                   <span className="font-medium text-ink">{rule.label}</span>{" "}

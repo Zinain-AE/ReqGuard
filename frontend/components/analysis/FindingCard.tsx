@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button, IdTag, QuoteBlock, StatusDot, cardClass, inputClass, type BadgeTone } from "@/components/ui";
+import { Button, IdTag, QuoteBlock, StatusDot, StatusLight, inputClass, type BadgeTone } from "@/components/ui";
 import { DRIFT_CATEGORY_LABELS, DRIFT_STATUS_LABELS, type DriftFinding, type DriftStatus } from "@/lib/api";
 import { SEVERITY_LABELS, SEVERITY_TONE } from "./DriftIndicator";
 
@@ -22,7 +22,7 @@ const CHANGE_TONE: Record<string, BadgeTone> = {
   missing: "danger",
 };
 
-const HEADING = "font-mono text-[11px] font-medium tracking-wider text-ink-2 uppercase";
+const HEADING = "text-[13px] text-muted";
 
 export function ChangeWord({ change }: { change: string }) {
   return <StatusDot tone={CHANGE_TONE[change] ?? "neutral"}>{change}</StatusDot>;
@@ -35,7 +35,7 @@ function shortSha(sha: string | null | undefined) {
 function EvidenceRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-3">
-      <dt className="pt-0.5 text-xs text-ink-2">{label}</dt>
+      <dt className="pt-0.5 text-[13px] text-muted">{label}</dt>
       <dd className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm">{children}</dd>
     </div>
   );
@@ -76,30 +76,30 @@ export default function FindingCard({
     <article
       id={`finding-${f.id}`}
       aria-label={f.title}
-      className={`${cardClass} scroll-mt-28 p-4 ${highlighted ? "border-stage ring-2 ring-stage/40" : ""} ${
-        dismissed ? "bg-subtle/60" : ""
+      className={`glass-flat scroll-mt-28 px-6 py-5 ${highlighted ? "border-accent! ring-2 ring-accent/40" : ""} ${
+        dismissed ? "opacity-75" : ""
       }`}
     >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <StatusDot tone={SEVERITY_TONE[f.severity]} className="font-medium text-ink!">
+      <header className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+        <StatusLight tone={SEVERITY_TONE[f.severity]} className="text-sm! font-semibold">
           {SEVERITY_LABELS[f.severity]}
-        </StatusDot>
-        <span className="text-xs text-ink-2">{DRIFT_CATEGORY_LABELS[f.category] ?? f.category}</span>
-        <StatusDot tone={STATUS_TONE[f.status]}>{DRIFT_STATUS_LABELS[f.status]}</StatusDot>
-        {f.evidence_changed && <StatusDot tone="warning">Evidence changed since the last decision</StatusDot>}
-        <span className="ml-auto font-mono text-[11px] text-muted">rule: {f.rule}</span>
+        </StatusLight>
+        <span className="text-[13px] text-muted">{DRIFT_CATEGORY_LABELS[f.category] ?? f.category}</span>
+        <StatusLight tone={STATUS_TONE[f.status]}>{DRIFT_STATUS_LABELS[f.status]}</StatusLight>
+        {f.evidence_changed && <StatusLight tone="warning">Evidence changed since the last decision</StatusLight>}
+        <span className="ml-auto font-mono text-xs text-muted">rule: {f.rule}</span>
       </header>
 
-      <h3 className={`mt-2 text-sm font-semibold ${dismissed ? "text-ink-2" : "text-ink"}`}>{f.title}</h3>
-      <p className="mt-1 text-sm text-ink-2">{f.message}</p>
+      <h3 className={`mt-2.5 text-base leading-[1.45] font-medium ${dismissed ? "text-ink-2" : "text-ink"}`}>{f.title}</h3>
+      <p className="mt-1 text-sm text-muted">{f.message}</p>
 
-      <dl className="mt-3 space-y-2">
+      <dl className="mt-3.5 space-y-2">
         {e.requirement && (
           <EvidenceRow label="Requirement">
-            <Link href="/requirements" className="hover:[&>span]:border-stage hover:[&>span]:text-stage">
+            <Link href="/requirements" className="hover:[&>span]:text-accent">
               <IdTag>{e.requirement.code}</IdTag>
             </Link>
-            <span className="text-xs text-ink-2">version {e.requirement.version}</span>
+            <span className="text-[13px] text-muted">version {e.requirement.version}</span>
           </EvidenceRow>
         )}
         {(e.base_sha || e.head_sha) && (
@@ -110,7 +110,7 @@ export default function FindingCard({
             {e.commits.length > 0 && <span className="text-xs text-ink-2">changed in</span>}
             {e.commits.map((sha) => (
               <a key={sha} href={`${repoUrl}/commit/${sha}`} target="_blank" rel="noreferrer" className="hover:underline">
-                <IdTag className="text-stage">{shortSha(sha)}</IdTag>
+                <IdTag className="text-accent">{shortSha(sha)}</IdTag>
               </a>
             ))}
           </EvidenceRow>
@@ -119,7 +119,7 @@ export default function FindingCard({
           <EvidenceRow label="Files">
             {changedFiles.map((file) => {
               const url = file.change === "deleted" || file.change === "missing" ? null : fileUrl(repoUrl, e.head_sha, file.path);
-              const tag = <IdTag className={url ? "text-stage" : ""}>{file.path}</IdTag>;
+              const tag = <IdTag className={url ? "text-accent" : ""}>{file.path}</IdTag>;
               return (
                 <span key={`${file.path}-${file.change}`} className="inline-flex items-center gap-1.5">
                   {url ? (
@@ -186,19 +186,19 @@ export default function FindingCard({
         </QuoteBlock>
       )}
 
-      <div className="mt-3 rounded-md border border-stage/20 bg-stage-tint px-3 py-2">
+      <div className="mt-3.5 rounded-[10px] border border-line bg-white/[0.04] px-4 py-3">
         <p className={HEADING}>Recommended check</p>
-        <p className="mt-0.5 text-sm text-ink">{f.recommended_check}</p>
+        <p className="mt-0.5 text-[15px] text-ink">{f.recommended_check}</p>
       </div>
 
       {f.risk_rules.length > 0 && (
-        <p className="mt-2 text-xs text-ink-2">
+        <p className="mt-2 text-[13px] text-muted">
           Severity from: {f.risk_rules.map((id) => ruleLabels[id] ?? id).join(", ")}
         </p>
       )}
 
       {(f.note || f.decided_by) && (
-        <p className="mt-2 text-xs text-ink-2">
+        <p className="mt-2 text-[13px] text-muted">
           {f.decided_by && (
             <>
               {DRIFT_STATUS_LABELS[f.status]} by {f.decided_by}
@@ -212,7 +212,7 @@ export default function FindingCard({
 
       {asking ? (
         <div className="mt-3 space-y-2">
-          <label htmlFor={`note-${f.id}`} className="block text-xs font-medium text-ink">
+          <label htmlFor={`note-${f.id}`} className="block text-[13px] font-medium text-ink">
             {asking === "dismiss" ? "Why is this not a problem? (optional)" : "Note (optional)"}
           </label>
           <textarea
@@ -233,7 +233,7 @@ export default function FindingCard({
           </div>
         </div>
       ) : (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3.5 flex flex-wrap gap-2">
           {f.status !== "acknowledged" && (
             <Button size="sm" disabled={busy} onClick={() => setAsking("acknowledge")}>
               Acknowledge

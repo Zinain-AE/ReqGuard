@@ -27,7 +27,7 @@ export default function DriftIndicator({ drift }: { drift: DriftBadge | null | u
     <Link
       href={findingHref(drift.finding_id)}
       title={title}
-      className="rounded-sm border border-line bg-panel px-1.5 py-px hover:border-stage hover:[&>span]:text-stage"
+      className="rounded-md border border-line bg-white/[0.04] px-1.5 py-px transition-colors hover:border-accent/60 hover:[&>span]:text-ink"
     >
       <StatusDot tone={SEVERITY_TONE[drift.severity]}>{label}</StatusDot>
     </Link>

@@ -3,6 +3,7 @@
 // Analysis page (Step 11): compare two analysed commits. Shows the change impact (changed files and functions,
 // affected components) and the drift and risk findings from fixed rules, which a person acknowledges or dismisses.
 // Detection runs by itself after each Analyze; "Run" compares any two analysed commits. ?finding=ID highlights one.
+// Calm dark look: Run detection in the header, the range below it, glass tiles that filter by severity.
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -11,8 +12,9 @@ import { ToastStack, useToasts } from "@/components/Toast";
 import {
   ErrorBanner,
   NoticeBanner,
-  StatusDot,
-  cardClass,
+  PageHeader,
+  SectionTitle,
+  Skeleton,
   errorText,
   inputClass,
   primaryButton,
@@ -36,13 +38,25 @@ import {
   type RuleSettings,
 } from "@/lib/api";
 import ChangeImpact from "./ChangeImpact";
-import { SEVERITY_LABELS, SEVERITY_TONE } from "./DriftIndicator";
+import { SEVERITY_LABELS } from "./DriftIndicator";
 import FindingCard, { type DecisionAction } from "./FindingCard";
 import RuleSettingsPanel from "./RuleSettingsPanel";
 
-const TILE = "flex min-w-36 flex-col items-start gap-0.5 rounded-md border bg-stage-tint px-3 py-2 text-left text-sm";
-const HEADING = "mb-2 font-mono text-[11px] font-medium tracking-wider text-ink-2 uppercase";
+// Glass tiles as on the Reports page: big number, muted label
+const TILE = "glass min-w-0 px-5 py-[18px] text-left";
+const SEVERITY_TEXT: Record<FindingSeverity, string> = { high: "text-danger", medium: "text-warn", low: "text-ink-2" };
 const SEVERITIES: FindingSeverity[] = ["high", "medium", "low"];
+
+export function AnalysisHeader({ actions }: { actions?: React.ReactNode }) {
+  return (
+    <PageHeader
+      crumbs={["Project", "Trace", "Analysis"]}
+      title="Analysis"
+      description="What changed between two analysed commits, what it can affect, and possible drift between requirements, code and tests."
+      actions={actions}
+    />
+  );
+}
 type StatusFilter = "active" | DriftStatus | "all";
 
 export function commitLabel(c: AnalysedCommit) {
@@ -57,13 +71,13 @@ function Chip({ label, count, on, onClick }: { label: string; count: number; on:
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`rounded-md border px-2.5 py-1 text-sm transition ${
+      className={`rounded-lg border px-3.5 py-2 text-sm transition-colors ${
         on
-          ? "border-stage bg-stage-tint font-medium text-stage"
-          : "border-line bg-panel text-ink-2 hover:border-line-strong hover:text-ink"
+          ? "border-transparent bg-white/[0.14] text-[#F3F5FA]"
+          : "border-[rgba(220,224,232,.18)] text-ink-2 hover:bg-white/[0.06]"
       }`}
     >
-      {label} <span className={`font-mono text-xs tabular-nums ${on ? "text-stage" : "text-ink-2"}`}>{count}</span>
+      {label} <span className={`tabular-nums ${on ? "text-ink" : "text-muted"}`}>{count}</span>
     </button>
   );
 }
@@ -161,37 +175,68 @@ export default function AnalysisView({ projectId }: { projectId: string }) {
       else show("info", "Settings saved.");
     });
 
-  if (result?.error) return <ErrorBanner message={`Could not load the analysis: ${result.error}`} />;
   const data = result?.data;
-  if (!data) return <p className="text-sm text-ink-2">Loading…</p>;
+  const busy = working !== null;
+  const ready = Boolean(data?.repo && data.snapshots.length > 0);
+  const header = (
+    <AnalysisHeader
+      actions={
+        <button type="button" onClick={() => void runNow()} disabled={busy || !ready} className={primaryButton}>
+          {working === "run" ? "Comparing…" : "Run detection"}
+        </button>
+      }
+    />
+  );
+  const alone = (content: React.ReactNode) => (
+    <div className="space-y-6">
+      {header}
+      {content}
+    </div>
+  );
+
+  if (result?.error) return alone(<ErrorBanner message={`Could not load the analysis: ${result.error}`} />);
+  if (!data) {
+    return alone(
+      <>
+        <Skeleton height={40} width={560} />
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((n) => (
+            <Skeleton key={n} height={96} className="rounded-[14px]!" />
+          ))}
+        </div>
+      </>,
+    );
+  }
 
   if (!data.repo) {
-    return (
-      <NoticeBanner message="No GitHub repository yet. Connect one on the Repository page, then press Analyze there." />
+    return alone(
+      <NoticeBanner message="No GitHub repository yet. Connect one on the Repository page, then press Analyze there." />,
     );
   }
   if (data.snapshots.length === 0) {
-    return (
+    return alone(
       <NoticeBanner
         message={`${data.repo.full_name} is connected but not analysed yet. Press Analyze on the Repository page; change detection runs after each analysis.`}
-      />
+      />,
     );
   }
 
-  const busy = working !== null;
   const shown = visibleFindings(findings, { severity, status, category }, highlight);
   const active = findings.filter((f) => f.status !== "dismissed");
   const statusCount = (s: DriftStatus) => findings.filter((f) => f.status === s).length;
   const categoryCount = (c: DriftCategory) => findings.filter((f) => f.category === c).length;
 
+  const selectClass = `${inputClass} w-auto max-w-[22rem] py-1.5`;
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-3 rounded-md border border-line bg-panel p-3">
-        <div className="min-w-56 flex-1">
-          <label htmlFor="base-commit" className="mb-1 block text-xs font-medium text-ink-2">
-            Compare (base)
-          </label>
-          <select id="base-commit" value={base} onChange={(e) => setBase(e.target.value)} className={inputClass}>
+    <div className="space-y-[22px]">
+      {header}
+      <div className="-mt-2 flex flex-wrap items-center gap-2.5 text-sm text-muted">
+        <span>Compare</span>
+        <label htmlFor="base-commit" className="sr-only">
+          Compare (base)
+        </label>
+        <select id="base-commit" value={base} onChange={(e) => setBase(e.target.value)} className={selectClass}>
             <option value="">Previous analysis</option>
             {data.snapshots
               .filter((c) => c.sha !== head)
@@ -200,38 +245,33 @@ export default function AnalysisView({ projectId }: { projectId: string }) {
                   {commitLabel(c)}
                 </option>
               ))}
-          </select>
-        </div>
-        <div className="min-w-56 flex-1">
-          <label htmlFor="head-commit" className="mb-1 block text-xs font-medium text-ink-2">
-            With (head)
-          </label>
-          <select id="head-commit" value={head} onChange={(e) => setHead(e.target.value)} className={inputClass}>
-            {data.snapshots.map((c) => (
-              <option key={c.sha} value={c.sha}>
-                {commitLabel(c)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button type="button" onClick={() => void runNow()} disabled={busy} className={primaryButton}>
-          {working === "run" ? "Comparing…" : "Run detection"}
-        </button>
+        </select>
+        <span aria-hidden="true">→</span>
+        <label htmlFor="head-commit" className="sr-only">
+          With (head)
+        </label>
+        <select id="head-commit" value={head} onChange={(e) => setHead(e.target.value)} className={selectClass}>
+          {data.snapshots.map((c) => (
+            <option key={c.sha} value={c.sha}>
+              {commitLabel(c)}
+            </option>
+          ))}
+        </select>
       </div>
-      <p className="-mt-4 max-w-4xl text-xs text-ink-2">
+      <p className="-mt-4 max-w-4xl text-xs text-muted">
         Detection runs after each Analyze on the Repository page. Findings come from fixed rules and point at
         possible problems to check; they are not proof. No findings does not mean a release is safe.
       </p>
 
       {!run ? (
-        <p className="text-sm text-ink-2">No comparison yet. Press Run detection.</p>
+        <p className="glass-flat px-6 py-5 text-sm text-ink-2">No comparison yet. Press Run detection.</p>
       ) : (
         <>
-          <p className="text-sm text-ink-2">
+          <p className="text-base text-muted">
             {run.base_sha ? (
               <>
                 Comparing{" "}
-                <a href={`${run.repo_url}/commit/${run.base_sha}`} target="_blank" rel="noreferrer" className="font-mono text-stage hover:underline">
+                <a href={`${run.repo_url}/commit/${run.base_sha}`} target="_blank" rel="noreferrer" className="font-mono text-sm text-ink-2 hover:text-ink hover:underline">
                   {run.base_sha.slice(0, 7)}
                 </a>{" "}
                 {run.base_title && <span className="text-ink">{run.base_title}</span>} with{" "}
@@ -239,11 +279,11 @@ export default function AnalysisView({ projectId }: { projectId: string }) {
             ) : (
               "Only "
             )}
-            <a href={`${run.repo_url}/commit/${run.head_sha}`} target="_blank" rel="noreferrer" className="font-mono text-stage hover:underline">
+            <a href={`${run.repo_url}/commit/${run.head_sha}`} target="_blank" rel="noreferrer" className="font-mono text-sm text-ink-2 hover:text-ink hover:underline">
               {run.head_sha.slice(0, 7)}
             </a>{" "}
             {run.head_title && <span className="text-ink">{run.head_title}</span>}
-            <span className="text-xs text-muted">
+            <span className="text-sm text-muted">
               {" "}
               · {run.trigger === "analyze" ? "after Analyze" : "run by hand"}, {run.updated_at.slice(0, 16).replace("T", " ")}
             </span>
@@ -253,38 +293,44 @@ export default function AnalysisView({ projectId }: { projectId: string }) {
             <NoticeBanner key={n} message={n} />
           ))}
 
-          <div className="flex flex-wrap gap-2">
-            {SEVERITIES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setSeverity(severity === s ? "" : s)}
-                aria-pressed={severity === s}
-                className={`${TILE} transition ${
-                  severity === s ? "border-stage ring-1 ring-stage" : "border-stage/15 hover:border-stage/50"
-                }`}
-              >
-                <span className="font-mono text-xl font-semibold text-ink">
-                  {active.filter((f) => f.severity === s).length}
-                </span>
-                <StatusDot tone={SEVERITY_TONE[s]} className="text-ink!">
-                  {SEVERITY_LABELS[s]}
-                </StatusDot>
-              </button>
-            ))}
-            <div className={`${TILE} border-stage/15`}>
-              <span className="font-mono text-xl font-semibold text-ink">{run.impact.counts?.affected ?? 0}</span>
-              <span className="text-xs text-ink">Affected components</span>
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            {SEVERITIES.map((s) => {
+              const count = active.filter((f) => f.severity === s).length;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSeverity(severity === s ? "" : s)}
+                  aria-pressed={severity === s}
+                  title={severity === s ? "Show every severity" : `Show only ${SEVERITY_LABELS[s].toLowerCase()} findings`}
+                  className={`${TILE} transition-colors hover:bg-white/[0.2]! ${
+                    severity === s ? "border-accent! ring-1 ring-accent" : ""
+                  }`}
+                >
+                  <span className={`block text-[30px] leading-tight font-semibold tabular-nums ${count ? SEVERITY_TEXT[s] : "text-ink-2"}`}>
+                    {count}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-muted">{SEVERITY_LABELS[s]} findings</span>
+                </button>
+              );
+            })}
+            <div className={TILE}>
+              <div className="text-[30px] leading-tight font-semibold text-ink tabular-nums">
+                {run.impact.counts?.affected ?? 0}
+              </div>
+              <div className="mt-0.5 text-sm text-muted">Affected components</div>
             </div>
-            <div className={`${TILE} border-stage/15`}>
-              <span className="font-mono text-xl font-semibold text-ink">{run.impact.requirements.length}</span>
-              <span className="text-xs text-ink">Affected requirements</span>
+            <div className={TILE}>
+              <div className="text-[30px] leading-tight font-semibold text-ink tabular-nums">
+                {run.impact.requirements.length}
+              </div>
+              <div className="mt-0.5 text-sm text-muted">Affected requirements</div>
             </div>
           </div>
 
-          <section aria-labelledby="findings-heading" className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 id="findings-heading" className="mr-2 text-base font-semibold text-ink">
+          <section aria-labelledby="findings-heading" className="space-y-3.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 id="findings-heading" className="mr-2 text-lg font-semibold text-ink">
                 Findings
               </h2>
               <Chip label="Not dismissed" count={active.length} on={status === "active"} onClick={() => setStatus("active")} />
@@ -313,17 +359,17 @@ export default function AnalysisView({ projectId }: { projectId: string }) {
               </select>
             </div>
             {findings.length === 0 ? (
-              <p className="rounded-md border border-dashed border-line-strong bg-panel px-4 py-3.5 text-sm text-ink-2">
+              <p className="glass-flat px-6 py-5 text-sm text-ink-2">
                 The rules found nothing to check between these commits. Links come from the{" "}
-                <Link href="/traceability" className="font-medium text-stage hover:underline">
+                <Link href="/traceability" className="font-medium text-accent hover:underline">
                   Traceability
                 </Link>{" "}
                 page; requirements without links cannot drift.
               </p>
             ) : shown.length === 0 ? (
-              <p className="text-sm text-ink-2">Nothing matches these filters.</p>
+              <p className="glass-flat px-6 py-5 text-sm text-ink-2">Nothing matches these filters.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {shown.map((f) => (
                   <FindingCard
                     key={`${f.id}-${f.status}`}
@@ -339,23 +385,21 @@ export default function AnalysisView({ projectId }: { projectId: string }) {
             )}
           </section>
 
-          <section aria-labelledby="impact-heading">
-            <h2 id="impact-heading" className="mb-3 text-base font-semibold text-ink">
-              Change impact
-            </h2>
+          <section aria-labelledby="impact-heading" className="glass-flat px-6 py-5">
+            <SectionTitle className="mb-3">
+              <span id="impact-heading">Change impact</span>
+            </SectionTitle>
             <ChangeImpact run={run} />
           </section>
         </>
       )}
 
-      <details className={`${cardClass} group`}>
-        <summary className="cursor-pointer list-none px-4 py-2.5 text-sm font-semibold text-ink">
-          <span className={HEADING}>Settings</span>{" "}
-          <span className="text-xs font-normal text-ink-2">
-            rules, import depth, wide impact threshold, critical paths
-          </span>
+      <details className="glass-flat group">
+        <summary className="cursor-pointer list-none rounded-[14px] px-6 py-4 transition-colors hover:bg-white/[0.04]">
+          <span className="text-lg font-semibold text-ink">Settings</span>{" "}
+          <span className="text-sm text-muted">rules, import depth, wide impact threshold, critical paths</span>
         </summary>
-        <div className="border-t border-line p-4">
+        <div className="border-t border-line px-6 py-5">
           <RuleSettingsPanel
             settings={data.settings}
             rules={data.settings.rules}

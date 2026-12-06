@@ -2,13 +2,14 @@
 // components, through the import graph) and the requirements whose linked files changed or are affected.
 
 import Link from "next/link";
-import { IdTag, cardClass } from "@/components/ui";
+import { IdTag } from "@/components/ui";
 import type { AnalysisRun } from "@/lib/api";
 import { ChangeWord } from "./FindingCard";
 
-const HEADING = "mb-2 font-mono text-[11px] font-medium tracking-wider text-ink-2 uppercase";
-const LIST = `${cardClass} max-h-80 divide-y divide-line overflow-y-auto text-sm`;
-const ROW = "flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5";
+const HEADING = "mb-2 text-sm font-medium text-muted";
+// Inside the Change impact card: thin dividers, scrolls when long
+const LIST = "max-h-80 divide-y divide-line overflow-y-auto rounded-[10px] border border-line bg-white/[0.03] text-sm";
+const ROW = "flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-2 transition-colors hover:bg-white/[0.06]";
 
 export default function ChangeImpact({ run }: { run: AnalysisRun }) {
   const impact = run.impact;
@@ -25,12 +26,12 @@ export default function ChangeImpact({ run }: { run: AnalysisRun }) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-ink-2">
-        <span className="font-mono text-ink">{counts.added ?? 0}</span> added,{" "}
-        <span className="font-mono text-ink">{counts.modified ?? 0}</span> modified,{" "}
-        <span className="font-mono text-ink">{counts.deleted ?? 0}</span> deleted,{" "}
-        <span className="font-mono text-ink">{counts.renamed ?? 0}</span> renamed files;{" "}
-        <span className="font-mono text-ink">{counts.functions ?? 0}</span> changed functions;{" "}
-        <span className="font-mono text-ink">{counts.affected ?? 0}</span> affected components (up to {impact.depth}{" "}
+        <span className="text-ink tabular-nums">{counts.added ?? 0}</span> added,{" "}
+        <span className="text-ink tabular-nums">{counts.modified ?? 0}</span> modified,{" "}
+        <span className="text-ink tabular-nums">{counts.deleted ?? 0}</span> deleted,{" "}
+        <span className="text-ink tabular-nums">{counts.renamed ?? 0}</span> renamed files;{" "}
+        <span className="text-ink tabular-nums">{counts.functions ?? 0}</span> changed functions;{" "}
+        <span className="text-ink tabular-nums">{counts.affected ?? 0}</span> affected components (up to {impact.depth}{" "}
         import step{impact.depth === 1 ? "" : "s"}).
       </p>
 
@@ -40,7 +41,7 @@ export default function ChangeImpact({ run }: { run: AnalysisRun }) {
           <ul className="flex flex-wrap gap-2">
             {impact.requirements.map((r) => (
               <li key={r.id} className="inline-flex items-center gap-1.5 text-sm" title={r.paths.join(", ")}>
-                <Link href="/traceability" className="hover:[&>span]:border-stage hover:[&>span]:text-stage">
+                <Link href="/traceability" className="hover:[&>span]:text-accent">
                   <IdTag>{r.code}</IdTag>
                 </Link>
                 <span className="text-xs text-ink-2">{r.direct ? "linked file changed" : "linked file affected"}</span>
@@ -63,7 +64,7 @@ export default function ChangeImpact({ run }: { run: AnalysisRun }) {
                     href={fileUrl(f.path)}
                     target="_blank"
                     rel="noreferrer"
-                    className="min-w-0 flex-1 break-all font-mono text-xs text-stage hover:underline"
+                    className="min-w-0 flex-1 break-all font-mono text-xs text-accent hover:underline"
                   >
                     {f.path}
                   </a>
