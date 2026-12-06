@@ -3,12 +3,22 @@
 // Tasks page (Step 9): approved requirements grouped into task groups (by module, or similar requirements the AI
 // named), one task each, with an AI-suggested assignee and its reason. Nothing is assigned until the lead accepts
 // or picks someone. Export as CSV; "Push to Jira" creates issues only from its dialog.
+// Layout from docs/design/Tasks.html: header actions, workload cards, one glass section per group.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ToastStack, useToasts } from "@/components/Toast";
-import { ErrorBanner, NoticeBanner, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
 import { ModelBadge } from "@/components/requirements/labels";
+import {
+  ErrorBanner,
+  NoticeBanner,
+  PageHeader,
+  Skeleton,
+  errorText,
+  ghostButton,
+  inputClass,
+  primaryButton,
+} from "@/components/ui";
 import {
   TASK_STATUSES,
   TASK_STATUS_LABELS,
@@ -33,12 +43,17 @@ import JiraPushDialog from "./JiraPushDialog";
 import TaskRow, { type TaskActions } from "./TaskRow";
 import WorkloadSummary from "./WorkloadSummary";
 
-// Shown as a plain mono label beside the group name, not a badge
+// Shown as a small label beside the group name, not a badge
 const KIND_LABELS: Record<TaskGroup["kind"], string> = {
   module: "Module",
   cluster: "Similar requirements",
   unmatched: "Other",
 };
+
+// Group names take the stage colours in turn, as in the mockup
+const GROUP_COLORS = ["text-refine", "text-deliver", "text-trace", "text-collect"];
+
+const smallGhost = `${ghostButton} px-3! py-1.5! text-sm`;
 
 export default function TasksView({ projectId }: { projectId: string }) {
   const [filters, setFilters] = useState<TaskFilters>({ member_id: "", status: "", module: "", needs_review: false });
@@ -122,46 +137,62 @@ export default function TasksView({ projectId }: { projectId: string }) {
     setReload((n) => n + 1);
   }
 
+  const board = result?.data;
+  const busy = working !== null;
+
+  const header = (
+    <PageHeader
+      crumbs={["Project", "Deliver", "Tasks"]}
+      title="Tasks"
+      description="Approved requirements grouped by module, with a suggested person for each."
+      actions={
+        <>
+          <a href={taskExportUrl(projectId)} download className={ghostButton}>
+            Export CSV
+          </a>
+          <button type="button" onClick={() => setPushing(true)} disabled={busy || !board} className={ghostButton}>
+            Push to Jira
+          </button>
+          <button type="button" onClick={() => void group()} disabled={busy || !board} className={primaryButton}>
+            {working === "group" ? "Grouping…" : "Group and generate"}
+          </button>
+        </>
+      }
+    />
+  );
+
   if (result?.error) {
     return (
-      <div>
+      <div className="space-y-6">
+        {header}
         <ErrorBanner message={`Could not load tasks: ${result.error}`} />
       </div>
     );
   }
-  const board = result?.data;
-  if (!board) return <p className="text-sm text-ink-2">Loading…</p>;
+  if (!board) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((n) => (
+            <Skeleton key={n} height={124} className="rounded-[14px]!" />
+          ))}
+        </div>
+        <Skeleton height={220} className="rounded-[14px]!" />
+      </div>
+    );
+  }
 
-  const busy = working !== null;
   const members = board.workload.map((w) => w.member);
   const allTasks = board.groups.flatMap((g) => g.tasks);
   const pending = allTasks.filter((t) => t.assignee === null && t.suggestion?.status === "suggested").length;
   const filtered = Boolean(filters.member_id || filters.status || filters.module || filters.needs_review);
+  // Row animation delays run on across the groups
+  const offsets = board.groups.map((_, i) => board.groups.slice(0, i).reduce((n, g) => n + g.tasks.length, 0));
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void group()} disabled={busy} className={primaryButton}>
-          {working === "group" ? "Grouping…" : "Group approved requirements"}
-        </button>
-        <button type="button" onClick={() => void suggestAll()} disabled={busy} className={secondaryButton}>
-          {working === "suggest" ? "Suggesting…" : "Suggest assignees"}
-        </button>
-        <button type="button" onClick={() => void acceptAll()} disabled={busy || pending === 0} className={secondaryButton}>
-          {working === "accept-all" ? "Accepting…" : `Accept all suggestions${pending ? ` (${pending})` : ""}`}
-        </button>
-        <a href={taskExportUrl(projectId)} download className={secondaryButton}>
-          Export CSV
-        </a>
-        <button type="button" onClick={() => setPushing(true)} disabled={busy} className={secondaryButton}>
-          Push to Jira…
-        </button>
-      </div>
-      <p className="-mt-4 max-w-3xl text-xs text-ink-2">
-        Suggestions come from matching task words to member skills and from current workload. They are only
-        suggestions: a task is assigned when you accept one or pick someone. Tasks that need review are left out of
-        &quot;Accept all&quot;.
-      </p>
+      {header}
 
       {notices.map((n) => (
         <NoticeBanner key={n} message={n} />
@@ -169,7 +200,7 @@ export default function TasksView({ projectId }: { projectId: string }) {
 
       <WorkloadSummary workload={board.workload} projectId={projectId} />
 
-      <div className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-panel p-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <select
           aria-label="Filter by member"
           value={filters.member_id}
@@ -209,33 +240,54 @@ export default function TasksView({ projectId }: { projectId: string }) {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-ink">
+        <label
+          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+            filters.needs_review
+              ? "border-transparent bg-white/[0.14] text-[#F3F5FA]"
+              : "border-[rgba(220,224,232,.18)] text-ink-2 hover:bg-white/[0.06]"
+          }`}
+        >
           <input
             type="checkbox"
             checked={Boolean(filters.needs_review)}
             onChange={(e) => setFilters((f) => ({ ...f, needs_review: e.target.checked }))}
-            className="size-4 accent-stage"
+            className="size-4 accent-deliver"
           />
           Needs review
         </label>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button type="button" onClick={() => void suggestAll()} disabled={busy} className={smallGhost}>
+            {working === "suggest" ? "Suggesting…" : "Suggest assignees"}
+          </button>
+          <button type="button" onClick={() => void acceptAll()} disabled={busy || pending === 0} className={smallGhost}>
+            {working === "accept-all" ? "Accepting…" : `Accept all suggestions${pending ? ` (${pending})` : ""}`}
+          </button>
+        </div>
       </div>
+      <p className="-mt-3 max-w-3xl text-xs text-muted">
+        Suggestions come from matching task words to member skills and from current workload. They are only
+        suggestions: a task is assigned when you accept one or pick someone. Tasks that need review are left out of
+        &quot;Accept all&quot;.
+      </p>
 
       {board.total_tasks === 0 ? (
-        <p className="rounded-md border border-dashed border-line-strong bg-panel px-4 py-3.5 text-sm text-ink-2">
+        <p className="glass-flat px-6 py-5 text-sm text-ink-2">
           No tasks yet. Approve requirements on the{" "}
-          <Link href="/requirements" className="font-medium text-stage hover:underline">
+          <Link href="/requirements" className="font-medium text-accent hover:underline">
             Requirements
           </Link>{" "}
-          page, then press &quot;Group approved requirements&quot;.
+          page, then press &quot;Group and generate&quot;.
         </p>
       ) : board.groups.length === 0 && filtered ? (
-        <p className="text-sm text-ink-2">Nothing matches these filters.</p>
+        <p className="glass-flat px-6 py-5 text-sm text-ink-2">Nothing matches these filters.</p>
       ) : (
-        <ul className="space-y-8">
-          {board.groups.map((g) => (
-            <GroupCard
+        <ul className="space-y-6">
+          {board.groups.map((g, i) => (
+            <GroupSection
               key={g.id}
               group={g}
+              color={GROUP_COLORS[i % GROUP_COLORS.length]}
+              offset={offsets[i]}
               groups={board.groups}
               members={members}
               busy={busy}
@@ -254,8 +306,11 @@ export default function TasksView({ projectId }: { projectId: string }) {
   );
 }
 
-function GroupCard({
+// One group as a glass section (no backdrop blur: a group can hold many tasks)
+function GroupSection({
   group: g,
+  color,
+  offset,
   groups,
   members,
   busy,
@@ -263,6 +318,8 @@ function GroupCard({
   onRename,
 }: {
   group: TaskGroup;
+  color: string;
+  offset: number;
   groups: TaskGroup[];
   members: { id: number; name: string }[];
   busy: boolean;
@@ -271,7 +328,6 @@ function GroupCard({
 }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(g.name);
-  const kind = KIND_LABELS[g.kind];
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -281,8 +337,8 @@ function GroupCard({
   }
 
   return (
-    <li>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-l-[3px] border-stage pl-3">
+    <li className="glass-flat px-3.5 pt-5 pb-2.5" aria-label={g.name}>
+      <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 px-4 pb-2">
         {editing ? (
           <form onSubmit={(e) => void save(e)} className="flex items-center gap-2">
             <input
@@ -293,7 +349,11 @@ function GroupCard({
               onChange={(e) => setName(e.target.value)}
               className={`${inputClass} w-64 py-1`}
             />
-            <button type="submit" disabled={busy || !name.trim()} className="rounded-md px-2 py-1 text-xs font-medium text-stage hover:bg-stage-tint">
+            <button
+              type="submit"
+              disabled={busy || !name.trim()}
+              className="rounded-md px-2 py-1 text-xs font-medium text-accent hover:bg-accent-soft"
+            >
               Save
             </button>
             <button
@@ -308,37 +368,47 @@ function GroupCard({
             </button>
           </form>
         ) : (
-          <>
-            <h2 className="text-lg font-semibold text-ink">{g.name}</h2>
+          <h2 className={`text-lg font-semibold ${color}`}>{g.name}</h2>
+        )}
+        {g.reason && <span className="text-sm text-muted">{g.reason}</span>}
+        <span className="ml-auto flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted">
+          <span>{KIND_LABELS[g.kind]}</span>
+          {g.kind === "cluster" &&
+            (g.origin === "user" ? (
+              <span>Named by you</span>
+            ) : g.ai_model === "rule-based" ? (
+              <ModelBadge model={g.ai_model} />
+            ) : (
+              <span className="flex items-center gap-1">
+                AI-named <ModelBadge model={g.ai_model} />
+              </span>
+            ))}
+          <span className="font-mono">
+            {g.tasks.length} task{g.tasks.length === 1 ? "" : "s"}
+          </span>
+          {!editing && (
             <button
               type="button"
               onClick={() => setEditing(true)}
               disabled={busy}
-              className="rounded-md px-1.5 py-0.5 text-xs font-medium text-stage hover:bg-stage-tint"
+              className="rounded-md px-1.5 py-0.5 font-medium text-accent hover:bg-accent-soft disabled:opacity-50"
             >
               Rename
             </button>
-          </>
-        )}
-        <span className="font-mono text-[11px] tracking-wider text-ink-2 uppercase">{kind}</span>
-        {g.kind === "cluster" &&
-          (g.origin === "user" ? (
-            <span className="text-xs text-ink-2">Named by you</span>
-          ) : g.ai_model === "rule-based" ? (
-            <ModelBadge model={g.ai_model} />
-          ) : (
-            <span className="flex items-center gap-1 text-xs text-ink-2">
-              AI-named <ModelBadge model={g.ai_model} />
-            </span>
-          ))}
-        <span className="ml-auto font-mono text-xs text-ink-2">
-          {g.tasks.length} task{g.tasks.length === 1 ? "" : "s"}
+          )}
         </span>
       </div>
-      {g.reason && <p className="mt-1 pl-[15px] text-sm text-muted">{g.reason}</p>}
-      <ul className="mt-3 divide-y divide-line rounded-md border border-line bg-panel">
-        {g.tasks.map((t) => (
-          <TaskRow key={t.id} task={t} members={members} groups={groups} busy={busy} actions={actions} />
+      <ul>
+        {g.tasks.map((t, i) => (
+          <TaskRow
+            key={t.id}
+            task={t}
+            index={offset + i}
+            members={members}
+            groups={groups}
+            busy={busy}
+            actions={actions}
+          />
         ))}
       </ul>
     </li>

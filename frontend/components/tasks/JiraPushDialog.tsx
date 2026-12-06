@@ -54,7 +54,7 @@ export default function JiraPushDialog({
         ) : !jira.project_key ? (
           <p className="text-ink">
             Set the Jira project for tasks on the{" "}
-            <Link href={`/projects/${projectId}`} className="font-medium text-stage hover:underline">
+            <Link href={`/projects/${projectId}`} className="font-medium text-accent hover:underline">
               project page
             </Link>{" "}
             first.
@@ -68,15 +68,15 @@ export default function JiraPushDialog({
               <IdTag>{jira.project_key}</IdTag> per chosen task, with the requirement, its accepted
               criteria and test cases. The assignee is written in the description; set the Jira assignee there.
             </p>
-            <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-md border border-line">
+            <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-[10px] border border-line bg-white/[0.03]">
               {candidates.map((t) => (
                 <li key={t.id}>
-                  <label className="flex items-start gap-2 px-3 py-2 hover:bg-subtle">
+                  <label className="flex items-start gap-2 px-3 py-2 hover:bg-white/[0.08]">
                     <input
                       type="checkbox"
                       checked={chosen.has(t.id)}
                       onChange={() => toggle(t.id)}
-                      className="mt-0.5 size-4 accent-stage"
+                      className="mt-0.5 size-4 accent-accent"
                     />
                     <span className="min-w-0">
                       <IdTag>{t.code}</IdTag> <IdTag>{t.requirement.code}</IdTag>{" "}

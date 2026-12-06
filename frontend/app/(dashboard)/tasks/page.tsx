@@ -5,16 +5,19 @@ import TasksView from "@/components/tasks/TasksView";
 import { PageHeader } from "@/components/ui";
 import { useSelectedProject } from "@/lib/selectedProject";
 
+// The view draws its own header: Export CSV, Push to Jira and Group and generate act on its board
 export default function TasksPage() {
   const projectId = useSelectedProject();
-  return (
+  return projectId ? (
+    <TasksView key={projectId} projectId={projectId} />
+  ) : (
     <>
       <PageHeader
         crumbs={["Project", "Deliver", "Tasks"]}
         title="Tasks"
-        description="Approved requirements grouped by module, one task each, with a suggested assignee and the reason. You decide who does what."
+        description="Approved requirements grouped by module, with a suggested person for each."
       />
-      {projectId ? <TasksView key={projectId} projectId={projectId} /> : <NoProjectSelected />}
+      <NoProjectSelected />
     </>
   );
 }
