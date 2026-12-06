@@ -8,13 +8,14 @@ import {
   ErrorBanner,
   IdTag,
   NoticeBanner,
-  StatusDot,
-  cardClass,
-  dangerButton,
+  SectionTitle,
+  Skeleton,
+  StatusLight,
   errorText,
+  ghostButton,
   inputClass,
   primaryButton,
-  secondaryButton,
+  smallDangerButton,
 } from "@/components/ui";
 import { analyzeRepo, connectRepo, disconnectRepo, getRepo, type AnalysisResult, type RepoState } from "@/lib/api";
 
@@ -127,7 +128,7 @@ export default function RepoCard({
     return (
       <>
         {header?.(null)}
-        {error ? <ErrorBanner message={error} /> : <p className="text-sm text-ink-2">Loading repository…</p>}
+        {error ? <ErrorBanner message={error} /> : <Skeleton height={150} className="rounded-[14px]!" />}
       </>
     );
   }
@@ -144,16 +145,16 @@ export default function RepoCard({
   return (
     <>
       {header?.(analyzeButton)}
-      <section className={cardClass}>
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
-          <h2 className="text-sm font-semibold text-ink">GitHub repository</h2>
+      <section aria-label="GitHub repository" className="glass slide-in px-7 py-6">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <SectionTitle>GitHub repository</SectionTitle>
           <span title="GITHUB_TOKEN in backend/.env. The token never leaves the backend.">
-            <StatusDot tone={state.token_configured ? "success" : "neutral"}>
+            <StatusLight tone={state.token_configured ? "success" : "neutral"}>
               {state.token_configured ? "Token set" : "No token: public repos only, 60 requests/hour"}
-            </StatusDot>
+            </StatusLight>
           </span>
         </header>
-        <div className="space-y-3 p-4">
+        <div className="mt-4 space-y-3.5">
           {repo && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <div className="min-w-0 flex-1">
@@ -161,24 +162,24 @@ export default function RepoCard({
                   href={repo.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono text-base font-semibold break-all text-stage hover:underline"
+                  className="font-mono text-lg font-medium break-all text-accent hover:underline"
                 >
                   {repo.full_name}
                 </a>
-                <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-2">
+                <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
                   <span>branch {repo.default_branch}</span>
                   {repo.private && <span>· private</span>}
-                  <span className="text-muted">· last analysed {timeAgo(repo.last_analyzed_at)}</span>
+                  <span>· last analysed {timeAgo(repo.last_analyzed_at)}</span>
                   {repo.head_sha && (
                     <>
-                      <span className="text-muted">·</span>
+                      <span>·</span>
                       <IdTag>{repo.head_sha.slice(0, 7)}</IdTag>
                     </>
                   )}
                 </p>
               </div>
               {!header && analyzeButton}
-              <button type="button" onClick={disconnect} disabled={busy} className={`${dangerButton} py-1 text-xs`}>
+              <button type="button" onClick={disconnect} disabled={busy} className={smallDangerButton}>
                 {working === "disconnect" ? "Removing…" : "Disconnect"}
               </button>
             </div>
@@ -192,12 +193,12 @@ export default function RepoCard({
               maxLength={300}
               className={`${inputClass} min-w-64 flex-1`}
             />
-            <button type="submit" disabled={busy || !name.trim()} className={secondaryButton}>
+            <button type="submit" disabled={busy || !name.trim()} className={ghostButton}>
               {working === "connect" ? "Checking…" : repo ? "Change" : "Connect"}
             </button>
           </form>
           {working === "analyze" && (
-            <p className="text-xs text-ink-2">
+            <p className="text-[13px] text-muted">
               Reading new commits, pull requests and the code, then finding trace links. This can take a minute.
             </p>
           )}
