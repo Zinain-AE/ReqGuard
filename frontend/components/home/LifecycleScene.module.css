@@ -1,0 +1,89 @@
+/* 3D lifecycle blocks on the Home page (docs/design/Home.html) */
+
+.stage {
+  perspective: 1400px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0.05);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.prism {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.label {
+  animation: fade 0.5s ease both;
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.flow {
+  stroke-dasharray: 14 22;
+  animation: dash 1.2s linear infinite;
+}
+
+/* The red dot on a block with possible conflicts: radius 7 → 11 → 7 */
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(0.78);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+}
+
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism,
+  .label,
+  .flow,
+  .pulse {
+    animation: none;
+  }
+
+  /* No tilt or lift: beats the inline transforms set while the pointer moves */
+  .scene,
+  .lift,
+  .shade {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .dot {
+    display: none;
+  }
+}
