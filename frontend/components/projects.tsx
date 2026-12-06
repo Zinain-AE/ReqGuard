@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LifecycleCounts } from "@/components/LifecycleStrip";
-import { ErrorBanner, Label, cardClass, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
+import { ErrorBanner, Label, SectionTitle, errorText, ghostButton, inputClass, primaryButton } from "@/components/ui";
 import { createProject, getProjectSummary, type Project, type ProjectInput, type ProjectSummary } from "@/lib/api";
 import { timeAgo } from "@/lib/time";
 
@@ -36,8 +36,8 @@ export function NewProjectForm({ onCreated, onCancel }: { onCreated: (p: Project
   }
 
   return (
-    <form onSubmit={handleCreate} className={`${cardClass} mb-6 max-w-2xl space-y-4 p-5`}>
-      <h2 className="text-base font-semibold">New project</h2>
+    <form onSubmit={handleCreate} className="glass slide-in mb-6 max-w-2xl space-y-4 px-7 py-6">
+      <SectionTitle>New project</SectionTitle>
       <div>
         <Label htmlFor="name">Name</Label>
         <input
@@ -83,7 +83,7 @@ export function NewProjectForm({ onCreated, onCancel }: { onCreated: (p: Project
             setFormError("");
             onCancel();
           }}
-          className={secondaryButton}
+          className={ghostButton}
         >
           Cancel
         </button>
@@ -109,19 +109,19 @@ export function ProjectCard({ project: p, onOpen }: { project: Project; onOpen?:
     <Link
       href={`/projects/${p.id}`}
       onClick={onOpen}
-      className={`${cardClass} group flex flex-col transition hover:border-line-strong`}
+      className="glass group flex flex-col transition-colors hover:border-[rgba(220,224,232,.35)]! hover:bg-[rgba(150,156,168,.2)]!"
     >
-      <div className="flex-1 px-4 pt-3.5 pb-3">
-        <h3 className="font-semibold text-ink group-hover:text-accent">{p.name}</h3>
-        <p className="mt-1 line-clamp-2 text-sm text-ink-2">{p.description || "No description"}</p>
+      <div className="flex-1 px-5 pt-[18px] pb-3">
+        <h3 className="text-lg font-semibold text-ink transition-colors group-hover:text-accent">{p.name}</h3>
+        <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description || "No description"}</p>
       </div>
       <LifecycleCounts
         summary={summary}
         linked={false}
         label={`Lifecycle of ${p.name}`}
-        className="border-t border-line px-3 py-2"
+        className="border-t border-line px-4 py-2.5"
       />
-      <div className="flex flex-wrap justify-between gap-x-3 border-t border-line bg-subtle/50 px-4 py-2 font-mono text-[11px] text-muted">
+      <div className="flex flex-wrap justify-between gap-x-3 border-t border-line px-5 py-2.5 text-[13px] text-muted">
         <span>Created {new Date(p.created_at).toLocaleDateString()}</span>
         {summary && now !== null && <span>Last activity {timeAgo(summary.last_activity, now)}</span>}
       </div>
@@ -129,4 +129,4 @@ export function ProjectCard({ project: p, onOpen }: { project: Project; onOpen?:
   );
 }
 
-export const projectGridClass = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4";
+export const projectGridClass = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3.5";

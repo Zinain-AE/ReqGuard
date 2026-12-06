@@ -8,18 +8,16 @@ import {
   ErrorBanner,
   Label,
   PageHeader,
-  cardClass,
+  SectionTitle,
+  Skeleton,
   errorText,
+  ghostButton,
   inputClass,
   primaryButton,
-  secondaryButton,
-  tableClass,
-  tbodyClass,
-  tdClass,
-  thClass,
-  theadClass,
-  trClass,
 } from "@/components/ui";
+
+const TH = "px-4 py-2.5 font-normal";
+const TD = "px-4 py-3.5 align-top";
 import {
   ROLES,
   addMember,
@@ -105,13 +103,21 @@ export default function TeamPage() {
     return (
       <div className="max-w-3xl space-y-4">
         <ErrorBanner message={loadError} />
-        <Link href="/projects" className="text-sm font-medium text-stage hover:underline">
+        <Link href="/projects" className="text-sm font-medium text-accent hover:underline">
           ← Back to projects
         </Link>
       </div>
     );
   }
-  if (!project) return <p className="text-sm text-ink-2">Loading team...</p>;
+  if (!project) {
+    return (
+      <div className="max-w-5xl space-y-6">
+        <Skeleton height={36} width={200} />
+        <Skeleton height={230} className="rounded-[14px]!" />
+        <Skeleton height={160} className="rounded-[14px]!" />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -120,14 +126,14 @@ export default function TeamPage() {
         title="Team"
         description="People working on this project. Skills are used later to suggest who should get each task."
         actions={
-          <Link href={`/projects/${id}`} className={secondaryButton}>
+          <Link href={`/projects/${id}`} className={ghostButton}>
             ← {project.name}
           </Link>
         }
       />
       <div className="max-w-5xl">
-        <form onSubmit={handleSubmit} className={`${cardClass} space-y-4 p-6`}>
-          <h2 className="text-base font-semibold text-ink">{editingId === null ? "Add member" : "Edit member"}</h2>
+        <form onSubmit={handleSubmit} className="glass space-y-4 px-7 py-6">
+          <SectionTitle>{editingId === null ? "Add member" : "Edit member"}</SectionTitle>
           <div className="grid gap-4 sm:grid-cols-[1fr_1fr_10rem]">
             <div>
               <Label htmlFor="member-name">Name</Label>
@@ -180,57 +186,62 @@ export default function TeamPage() {
               {saving ? "Saving..." : editingId === null ? "Add member" : "Save changes"}
             </button>
             {editingId !== null && (
-              <button type="button" onClick={resetForm} className={secondaryButton}>
+              <button type="button" onClick={resetForm} className={ghostButton}>
                 Cancel
               </button>
             )}
           </div>
         </form>
 
-        <div className={`mt-8 overflow-x-auto ${cardClass}`}>
-          <table className={tableClass}>
-            <thead className={theadClass}>
+        <section aria-label="Team members" className="mt-[22px] space-y-3.5">
+          <SectionTitle note={`(${members.length})`}>Members</SectionTitle>
+        {/* No backdrop blur: the list can be long */}
+        <div className="glass-flat overflow-x-auto p-2.5">
+          <table className="w-full min-w-[40rem] border-collapse text-left">
+            <thead className="text-[13px] text-muted">
               <tr>
-                <th className={thClass}>Name</th>
-                <th className={thClass}>Email</th>
-                <th className={thClass}>Role</th>
-                <th className={thClass}>Skills</th>
-                <th className={thClass} />
+                <th className={TH}>Name</th>
+                <th className={TH}>Email</th>
+                <th className={TH}>Role</th>
+                <th className={TH}>Skills</th>
+                <th className={TH}>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
-            <tbody className={tbodyClass}>
+            <tbody>
               {members.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-ink-2">
+                  <td colSpan={5} className="px-4 py-6 text-sm text-ink-2">
                     No team members yet.
                   </td>
                 </tr>
               )}
               {members.map((m) => (
-                <tr key={m.id} className={editingId === m.id ? "bg-stage-tint" : trClass}>
-                  <td className={`${tdClass} font-medium`}>{m.name}</td>
-                  <td className={`${tdClass} text-ink-2`}>{m.email}</td>
-                  <td className={`${tdClass} text-ink-2`}>{m.role === "qa" ? "QA" : m.role}</td>
-                  <td className={tdClass}>
-                    <div className="flex flex-wrap gap-1">
+                <tr
+                  key={m.id}
+                  className={`text-sm transition-colors ${editingId === m.id ? "bg-accent-soft" : "hover:bg-white/[0.08]"}`}
+                >
+                  <td className={`${TD} rounded-l-[10px] text-[15px] font-medium text-ink`}>{m.name}</td>
+                  <td className={`${TD} text-ink-2`}>{m.email}</td>
+                  <td className={`${TD} text-ink-2`}>{m.role === "qa" ? "QA" : m.role[0].toUpperCase() + m.role.slice(1)}</td>
+                  <td className={TD}>
+                    <div className="flex flex-wrap gap-1.5">
                       {m.skills.length === 0 && <span className="text-muted">—</span>}
                       {m.skills.map((s) => (
-                        <span
-                          key={s}
-                          className="rounded-sm border border-line bg-subtle px-1.5 py-px text-xs text-ink-2"
-                        >
+                        <span key={s} className="rounded-md border border-line bg-white/[0.05] px-2 py-0.5 text-[13px] text-ink-2">
                           {s}
                         </span>
                       ))}
                     </div>
                   </td>
-                  <td className={`${tdClass} text-right whitespace-nowrap`}>
-                    <button onClick={() => startEdit(m)} className="text-xs font-medium text-stage hover:underline">
+                  <td className={`${TD} rounded-r-[10px] text-right whitespace-nowrap`}>
+                    <button onClick={() => startEdit(m)} className="text-sm font-medium text-accent hover:underline">
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(m)}
-                      className="ml-3 text-xs font-medium text-danger hover:underline"
+                      className="ml-3 text-sm font-medium text-danger hover:underline"
                     >
                       Remove
                     </button>
@@ -240,6 +251,7 @@ export default function TeamPage() {
             </tbody>
           </table>
         </div>
+        </section>
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { inputClass, secondaryButton } from "@/components/ui";
+import { inputClass, smallGhostButton } from "@/components/ui";
 import type { ProjectModule } from "@/lib/api";
 
 // Limits of the backend (app/schemas/project.py)
@@ -21,7 +21,7 @@ export default function ModulesEditor({
   return (
     <fieldset>
       <legend className="mb-1.5 block text-sm font-medium text-ink">Modules</legend>
-      <p className="mb-2 text-xs text-ink-2">
+      <p className="mb-2.5 text-[13px] text-muted">
         Requirements are matched to these by their words, so list the words clients use, in Bangla and Banglish too.
         After a change, click Validate on the Requirements page.
       </p>
@@ -52,7 +52,7 @@ export default function ModulesEditor({
               type="button"
               aria-label={`Remove module ${i + 1}`}
               onClick={() => onChange(modules.filter((_, row) => row !== i))}
-              className="rounded-md px-2 py-2 text-lg leading-none text-muted transition hover:bg-subtle hover:text-danger"
+              className="rounded-md px-2 py-2 text-lg leading-none text-muted transition-colors hover:bg-danger-soft hover:text-danger"
             >
               ×
             </button>
@@ -63,7 +63,7 @@ export default function ModulesEditor({
         <button
           type="button"
           onClick={() => onChange([...modules, { name: "", description: "" }])}
-          className={`${secondaryButton} mt-2`}
+          className={`${smallGhostButton} mt-2.5`}
         >
           Add module
         </button>

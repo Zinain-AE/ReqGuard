@@ -9,12 +9,13 @@ import {
   ErrorBanner,
   Label,
   PageHeader,
-  cardClass,
+  SectionTitle,
+  Skeleton,
   dangerButton,
   errorText,
+  ghostButton,
   inputClass,
   primaryButton,
-  secondaryButton,
 } from "@/components/ui";
 import {
   deleteProject,
@@ -100,22 +101,30 @@ export default function ProjectDetailPage() {
     return (
       <div className="max-w-3xl space-y-4">
         <ErrorBanner message={loadError} />
-        <Link href="/projects" className="text-sm font-medium text-stage hover:underline">
+        <Link href="/projects" className="text-sm font-medium text-accent hover:underline">
           ← Back to projects
         </Link>
       </div>
     );
   }
-  if (!project) return <p className="text-sm text-ink-2">Loading project...</p>;
+  if (!project) {
+    return (
+      <div className="max-w-3xl space-y-6">
+        <Skeleton height={36} width={260} />
+        <Skeleton height={420} className="rounded-[14px]!" />
+      </div>
+    );
+  }
 
   return (
     <>
       <PageHeader
         crumbs={["Projects", project.name]}
         title={project.name}
+        description="Project settings: what it is about, its scope, modules and where tasks go in Jira."
         actions={
           <>
-            <Link href="/projects" className={secondaryButton}>
+            <Link href="/projects" className={ghostButton}>
               ← Projects
             </Link>
             <Link href={`/projects/${id}/team`} className={primaryButton}>
@@ -125,7 +134,8 @@ export default function ProjectDetailPage() {
         }
       />
       <div className="max-w-3xl">
-        <form onSubmit={handleSave} className={`${cardClass} space-y-4 p-6`}>
+        <form onSubmit={handleSave} className="glass space-y-5 px-7 py-6">
+          <SectionTitle>Settings</SectionTitle>
           <div>
             <Label htmlFor="name">Name</Label>
             <input
@@ -159,7 +169,7 @@ export default function ProjectDetailPage() {
           <ModulesEditor modules={modules} onChange={setModules} />
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium text-ink">Jira project for tasks</legend>
-            <p className="text-xs text-ink-2">
+            <p className="text-[13px] text-muted">
               &quot;Push to Jira&quot; on the Tasks page creates issues here. It can be a different Jira project from
               the one client messages are imported from. Leave the key empty to turn it off.
             </p>
@@ -190,7 +200,7 @@ export default function ProjectDetailPage() {
           </fieldset>
           <ErrorBanner message={error} />
           {saved && <p className="text-sm text-ok">Saved.</p>}
-          <div className="flex justify-between gap-3">
+          <div className="flex justify-between gap-3 border-t border-line pt-5">
             <button type="submit" disabled={busy} className={primaryButton}>
               Save changes
             </button>
@@ -199,7 +209,7 @@ export default function ProjectDetailPage() {
             </button>
           </div>
         </form>
-        <div className="mt-8">
+        <div className="mt-[22px]">
           <RepoCard projectId={id} />
         </div>
       </div>

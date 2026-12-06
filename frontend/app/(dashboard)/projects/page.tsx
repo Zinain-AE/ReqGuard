@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NewProjectForm, ProjectCard, projectGridClass } from "@/components/projects";
-import { EmptyState, ErrorBanner, PageHeader, errorText, primaryButton } from "@/components/ui";
+import { EmptyState, ErrorBanner, PageHeader, Skeleton, errorText, primaryButton } from "@/components/ui";
 import { listProjects, type Project } from "@/lib/api";
 
 export default function ProjectsPage() {
@@ -41,13 +41,19 @@ export default function ProjectsPage() {
         />
       )}
 
-      <div>
+      <div className="space-y-4">
         <ErrorBanner message={error} />
-        {projects === null && !error && <p className="text-sm text-muted">Loading projects...</p>}
+        {projects === null && !error && (
+          <div className={projectGridClass}>
+            {[0, 1, 2].map((n) => (
+              <Skeleton key={n} height={170} className="rounded-[14px]!" />
+            ))}
+          </div>
+        )}
         {projects?.length === 0 && (
           <EmptyState action={!showForm && newProjectButton}>No projects yet. Create your first one.</EmptyState>
         )}
-        <div className={projectGridClass}>
+        <div className={`${projectGridClass} empty:hidden`}>
           {projects?.map((p) => (
             <ProjectCard key={p.id} project={p} />
           ))}
