@@ -8,7 +8,7 @@ import {
   type RequirementDetail,
   type ValidationFinding,
 } from "@/lib/api";
-import { Badge, Button, QuoteBlock, StatusDot, cardClass, type BadgeTone } from "@/components/ui";
+import { Badge, Button, QuoteBlock } from "@/components/ui";
 import { SCORE_NOTE, ScoreBadge } from "./labels";
 
 const CRITERION_LABELS: Record<string, string> = {
@@ -30,12 +30,13 @@ export const CATEGORY_LABELS: Record<FindingCategory, string> = {
   change_request: "Possible change request",
 };
 
-// Severity as a status dot: High = danger, Medium = needs attention, Low = neutral
-const SEVERITY_TONE: Record<FindingSeverity, BadgeTone> = {
-  low: "neutral",
-  medium: "warning",
-  high: "danger",
+// A finding card tinted by severity: High red, Medium amber, Low neutral (docs/design/Requirements.html)
+const SEVERITY_CARD: Record<FindingSeverity, string> = {
+  high: "border-[rgba(255,140,130,.35)] bg-[rgba(255,107,94,.12)]",
+  medium: "border-warn/35 bg-warn/10",
+  low: "border-line-strong bg-white/[0.04]",
 };
+const SEVERITY_TEXT: Record<FindingSeverity, string> = { high: "text-danger", medium: "text-warn", low: "text-ink-2" };
 
 // Score, failed criteria and module: from the list row, so they show at once
 export function QualitySummary({ requirement: r }: { requirement: Requirement }) {
@@ -88,11 +89,11 @@ export function FindingList({
   }
   const open = detail.status !== "rejected" && detail.status !== "merged";
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-2.5">
       {findings.map((f) => (
-        <li key={f.id} className={`${cardClass} p-3 text-sm`}>
-          <p className="flex items-center justify-between gap-2 text-xs">
-            <span className="flex items-center gap-2 font-medium text-ink">
+        <li key={f.id} className={`rounded-[10px] border p-4 ${SEVERITY_CARD[f.severity]}`}>
+          <p className={`flex items-center justify-between gap-2 text-[15px] font-semibold ${SEVERITY_TEXT[f.severity]}`}>
+            <span className="flex items-center gap-2">
               {CATEGORY_LABELS[f.category]}
               {f.confirmation === "unconfirmed" && (
                 <span title="No AI model could check this pair, so only the similarity models found it.">
@@ -100,13 +101,11 @@ export function FindingList({
                 </span>
               )}
             </span>
-            <StatusDot tone={SEVERITY_TONE[f.severity]} className="capitalize">
-              {f.severity}
-            </StatusDot>
+            <span className="capitalize">{f.severity}</span>
           </p>
-          <p className="mt-1.5 text-ink">{f.reason}</p>
+          <p className="mt-1.5 text-[15px] leading-[1.55] text-[#D8DCE4]">{f.reason}</p>
           {f.explanation && (
-            <p className="mt-1 text-xs text-ink-2">
+            <p className="mt-1.5 text-xs text-ink-2">
               <span className="font-medium text-muted">AI check: </span>
               {f.explanation}
             </p>
@@ -153,7 +152,7 @@ function PairFinding({
         <Statement label={related} text={f.related_statement ?? f.evidence} />
       </div>
       {(onOpen || onMergeInto) && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-3">
           {onMergeInto && (
             <Button size="sm" disabled={disabled} onClick={() => onMergeInto(relatedId)}>
               Merge into {related}
@@ -163,9 +162,9 @@ function PairFinding({
             <button
               type="button"
               onClick={() => onOpen(relatedId)}
-              className="rounded-md px-2 py-1 text-xs font-medium text-stage transition hover:bg-stage-tint"
+              className="rounded-md py-1 text-[15px] text-accent transition-colors hover:text-[#D3DCFF]"
             >
-              Open {related}
+              Open {related} →
             </button>
           )}
         </div>
@@ -176,7 +175,7 @@ function PairFinding({
 
 function Statement({ label, text }: { label: string; text: string }) {
   return (
-    <div className="min-w-0 rounded-md border border-line bg-subtle p-2">
+    <div className="min-w-0 rounded-md border border-line bg-black/[0.18] p-2">
       <p className="font-mono text-[11px] text-ink-2">{label}</p>
       <p className="mt-1 break-words text-ink">{text}</p>
     </div>

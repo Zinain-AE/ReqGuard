@@ -109,7 +109,7 @@ export default function ScopeGrowthChart({ requirements }: { requirements: Requi
   const span = `${weekLabel(weeks[0].start)} – ${weekLabel(new Date(lastWeek.start.getTime() + 6 * DAY_MS))}`;
 
   return (
-    <section aria-labelledby="scope-growth-title" className="rounded-md border border-line bg-panel p-4">
+    <section aria-labelledby="scope-growth-title" className="glass p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div>
           <h2 id="scope-growth-title" className="text-sm font-semibold text-ink">

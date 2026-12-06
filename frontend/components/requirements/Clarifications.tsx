@@ -221,7 +221,7 @@ function QuestionItem({
   const origin = q.origin === "user" ? "Yours" : q.status === "edited" ? "AI, edited" : "AI-suggested";
 
   return (
-    <li className="rounded-md border border-line bg-panel p-3">
+    <li className="rounded-[10px] border border-line bg-white/[0.04] p-3">
       {editing ? (
         <form
           onSubmit={(e) => {
@@ -355,7 +355,7 @@ function ProposalCard({
   const [text, setText] = useState(p.statement ?? current);
 
   return (
-    <div className="rounded-md border border-stage/30 bg-stage-tint p-3">
+    <div className="rounded-[10px] border border-stage/30 bg-stage-tint p-3">
       <h4 className="text-sm font-semibold text-stage">Proposed update (AI suggestion)</h4>
       {p.not_enough_information ? (
         <p className="mt-2 text-sm text-ink">
@@ -413,7 +413,7 @@ function BeforeAfter({ current, proposed }: { current: string; proposed: string 
   const parts = wordDiff(current, proposed);
   return (
     <div className="mt-2 grid gap-2 text-sm leading-relaxed sm:grid-cols-2">
-      <div className="rounded-md border border-line bg-panel p-2.5">
+      <div className="rounded-[10px] border border-line bg-white/[0.04] p-2.5">
         <p className="mb-1 font-mono text-[11px] font-medium tracking-wider text-ink-2 uppercase">Before</p>
         <p className="text-ink">
           {parts.map((part, index) =>
@@ -427,7 +427,7 @@ function BeforeAfter({ current, proposed }: { current: string; proposed: string 
           )}
         </p>
       </div>
-      <div className="rounded-md border border-stage/40 bg-panel p-2.5">
+      <div className="rounded-[10px] border border-stage/40 bg-white/[0.04] p-2.5">
         <p className="mb-1 font-mono text-[11px] font-medium tracking-wider text-stage uppercase">After</p>
         <p className="text-ink">
           {parts.map((part, index) =>

@@ -1,29 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import { sourceLabel } from "@/components/SourceBadge";
-import { IdTag, QuoteBlock } from "@/components/ui";
+import { Skeleton } from "@/components/ui";
 import type { Requirement } from "@/lib/api";
-import {
-  ApprovedBadge,
-  ChangeRequestBadge,
-  Confidence,
-  ModelBadge,
-  NFR_LABELS,
-  NewAnswersBadge,
-  ReviewBadge,
-  ScoreBadge,
-  SourceLine,
-  StatusText,
-  typeLabel,
-} from "./labels";
+import { requirementSignal, requirementStatusLabel } from "./labels";
 
-type TableProps = {
+// The requirement list (docs/design/Requirements.html): ID, the full sentence and one status line per row.
+// A glass look without backdrop blur, because the list can be long. Sources and details are in the panel.
+
+type ListProps = {
   rows: Requirement[];
   // Code of each requirement, for "Merged into REQ-004"
   codes: Map<number, string>;
-  // The panel beside the table is open: Type and Confidence move under the statement
-  compact: boolean;
   activeId: number | null;
   onOpen: (id: number) => void;
   selected: Set<number>;
@@ -33,19 +21,16 @@ type TableProps = {
   onToggleAll: (on: boolean) => void;
 };
 
-const HEAD = "px-3 py-2 font-medium";
-
 export default function RequirementTable({
   rows,
   codes,
-  compact,
   activeId,
   onOpen,
   selected,
   busy,
   onToggle,
   onToggleAll,
-}: TableProps) {
+}: ListProps) {
   useEffect(() => {
     if (activeId !== null) document.getElementById(rowId(activeId))?.scrollIntoView({ block: "nearest" });
   }, [activeId]);
@@ -53,34 +38,35 @@ export default function RequirementTable({
   const ticked = rows.filter((r) => selected.has(r.id)).length;
 
   return (
-    <TableShell
-      compact={compact}
-      selectAll={
+    <section aria-label="Requirements" className="glass-flat p-2.5">
+      <label className="flex w-fit cursor-pointer items-center gap-2.5 px-4 pt-2 pb-1 text-xs text-muted">
         <input
           type="checkbox"
-          aria-label="Select all shown requirements"
           checked={ticked === rows.length}
           ref={(el) => {
             if (el) el.indeterminate = ticked > 0 && ticked < rows.length;
           }}
           onChange={(e) => onToggleAll(e.target.checked)}
+          className="accent-refine"
         />
-      }
-    >
-      {rows.map((r) => (
-        <Row
-          key={r.id}
-          requirement={r}
-          mergedInto={r.merged_into_id ? codes.get(r.merged_into_id) : undefined}
-          compact={compact}
-          active={r.id === activeId}
-          onOpen={() => onOpen(r.id)}
-          ticked={selected.has(r.id)}
-          busy={busy.has(r.id)}
-          onToggle={() => onToggle(r.id)}
-        />
-      ))}
-    </TableShell>
+        Select all shown
+      </label>
+      <ul>
+        {rows.map((r, i) => (
+          <Row
+            key={r.id}
+            index={i}
+            requirement={r}
+            mergedInto={r.merged_into_id ? codes.get(r.merged_into_id) : undefined}
+            active={r.id === activeId}
+            onOpen={() => onOpen(r.id)}
+            ticked={selected.has(r.id)}
+            busy={busy.has(r.id)}
+            onToggle={() => onToggle(r.id)}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -88,192 +74,83 @@ const rowId = (id: number) => `requirement-${id}`;
 
 export function TableSkeleton() {
   return (
-    <TableShell compact={false} busy>
+    <section aria-busy="true" aria-label="Loading requirements" className="glass-flat space-y-1 p-2.5">
       {[0, 1, 2, 3, 4].map((n) => (
-        <tr key={n} className="animate-pulse">
-          <td className="py-3 pl-3">
-            <div className="h-4 w-4 rounded-sm bg-subtle" />
-          </td>
-          <td className="px-3 py-3">
-            <div className="h-4 w-14 rounded-sm bg-subtle" />
-          </td>
-          <td className="px-3 py-3">
-            <div className="h-3 w-4/5 rounded-sm bg-subtle" />
-            <div className="mt-3 h-3 w-3/5 rounded-sm bg-subtle" />
-          </td>
-          <td className="px-3 py-3">
-            <div className="h-3 w-20 rounded-sm bg-subtle" />
-          </td>
-          <td className="px-3 py-3">
-            <div className="h-3 w-12 rounded-sm bg-subtle" />
-          </td>
-          <td className="px-3 py-3">
-            <div className="h-3 w-8 rounded-sm bg-subtle" />
-          </td>
-          <td className="px-3 py-3">
-            <div className="h-3 w-16 rounded-sm bg-subtle" />
-          </td>
-        </tr>
+        <div key={n} className="flex gap-4 p-4">
+          <Skeleton width={64} height={16} />
+          <div className="flex-1 space-y-2.5">
+            <Skeleton width="85%" height={16} />
+            <Skeleton width="40%" height={12} />
+          </div>
+        </div>
       ))}
-    </TableShell>
-  );
-}
-
-function TableShell({
-  compact,
-  busy,
-  selectAll,
-  children,
-}: {
-  compact: boolean;
-  busy?: boolean;
-  selectAll?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="overflow-x-auto rounded-md border border-line bg-panel" aria-busy={busy}>
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-line bg-subtle font-mono text-[11px] tracking-wider text-ink-2 uppercase">
-          <tr>
-            <th className="w-8 py-2 pl-3">{selectAll}</th>
-            <th className={`w-24 ${HEAD}`}>Code</th>
-            <th className={HEAD}>Requirement and source</th>
-            {!compact && <th className={`w-36 ${HEAD}`}>Type</th>}
-            {!compact && <th className={`w-36 ${HEAD}`}>Confidence</th>}
-            <th className={`w-20 ${HEAD}`}>Score</th>
-            <th className={`w-32 ${HEAD}`}>Status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">{children}</tbody>
-      </table>
-    </div>
+    </section>
   );
 }
 
 function Row({
+  index,
   requirement: r,
   mergedInto,
-  compact,
   active,
   onOpen,
   ticked,
   busy,
   onToggle,
 }: {
+  index: number;
   requirement: Requirement;
   mergedInto?: string;
-  compact: boolean;
   active: boolean;
   onOpen: () => void;
   ticked: boolean;
   busy: boolean;
   onToggle: () => void;
 }) {
-  const v = r.current;
   const closed = r.status === "rejected" || r.status === "merged";
+  const status = requirementStatusLabel(r, mergedInto);
+  const signal = requirementSignal(r);
   return (
-    <tr
+    <li
       id={rowId(r.id)}
       aria-current={active ? "true" : undefined}
       aria-busy={busy}
-      onClick={onOpen}
-      className={`cursor-pointer scroll-my-2 align-top transition ${
-        active ? "bg-stage-tint/70 shadow-[inset_3px_0_0_0_var(--color-stage)]" : "hover:bg-subtle/60"
+      // Rows fade in one after another; later rows do not wait longer than half a second
+      style={{ "--rise-delay": `${Math.min(index, 10) * 0.05}s` } as React.CSSProperties}
+      className={`rise-in flex scroll-my-2 items-start gap-3 rounded-[10px] border transition-colors ${
+        active ? "border-refine/35 bg-refine/14" : "border-transparent hover:bg-white/[0.08]"
       } ${busy ? "pointer-events-none opacity-40" : closed ? "opacity-70" : ""}`}
     >
-      <td className="py-2.5 pl-3" onClick={(e) => e.stopPropagation()}>
-        <input
-          type="checkbox"
-          aria-label={`Select ${r.code}`}
-          checked={ticked}
-          onChange={onToggle}
-          className="accent-stage"
-        />
-      </td>
-      <td className="px-3 py-2.5 whitespace-nowrap">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpen();
-          }}
-          className="rounded-sm hover:[&>span]:border-stage hover:[&>span]:text-stage"
-        >
-          <IdTag>{r.code}</IdTag>
-        </button>
-      </td>
-      <td className="px-3 py-2.5">
-        <p className="font-medium text-ink">{v.statement}</p>
-        {compact && (
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-2">
-            <span>{typeLabel(v)}</span>
-            <span className="tabular-nums">
-              <Confidence value={v.confidence} />
-            </span>
-            <ModelBadge model={v.ai_model} />
-          </p>
-        )}
-        {mergedInto && (
-          <p className="mt-1 text-xs text-ink-2">
-            Merged into <span className="font-mono">{mergedInto}</span>
-          </p>
-        )}
-        {r.change_request_for && (
-          <p className="mt-1.5">
-            <ChangeRequestBadge requirement={r} />
-          </p>
-        )}
-        {r.new_answers > 0 && (
-          <p className="mt-1.5">
-            <NewAnswersBadge count={r.new_answers} />
-          </p>
-        )}
-        <ul className="mt-2 space-y-2">
-          {r.sources.map((s) => (
-            <li key={`${s.message_id}-${s.source_sentence}`}>
-              <QuoteBlock
-                channel={s.channel || sourceLabel(s.source)}
-                meta={<SourceLine source={s} />}
-                className="bg-transparent!"
-              >
-                “{s.source_sentence}”
-              </QuoteBlock>
-            </li>
-          ))}
-          {r.sources.length === 0 && <li className="text-xs text-ink-2">Source message was deleted.</li>}
-        </ul>
-      </td>
-      {!compact && (
-        <td className="px-3 py-2.5 text-ink-2">
-          {typeLabel(v)}
-          {v.nfr_category && <p className="text-xs text-ink-2">{NFR_LABELS[v.nfr_category] ?? v.nfr_category}</p>}
-        </td>
-      )}
-      {!compact && (
-        <td className="px-3 py-2.5 font-mono text-xs text-ink-2 tabular-nums">
-          <Confidence value={v.confidence} />
-          <div className="mt-1">
-            <ModelBadge model={v.ai_model} />
-          </div>
-        </td>
-      )}
-      <td className="px-3 py-2.5">
-        <ScoreBadge score={r.quality_score} />
-      </td>
-      <td className="space-y-1 px-3 py-2.5">
-        <div>
-          <StatusText status={r.status} />
-        </div>
-        <div>
-          <ReviewBadge requirement={r} />
-        </div>
-        {r.approval && (
-          <div>
-            <ApprovedBadge requirement={r} />
-          </div>
-        )}
-        {r.version_count > 1 && <p className="font-mono text-xs text-ink-2">v{r.version_count}</p>}
-      </td>
-    </tr>
+      <input
+        type="checkbox"
+        aria-label={`Select ${r.code}`}
+        checked={ticked}
+        onChange={onToggle}
+        className="mt-[22px] ml-4 shrink-0 accent-refine"
+      />
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 gap-4 rounded-[10px] py-4 pr-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <span className={`w-[72px] shrink-0 font-mono text-sm leading-6 ${active ? "text-[#DCE4FF]" : "text-ink-2"}`}>
+          {r.code}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`block text-base leading-normal text-ink ${active ? "font-medium" : ""}`}>
+            {r.current.statement}
+          </span>
+          <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+            <span className={status.className}>{status.text}</span>
+            {r.module_name && <span>{r.module_name}</span>}
+            {signal && (
+              <span className={signal.className} title={signal.title}>
+                {signal.text}
+              </span>
+            )}
+          </span>
+        </span>
+      </button>
+    </li>
   );
 }

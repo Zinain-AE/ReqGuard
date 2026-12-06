@@ -5,16 +5,19 @@ import RequirementsView from "@/components/requirements/RequirementsView";
 import { PageHeader } from "@/components/ui";
 import { useSelectedProject } from "@/lib/selectedProject";
 
+// The view draws its own header: Validate and Extract requirements act on its list
 export default function RequirementsPage() {
   const projectId = useSelectedProject();
-  return (
+  return projectId ? (
+    <RequirementsView key={projectId} projectId={projectId} />
+  ) : (
     <>
       <PageHeader
         crumbs={["Project", "Refine", "Requirements"]}
         title="Requirements"
-        description="Review what was extracted from client messages. Each requirement keeps the client's original sentence."
+        description="Requirements from client messages. Review, clarify and approve."
       />
-      {projectId ? <RequirementsView key={projectId} projectId={projectId} /> : <NoProjectSelected />}
+      <NoProjectSelected />
     </>
   );
 }

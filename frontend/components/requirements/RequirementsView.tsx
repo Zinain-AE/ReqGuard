@@ -7,8 +7,9 @@ import { ToastStack, useToasts } from "@/components/Toast";
 import {
   ErrorBanner,
   NoticeBanner,
-  dangerButton,
+  PageHeader,
   errorText,
+  ghostButton,
   inputClass,
   primaryButton,
   secondaryButton,
@@ -22,6 +23,7 @@ import {
   acceptRequirement,
   approveRequirement,
   bulkRequirements,
+  extractRequirements,
   getRequirement,
   listRequirements,
   mergeRequirements,
@@ -90,6 +92,7 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
   const [similarityIssue, setSimilarityIssue] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [validating, setValidating] = useState(false);
+  const [extracting, setExtracting] = useState(false);
 
   // The row the keyboard and the panel work on
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -209,6 +212,30 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
       show("error", `Could not validate: ${errorText(err)}`);
     } finally {
       setValidating(false);
+    }
+  }
+
+  // Reads the messages not read yet (the same call as on the Messages page, which can also read all again)
+  async function extract() {
+    if (extracting) return;
+    setExtracting(true);
+    try {
+      const r = await extractRequirements(projectId);
+      refreshList();
+      if (r.similarity_unavailable_reason) setSimilarityIssue(r.similarity_unavailable_reason);
+      if (r.notice) show("info", r.notice);
+      const n = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+      show(
+        "info",
+        r.messages_processed === 0
+          ? "No new messages to read. To read them all again, use Extract on the Messages page."
+          : `Read ${n(r.messages_processed, "message")}, found ${n(r.requirements_created, "new requirement")}.` +
+              (r.messages_remaining > 0 ? ` ${n(r.messages_remaining, "message")} still waiting: extract again.` : ""),
+      );
+    } catch (err) {
+      show("error", `Could not extract: ${errorText(err)}`);
+    } finally {
+      setExtracting(false);
     }
   }
 
@@ -480,9 +507,35 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
     setReload((n) => n + 1);
   }
 
+  const openCount = (data ?? []).filter((r) => r.status !== "rejected" && r.status !== "merged").length;
+
   return (
-    // Beside the open panel the list uses the free width instead of the usual page width
-    <div className={`space-y-4 ${panelId === null ? "" : "lg:pr-[27.5rem]"}`}>
+    <div className="space-y-6">
+      <PageHeader
+        crumbs={["Project", "Refine", "Requirements"]}
+        title="Requirements"
+        description={
+          data
+            ? `${openCount} ${openCount === 1 ? "requirement" : "requirements"} from client messages. Review, clarify and approve.`
+            : "Requirements from client messages. Review, clarify and approve."
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => void validate()}
+              disabled={validating || !data?.length}
+              className={ghostButton}
+            >
+              {validating ? "Validating..." : "Validate"}
+            </button>
+            <button type="button" onClick={() => void extract()} disabled={extracting || !data} className={primaryButton}>
+              {extracting ? "Extracting..." : "Extract requirements"}
+            </button>
+          </>
+        }
+      />
+
       {result?.error && (
         <div className="space-y-3">
           <ErrorBanner message={`Could not load requirements: ${result.error}`} />
@@ -492,50 +545,44 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
         </div>
       )}
       {data?.some((r) => r.current.ai_model === RULE_BASED_MODEL) && (
-        <div>
-          <NoticeBanner
-            message={RULE_BASED_NOTICE}
-            detail="Requirements marked “Rule-based” are the client's own sentences, found by cue words. Review them, or extract again when the AI is back."
-          />
-        </div>
+        <NoticeBanner
+          message={RULE_BASED_NOTICE}
+          detail="Requirements marked “Rule-based” are the client's own sentences, found by cue words. Review them, or extract again when the AI is back."
+        />
       )}
-
       {similarityIssue && (
-        <div>
-          <NoticeBanner
-            message={SIMILARITY_UNAVAILABLE}
-            detail={`${similarityIssue} The other checks ran; duplicates, conflicts and change requests were not looked for.`}
-          />
-        </div>
+        <NoticeBanner
+          message={SIMILARITY_UNAVAILABLE}
+          detail={`${similarityIssue} The other checks ran; duplicates, conflicts and change requests were not looked for.`}
+        />
       )}
-      {data && <ScopeGrowthChart requirements={data} />}
 
       {data && data.length > 0 && (
-        <div className="space-y-3 rounded-md border border-line bg-panel p-3">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
-            <StatusChip label="All" count={unfiltered.length} on={statusFilter === "all"} onClick={() => setStatusFilter("all")} />
-            {REQUIREMENT_STATUSES.map((s) => (
-              <StatusChip key={s} label={s} count={counts[s] ?? 0} on={statusFilter === s} onClick={() => setStatusFilter(s)} />
-            ))}
-            <span className="ml-auto flex flex-wrap items-center gap-1.5">
-              <StatusChip
-                label="Has issues"
-                count={issueCount}
-                on={issuesOnly}
-                onClick={() => setIssuesOnly(!issuesOnly)}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+            <FilterTab label="All" count={unfiltered.length} on={statusFilter === "all"} onClick={() => setStatusFilter("all")} />
+            {REQUIREMENT_STATUSES.filter((st) => (counts[st] ?? 0) > 0 || statusFilter === st).map((st) => (
+              <FilterTab
+                key={st}
+                label={st.charAt(0).toUpperCase() + st.slice(1)}
+                count={counts[st] ?? 0}
+                on={statusFilter === st}
+                onClick={() => setStatusFilter(st)}
               />
-              <StatusChip
+            ))}
+            {(issueCount > 0 || issuesOnly) && (
+              <FilterTab label="Has findings" count={issueCount} on={issuesOnly} onClick={() => setIssuesOnly(!issuesOnly)} />
+            )}
+            {(changeCount > 0 || changesOnly) && (
+              <FilterTab
                 label="Change requests"
                 count={changeCount}
                 on={changesOnly}
                 onClick={() => setChangesOnly(!changesOnly)}
               />
-              <button type="button" onClick={() => void validate()} disabled={validating} className={primaryButton}>
-                {validating ? "Validating..." : "Validate"}
-              </button>
-            </span>
+            )}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="ml-auto flex flex-wrap gap-2">
             <input
               type="search"
               aria-label="Search requirements"
@@ -545,13 +592,13 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
               onKeyDown={(e) => {
                 if (e.key === "Escape") e.currentTarget.blur(); // back to the keyboard shortcuts
               }}
-              className={`${inputClass} min-w-56 flex-1`}
+              className={`${inputClass} w-64`}
             />
             <select
               aria-label="Filter by type"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as RequirementType | "")}
-              className={`${inputClass} w-44`}
+              className={`${inputClass} w-40`}
             >
               <option value="">All types</option>
               <option value="functional">Functional</option>
@@ -561,12 +608,12 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
               aria-label="Filter by source"
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
-              className={`${inputClass} w-44`}
+              className={`${inputClass} w-40`}
             >
               <option value="">All sources</option>
-              {sources.map((s) => (
-                <option key={s} value={s}>
-                  {sourceLabel(s)}
+              {sources.map((src) => (
+                <option key={src} value={src}>
+                  {sourceLabel(src)}
                 </option>
               ))}
             </select>
@@ -574,30 +621,9 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
         </div>
       )}
 
-      {!result && <TableSkeleton />}
-      {data?.length === 0 && (
-        <EmptyState title="No requirements yet">
-          Import client messages, then click{" "}
-          <Link href="/messages" className="font-medium text-stage hover:underline">
-            Extract requirements
-          </Link>{" "}
-          on the Messages page.
-        </EmptyState>
-      )}
-      {data && data.length > 0 && visible.length === 0 && (
-        statusFilter === "suggested" && !otherFilters ? (
-          <EmptyState title="All reviewed">Nothing is waiting for review.</EmptyState>
-        ) : (
-          <EmptyState title="No requirements match these filters">
-            <button type="button" onClick={clearFilters} className="font-medium text-stage hover:underline">
-              Clear filters
-            </button>
-          </EmptyState>
-        )
-      )}
       {selectedRows.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-stage/30 bg-stage-tint px-3 py-2 text-sm">
-          <span className="mr-2 font-mono font-medium text-stage tabular-nums">{selectedRows.length} selected</span>
+        <div className="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-refine/35 bg-refine/10 px-4 py-2.5 text-sm">
+          <span className="mr-2 font-mono font-medium text-[#DCE4FF] tabular-nums">{selectedRows.length} selected</span>
           <button
             type="button"
             onClick={() => void reviewMany(selectedRows.map((r) => r.id), "accept")}
@@ -608,87 +634,114 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
           <button
             type="button"
             onClick={() => setDialog({ kind: "reject", ids: selectedRows.map((r) => r.id) })}
-            className={dangerButton}
+            className={rejectButton}
           >
             Reject
           </button>
-          <button type="button" onClick={() => setSelected(new Set())} className={secondaryButton}>
+          <button type="button" onClick={() => setSelected(new Set())} className={ghostButton}>
             Clear
           </button>
         </div>
       )}
-      {visible.length > 0 && (
-        <RequirementTable
-          rows={visible}
-          codes={codes}
-          compact={panelId !== null}
-          activeId={active?.id ?? null}
-          onOpen={open}
-          selected={selected}
-          busy={busy}
-          onToggle={toggleRow}
-          onToggleAll={(on) => setSelected(on ? new Set(visible.map((r) => r.id)) : new Set())}
-        />
-      )}
 
-      {data && data.length > 0 && (
-        <p className="text-sm text-ink-2 tabular-nums">
-          Showing {visible.length} of {data.length} · {data.filter((r) => r.status === "suggested").length} waiting for
-          review
-        </p>
-      )}
-      {visible.length > 0 && (
-        <p className="-mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2">
-          <span>
-            <Kbd>J</Kbd> <Kbd>K</Kbd> next / previous
-          </span>
-          <span>
-            <Kbd>A</Kbd> accept
-          </span>
-          <span>
-            <Kbd>R</Kbd> reject
-          </span>
-          <span>
-            <Kbd>E</Kbd> edit
-          </span>
-          <span>
-            <Kbd>Enter</Kbd> open
-          </span>
-          <span>
-            <Kbd>Esc</Kbd> close
-          </span>
-        </p>
-      )}
-
-      {active && panelId !== null && (
-        <RequirementPanel
-          projectId={projectId}
-          requirement={active}
-          detail={detail?.id === panelId ? detail : null}
-          codes={codes}
-          mergedHere={mergedHere}
-          onRetry={retryDetail}
-          onClose={() => setPanelOpen(false)}
-          busy={busy.has(active.id)}
-          onOpenRequirement={openAnywhere}
-          onMergeInto={(targetId) => void mergeInto(active, targetId)}
-          onDetail={applyDetail}
-          notify={(kind, text) => show(kind, text)}
-          actions={
-            <PanelActions
-              requirement={active}
-              disabled={busy.has(active.id)}
-              onAccept={() => void review(active, "accept")}
-              onReject={() => requestReject(active)}
-              onEdit={() => requestEdit(active)}
-              onMerge={() => setDialog({ kind: "merge", id: active.id })}
-              onRestore={() => void restore(active)}
-              onApprove={() => requestApprove(active)}
-              onUnapprove={() => void approval(active, "unapprove")}
+      <div className="flex items-start gap-5">
+        <div className="min-w-0 flex-1 space-y-3">
+          {!result && <TableSkeleton />}
+          {data?.length === 0 && (
+            <EmptyState title="No requirements yet">
+              Import client messages, then click Extract requirements above or on the{" "}
+              <Link href="/messages" className="font-medium text-accent hover:underline">
+                Messages
+              </Link>{" "}
+              page.
+            </EmptyState>
+          )}
+          {data && data.length > 0 && visible.length === 0 && (
+            statusFilter === "suggested" && !otherFilters ? (
+              <EmptyState title="All reviewed">Nothing is waiting for review.</EmptyState>
+            ) : (
+              <EmptyState title="No requirements match these filters">
+                <button type="button" onClick={clearFilters} className="font-medium text-accent hover:underline">
+                  Clear filters
+                </button>
+              </EmptyState>
+            )
+          )}
+          {visible.length > 0 && (
+            <RequirementTable
+              rows={visible}
+              codes={codes}
+              activeId={active?.id ?? null}
+              onOpen={open}
+              selected={selected}
+              busy={busy}
+              onToggle={toggleRow}
+              onToggleAll={(on) => setSelected(on ? new Set(visible.map((r) => r.id)) : new Set())}
             />
-          }
-        />
-      )}
+          )}
+
+          {data && data.length > 0 && (
+            <p className="px-1 text-sm text-muted tabular-nums">
+              Showing {visible.length} of {data.length} · {data.filter((r) => r.status === "suggested").length} waiting
+              for review
+            </p>
+          )}
+          {visible.length > 0 && (
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs text-muted">
+              <span>
+                <Kbd>J</Kbd> <Kbd>K</Kbd> next / previous
+              </span>
+              <span>
+                <Kbd>A</Kbd> accept
+              </span>
+              <span>
+                <Kbd>R</Kbd> reject
+              </span>
+              <span>
+                <Kbd>E</Kbd> edit
+              </span>
+              <span>
+                <Kbd>Enter</Kbd> open
+              </span>
+              <span>
+                <Kbd>Esc</Kbd> close
+              </span>
+            </p>
+          )}
+
+          {data && <ScopeGrowthChart requirements={data} />}
+        </div>
+
+        {active && panelId !== null && (
+          <RequirementPanel
+            projectId={projectId}
+            requirement={active}
+            detail={detail?.id === panelId ? detail : null}
+            codes={codes}
+            mergedHere={mergedHere}
+            onRetry={retryDetail}
+            onClose={() => setPanelOpen(false)}
+            busy={busy.has(active.id)}
+            onOpenRequirement={openAnywhere}
+            onMergeInto={(targetId) => void mergeInto(active, targetId)}
+            onDetail={applyDetail}
+            notify={(kind, text) => show(kind, text)}
+            actions={
+              <PanelActions
+                requirement={active}
+                disabled={busy.has(active.id)}
+                onAccept={() => void review(active, "accept")}
+                onReject={() => requestReject(active)}
+                onEdit={() => requestEdit(active)}
+                onMerge={() => setDialog({ kind: "merge", id: active.id })}
+                onRestore={() => void restore(active)}
+                onApprove={() => requestApprove(active)}
+                onUnapprove={() => void approval(active, "unapprove")}
+              />
+            }
+          />
+        )}
+      </div>
 
       {dialog?.kind === "reject" && (
         <RejectDialog
@@ -738,6 +791,10 @@ export default function RequirementsView({ projectId }: { projectId: string }) {
   );
 }
 
+// Reject as plain red text, as in the mockups
+const rejectButton =
+  "inline-flex items-center rounded-md px-2.5 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50";
+
 function PanelActions({
   requirement: r,
   disabled,
@@ -771,13 +828,13 @@ function PanelActions({
           onClick={onApprove}
           disabled={disabled || !canApprove}
           title={canApprove ? undefined : "Accept or edit it first"}
-          className={primaryButton}
+          className={`${primaryButton} px-3.5!`}
         >
           Approve{r.open_high_findings > 0 && "…"}
         </button>
       )}
       {approved && (
-        <button type="button" onClick={onUnapprove} disabled={disabled} className={secondaryButton}>
+        <button type="button" onClick={onUnapprove} disabled={disabled} className={`${ghostButton} px-3!`}>
           Remove approval
         </button>
       )}
@@ -787,28 +844,28 @@ function PanelActions({
           onClick={onAccept}
           disabled={disabled || r.status === "accepted" || approved}
           title={locked}
-          className={secondaryButton}
+          className={`${ghostButton} px-3!`}
         >
           Accept
         </button>
       )}
       {open && (
-        <button type="button" onClick={onReject} disabled={disabled || approved} title={locked} className={dangerButton}>
-          Reject
-        </button>
-      )}
-      {open && (
-        <button type="button" onClick={onEdit} disabled={disabled} className={secondaryButton}>
+        <button type="button" onClick={onEdit} disabled={disabled} className={`${ghostButton} px-3!`}>
           Edit
         </button>
       )}
       {open && (
-        <button type="button" onClick={onMerge} disabled={disabled || approved} title={locked} className={secondaryButton}>
+        <button type="button" onClick={onMerge} disabled={disabled || approved} title={locked} className={`${ghostButton} px-3!`}>
           Merge
         </button>
       )}
+      {open && (
+        <button type="button" onClick={onReject} disabled={disabled || approved} title={locked} className={`${rejectButton} px-2!`}>
+          Reject
+        </button>
+      )}
       {!open && (
-        <button type="button" onClick={onRestore} disabled={disabled} className={secondaryButton}>
+        <button type="button" onClick={onRestore} disabled={disabled} className={`${ghostButton} px-3!`}>
           Restore to suggested
         </button>
       )}
@@ -816,28 +873,29 @@ function PanelActions({
   );
 }
 
-function StatusChip({ label, count, on, onClick }: { label: string; count: number; on: boolean; onClick: () => void }) {
+// A filter tab, as in the mockups: filled when on, outlined when off
+function FilterTab({ label, count, on, onClick }: { label: string; count: number; on: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`rounded-md border px-2.5 py-1 text-sm capitalize transition ${
+      className={`rounded-lg border px-3.5 py-[7px] text-sm transition-colors ${
         on
-          ? "border-stage bg-stage-tint font-medium text-stage"
-          : "border-line bg-panel text-ink-2 hover:border-line-strong hover:text-ink"
+          ? "border-transparent bg-white/[0.14] text-[#F3F5FA]"
+          : "border-[rgba(220,224,232,.18)] text-ink-2 hover:bg-white/[0.06] hover:text-ink"
       }`}
     >
-      {label} <span className={`font-mono text-xs tabular-nums ${on ? "text-stage" : "text-ink-2"}`}>{count}</span>
+      {label} <span className="tabular-nums">{count}</span>
     </button>
   );
 }
 
 function EmptyState({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-dashed border-line-strong bg-panel px-4 py-3.5">
-      <p className="text-sm font-medium text-ink">{title}</p>
-      <p className="mt-0.5 text-sm text-ink-2">{children}</p>
+    <div className="glass-flat px-6 py-5">
+      <p className="text-base font-medium text-ink">{title}</p>
+      <p className="mt-1 text-sm text-muted">{children}</p>
     </div>
   );
 }

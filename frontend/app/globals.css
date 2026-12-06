@@ -88,6 +88,16 @@ body {
     0 24px 60px rgb(0 0 0 / 0.4);
 }
 
+/* The same ash glass look without the backdrop blur: for long lists that scroll with the page */
+.glass-flat {
+  background: rgb(150 156 168 / 0.14);
+  border: 1px solid rgb(220 224 232 / 0.2);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 24px 60px rgb(0 0 0 / 0.4);
+}
+
 /* Liquid background: three slow blurred blobs behind every page (components/LiquidBackground.tsx) */
 @keyframes liquidA {
   0% {

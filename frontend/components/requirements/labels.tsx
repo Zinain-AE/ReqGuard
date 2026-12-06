@@ -58,6 +58,37 @@ export function StatusText({ status }: { status: RequirementStatus }) {
   );
 }
 
+type Label = { text: string; className: string; title?: string };
+
+// Status as coloured text, as in the mockups: approved green, accepted blue, waiting gray, rejected red
+export function requirementStatusLabel(r: Requirement, mergedInto?: string): Label {
+  if (r.status === "merged") return { text: `Merged into ${mergedInto ?? "another requirement"}`, className: "text-muted" };
+  if (r.status === "rejected") return { text: "Rejected", className: "text-danger" };
+  if (r.approval) {
+    return { text: r.approval.override_reason ? "Approved (override)" : "Approved", className: "text-ok" };
+  }
+  if (r.status === "accepted") return { text: "Accepted", className: "text-refine" };
+  if (r.status === "edited") return { text: "Edited", className: "text-refine" };
+  return { text: r.current.origin === "ai" ? "AI-suggested" : "Suggested", className: "text-muted" };
+}
+
+// The one thing most worth knowing about a row, in cautious words; null when there is nothing to add
+export function requirementSignal(r: Requirement): Label | null {
+  const s = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  if (r.status === "merged" || r.status === "rejected") return null;
+  if (r.change_request_for) return { text: `Change request for ${r.change_request_for.code}`, className: "text-warn" };
+  if (r.open_high_findings > 0) {
+    return { text: s(r.open_high_findings, "high finding", "high findings"), className: "text-danger" };
+  }
+  if (r.new_answers > 0) return { text: s(r.new_answers, "new answer", "new answers"), className: "text-accent" };
+  if (r.approval && r.test_case_count === 0) return { text: "Potential test gap", className: "text-warn" };
+  if (r.open_findings > 0) return { text: s(r.open_findings, "finding", "findings"), className: "text-warn" };
+  if (r.quality_score !== null) {
+    return { text: `Quality ${r.quality_score}`, className: "", title: `Quality score. ${SCORE_NOTE}` };
+  }
+  return null;
+}
+
 // Whether a person has confirmed this yet. A restored item whose text a user wrote gets no "AI" label.
 // Plain text: the status dot beside it already carries the colour.
 export function ReviewBadge({ requirement: r }: { requirement: Requirement }) {
