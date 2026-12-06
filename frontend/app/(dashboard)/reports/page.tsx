@@ -23,22 +23,33 @@ function Reports() {
     else router.replace(report ? `/reports?report=${encodeURIComponent(report)}` : "/reports", { scroll: false });
   }, [wanted, projectId, report, router]);
 
-  if (wanted !== null && wanted !== projectId) return <p className="text-sm text-ink-2">Loading…</p>;
-  return projectId ? <ReportsView key={projectId} projectId={projectId} /> : <NoProjectSelected />;
+  if (wanted !== null && wanted !== projectId) return <ReportsHeader />;
+  return projectId ? (
+    <ReportsView key={projectId} projectId={projectId} />
+  ) : (
+    <>
+      <ReportsHeader />
+      <NoProjectSelected />
+    </>
+  );
+}
+
+// ReportsView draws its own header with the report's range and actions; this one is for the moments without it
+function ReportsHeader() {
+  return (
+    <PageHeader
+      crumbs={["Project", "Trace", "Reports"]}
+      title="Release readiness"
+      description="What is approved, linked and tested, and which possible problems still need a check."
+    />
+  );
 }
 
 export default function ReportsPage() {
   return (
-    <>
-      <PageHeader
-        crumbs={["Project", "Trace", "Reports"]}
-        title="Reports"
-        description="Release readiness: what is approved, linked and tested, and which possible problems still need a check."
-      />
-      {/* useSearchParams (?project=, ?report=) needs a Suspense boundary for the production build */}
-      <Suspense fallback={<p className="text-sm text-ink-2">Loading…</p>}>
-        <Reports />
-      </Suspense>
-    </>
+    // useSearchParams (?project=, ?report=) needs a Suspense boundary for the production build
+    <Suspense fallback={<ReportsHeader />}>
+      <Reports />
+    </Suspense>
   );
 }

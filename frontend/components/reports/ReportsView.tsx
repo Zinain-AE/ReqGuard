@@ -3,23 +3,35 @@
 // Reports page (Step 12, FR-17/FR-18): generate a release readiness report for the current change detection run or
 // a chosen commit range, read it (verdict at the top), export it, post it to a pull request, and open past reports.
 // ?report=ID opens one report (the link in the pull request comment).
+// Layout from docs/design/Reports.html: header actions, verdict card, tiles, Top findings beside Past reports.
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { commitLabel } from "@/components/analysis/AnalysisView";
 import { ToastStack, useToasts } from "@/components/Toast";
-import { ErrorBanner, NoticeBanner, errorText, inputClass, primaryButton } from "@/components/ui";
+import Modal from "@/components/Modal";
+import {
+  ErrorBanner,
+  NoticeBanner,
+  PageHeader,
+  Skeleton,
+  errorText,
+  ghostButton,
+  inputClass,
+  primaryButton,
+} from "@/components/ui";
 import {
   generateReport,
   getAnalysisSnapshots,
   getReport,
   listReports,
+  reportExportUrl,
   reportPullRequest,
   type AnalysisSnapshots,
   type ReleaseReport,
   type ReportListItem,
 } from "@/lib/api";
-import ReportView from "./ReportView";
+import ReportView, { ReportRange } from "./ReportView";
 import { CiKeyPanel, PastReports, PullRequestPanel } from "./SidePanels";
 
 export default function ReportsView({ projectId }: { projectId: string }) {
@@ -34,6 +46,7 @@ export default function ReportsView({ projectId }: { projectId: string }) {
   const [base, setBase] = useState("");
   const [head, setHead] = useState("");
   const [working, setWorking] = useState<string | null>(null);
+  const [posting, setPosting] = useState(false);
   const { toasts, show, dismiss } = useToasts();
 
   useEffect(() => {
@@ -116,86 +129,146 @@ export default function ReportsView({ projectId }: { projectId: string }) {
     }
   }
 
-  if (loadError && !overview) return <ErrorBanner message={`Could not load the reports: ${loadError}`} />;
-  if (!overview || !reports) return <p className="text-sm text-ink-2">Loading…</p>;
+  const header = (
+    <PageHeader
+      crumbs={["Project", "Trace", "Reports"]}
+      title="Release readiness"
+      description={
+        report ? (
+          <ReportRange report={report} />
+        ) : (
+          "What is approved, linked and tested, and which possible problems still need a check."
+        )
+      }
+      actions={
+        <>
+          {report ? (
+            <a href={reportExportUrl(projectId, report.id, "pdf")} download className={ghostButton}>
+              Export PDF
+            </a>
+          ) : (
+            <button type="button" disabled className={ghostButton}>
+              Export PDF
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setPosting(true)}
+            disabled={working !== null || !overview?.repo}
+            title={overview && !overview.repo ? "Connect a GitHub repository first" : undefined}
+            className={ghostButton}
+          >
+            Post to PR
+          </button>
+          <button
+            type="button"
+            onClick={() => void generate()}
+            disabled={working !== null || !overview}
+            className={primaryButton}
+          >
+            {working === "generate" ? "Generating…" : "Generate report"}
+          </button>
+        </>
+      }
+    />
+  );
+
+  if (loadError && !overview) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <ErrorBanner message={`Could not load the reports: ${loadError}`} />
+      </div>
+    );
+  }
+  if (!overview || !reports) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <Skeleton height={130} className="rounded-[14px]!" />
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((n) => (
+            <Skeleton key={n} height={96} className="rounded-[14px]!" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const repo = overview.repo;
   const snapshots = overview.snapshots;
+  const selectClass = `${inputClass} w-auto max-w-[22rem] py-1.5`;
+
+  const aside = (
+    <>
+      <PastReports reports={reports} selected={report?.id ?? null} onSelect={(id) => void open(id)} />
+      {repo && <CiKeyPanel projectId={projectId} />}
+    </>
+  );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-3 rounded-md border border-line bg-panel p-3">
+      {header}
+
+      <div className="-mt-2 flex flex-wrap items-center gap-2.5 text-sm text-muted">
         {snapshots.length > 0 ? (
           <>
-            <div className="min-w-56 flex-1">
-              <label htmlFor="report-base" className="mb-1 block text-xs font-medium text-ink-2">
-                Compare (base)
-              </label>
-              <select id="report-base" value={base} onChange={(e) => setBase(e.target.value)} className={inputClass}>
-                <option value="">{head ? "Previous analysis" : "Current comparison"}</option>
-                {snapshots
-                  .filter((c) => c.sha !== head)
-                  .map((c) => (
-                    <option key={c.sha} value={c.sha}>
-                      {commitLabel(c)}
-                    </option>
-                  ))}
-              </select>
-            </div>
-            <div className="min-w-56 flex-1">
-              <label htmlFor="report-head" className="mb-1 block text-xs font-medium text-ink-2">
-                With (head)
-              </label>
-              <select id="report-head" value={head} onChange={(e) => setHead(e.target.value)} className={inputClass}>
-                <option value="">{base ? "Analysed head" : "Current comparison"}</option>
-                {snapshots.map((c) => (
+            <span>Range for a new report</span>
+            <label htmlFor="report-base" className="sr-only">
+              Compare (base)
+            </label>
+            <select id="report-base" value={base} onChange={(e) => setBase(e.target.value)} className={selectClass}>
+              <option value="">{head ? "Previous analysis" : "Current comparison"}</option>
+              {snapshots
+                .filter((c) => c.sha !== head)
+                .map((c) => (
                   <option key={c.sha} value={c.sha}>
                     {commitLabel(c)}
                   </option>
                 ))}
-              </select>
-            </div>
+            </select>
+            <span aria-hidden="true">→</span>
+            <label htmlFor="report-head" className="sr-only">
+              With (head)
+            </label>
+            <select id="report-head" value={head} onChange={(e) => setHead(e.target.value)} className={selectClass}>
+              <option value="">{base ? "Analysed head" : "Current comparison"}</option>
+              {snapshots.map((c) => (
+                <option key={c.sha} value={c.sha}>
+                  {commitLabel(c)}
+                </option>
+              ))}
+            </select>
           </>
         ) : (
-          <p className="min-w-56 flex-1 text-sm text-ink-2">
+          <span>
             {repo
               ? `${repo.full_name} is not analysed yet, so the report covers requirements only.`
               : "No GitHub repository connected, so the report covers requirements only."}
-          </p>
+          </span>
         )}
-        <button type="button" onClick={() => void generate()} disabled={working !== null} className={primaryButton}>
-          {working === "generate" ? "Generating…" : "Generate report"}
-        </button>
       </div>
-      <p className="-mt-4 max-w-4xl text-xs text-ink-2">
+      <p className="-mt-4 max-w-4xl text-xs text-muted">
         The verdict comes from fixed rules over the stored requirements, trace links and findings. It is not proof
         that a release is safe. Each report is kept as it was generated.
       </p>
 
       {loadError && <NoticeBanner message={loadError} />}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0">
-          {report ? (
-            <ReportView projectId={projectId} report={report} />
-          ) : (
-            <p className="rounded-md border border-dashed border-line-strong bg-panel px-4 py-3.5 text-sm text-ink-2">
-              No report yet. Press Generate report.
-            </p>
-          )}
+      {report ? (
+        <ReportView projectId={projectId} report={report} aside={aside} />
+      ) : (
+        <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <p className="glass-flat px-6 py-5 text-sm text-ink-2">No report yet. Press Generate report.</p>
+          <aside className="min-w-0 space-y-6">{aside}</aside>
         </div>
-        <aside className="space-y-6">
-          <PastReports reports={reports} selected={report?.id ?? null} onSelect={(id) => void open(id)} />
-          {repo && (
-            <PullRequestPanel
-              disabled={working !== null}
-              tokenConfigured={repo.token_configured}
-              onPost={postToPr}
-            />
-          )}
-          {repo && <CiKeyPanel projectId={projectId} />}
-        </aside>
-      </div>
+      )}
+
+      {posting && repo && (
+        <Modal title="Post to pull request" onClose={() => setPosting(false)}>
+          <PullRequestPanel disabled={working !== null} tokenConfigured={repo.token_configured} onPost={postToPr} />
+        </Modal>
+      )}
       <ToastStack toasts={toasts} dismiss={dismiss} />
     </div>
   );

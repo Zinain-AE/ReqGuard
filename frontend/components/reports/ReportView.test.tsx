@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReleaseReport } from "@/lib/api";
 import { reportExportUrl } from "@/lib/api";
-import ReportView from "./ReportView";
+import ReportView, { ReportRange } from "./ReportView";
 import { PastReports } from "./SidePanels";
 
 const BASE = "b".repeat(40);
@@ -113,25 +113,30 @@ test("the AI summary is marked as a suggestion", () => {
 
 test("tiles, sections, range and export links", () => {
   const html = renderToStaticMarkup(<ReportView projectId="1" report={report()} />);
-  assert.match(html, />3\/4</); // approved of total
-  assert.match(html, />0\/3<\/span>[\s\S]*Verified requirements/);
-  // 8 tiles in an even grid; labels wrap instead of being cut off
-  assert.match(html, /grid auto-rows-fr grid-cols-2 gap-2 lg:grid-cols-4/);
-  assert.equal(html.match(/class="flex h-full min-w-0 flex-col/g)?.length, 8);
-  assert.doesNotMatch(html, /truncate|whitespace-nowrap[^"]*">Req/);
+  assert.match(html, />3 \/ 4</); // approved of total
+  // 4 tiles as in docs/design/Reports.html; the other counts follow in one line
+  assert.match(html, /Approved requirements<[\s\S]*Approved without tests<[\s\S]*Code findings H \/ M \/ L<[\s\S]*Requirement findings H \/ M \/ L</);
+  assert.match(html, /Verified requirements <span[^>]*>0\/3<\/span>/);
   assert.match(html, />1 \/ 0 \/ 2</); // code findings H / M / L
-  assert.match(html, /Code findings H\/M\/L/);
   assert.match(html, /possible test gap/);
-  assert.match(html, /Recommended check: <\/span>Check that a test covers app\/broken.py\./);
+  assert.match(html, /Check: <\/span>Check that a test covers app\/broken.py\./);
   assert.match(html, /tests\/test_auth.py::test_login/);
   assert.match(html, /Code \+ tests/);
-  assert.match(html, />PR #7</);
-  assert.match(html, />bbbbbbb</);
-  assert.match(html, />aaaaaaa</);
   assert.match(html, /not the pull request&#x27;s branch/);
-  assert.ok(html.includes(`href="${reportExportUrl("1", 12, "pdf")}"`));
   assert.ok(html.includes(`href="${reportExportUrl("1", 12, "csv")}"`));
   assert.equal(reportExportUrl("1", 12, "pdf"), "/api/backend/projects/1/reports/12/export.pdf");
+
+  // The range goes in the page header
+  const range = renderToStaticMarkup(<ReportRange report={report()} />);
+  assert.match(range, />pull request #7</);
+  assert.match(range, />bbbbbbb</);
+  assert.match(range, />aaaaaaa</);
+});
+
+test("the Not ready dot pulses, the others do not", () => {
+  assert.match(renderToStaticMarkup(<ReportView projectId="1" report={report()} />), /class="[^"]*alarm/);
+  const ok = report({ verdict: "ready_to_review", verdict_label: "Ready to review", reasons: [] });
+  assert.doesNotMatch(renderToStaticMarkup(<ReportView projectId="1" report={ok} />), /alarm/);
 });
 
 test("requirement findings are counted apart from code findings", () => {
@@ -146,8 +151,8 @@ test("requirement findings are counted apart from code findings", () => {
     summary: { ...nr2.content.summary, findings: { open: { high: 0, medium: 0, low: 0 }, acknowledged: {}, dismissed: 0 } },
   };
   const html = renderToStaticMarkup(<ReportView projectId="1" report={nr2} />);
-  assert.match(html, />0 \/ 0 \/ 0<\/span>[\s\S]*Code findings H\/M\/L/);
-  assert.match(html, />1 \/ 2 \/ 0<\/span>[\s\S]*Req\. findings H\/M\/L/);
+  assert.match(html, />0 \/ 0 \/ 0<\/div>[\s\S]*Code findings H \/ M \/ L/);
+  assert.match(html, />1 \/ 2 \/ 0<\/div>[\s\S]*Requirement findings H \/ M \/ L[\s\S]*High: REQ-019/);
   assert.match(html, /open high-severity requirement finding: REQ-019/);
   assert.match(html, /With a high one:[\s\S]*>REQ-019</);
   assert.match(html, /href="\/requirements"/);
@@ -155,7 +160,7 @@ test("requirement findings are counted apart from code findings", () => {
   const older = report();
   older.content = { ...older.content, summary: { ...older.content.summary, requirement_findings: null } };
   const oldHtml = renderToStaticMarkup(<ReportView projectId="1" report={older} />);
-  assert.match(oldHtml, />—<\/span>[\s\S]*Req\. findings H\/M\/L/);
+  assert.match(oldHtml, />—<\/div>[\s\S]*Requirement findings H \/ M \/ L/);
   assert.match(oldHtml, /Not counted in this report/);
 });
 

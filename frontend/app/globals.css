@@ -193,10 +193,42 @@ body {
   animation-delay: var(--rise-delay, 0s);
 }
 
+/* A panel slides in from the right (the report verdict card) */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.slide-in {
+  animation: slide-in 0.4s ease both;
+}
+
+/* A red dot with a widening ring: the "Not ready" verdict */
+@keyframes alarm-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 107 94 / 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(255 107 94 / 0);
+  }
+}
+
+.alarm {
+  animation: alarm-ring 1.8s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .liquid,
   .skeleton,
-  .rise-in {
+  .rise-in,
+  .slide-in,
+  .alarm {
     animation: none;
   }
 }
