@@ -5,16 +5,19 @@ import TraceabilityView from "@/components/trace/TraceabilityView";
 import { PageHeader } from "@/components/ui";
 import { useSelectedProject } from "@/lib/selectedProject";
 
+// The view draws its own header: Export CSV and Find links again act on its matrix
 export default function TraceabilityPage() {
   const projectId = useSelectedProject();
-  return (
+  return projectId ? (
+    <TraceabilityView key={projectId} projectId={projectId} />
+  ) : (
     <>
       <PageHeader
         crumbs={["Project", "Trace", "Traceability"]}
         title="Traceability"
-        description="Approved requirements linked to the code and tests of the GitHub repository, with how far each one is covered. You confirm or reject what the AI suggests."
+        description="Each approved requirement linked to its code and tests on GitHub."
       />
-      {projectId ? <TraceabilityView key={projectId} projectId={projectId} /> : <NoProjectSelected />}
+      <NoProjectSelected />
     </>
   );
 }

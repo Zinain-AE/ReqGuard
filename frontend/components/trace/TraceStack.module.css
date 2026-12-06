@@ -1,0 +1,50 @@
+/* The tilted requirement → code → test stack on the Traceability page (docs/design/Traceability.html) */
+
+.stage {
+  perspective: 1400px;
+}
+
+.plane {
+  transform: rotateX(52deg) rotateZ(-36deg);
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Hovering the card straightens the stack */
+.stage:hover .plane {
+  transform: rotateX(30deg) rotateZ(-18deg);
+}
+
+.layer {
+  transition: transform 0.35s ease;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: -20px 26px 40px rgb(0 0 0 / 0.5);
+}
+
+/* Hovering a layer lifts it */
+.layer:hover {
+  transform: translateZ(36px);
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.wire {
+  stroke-dasharray: 8 8;
+  animation: dash 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire {
+    animation: none;
+  }
+
+  .plane,
+  .layer {
+    transition: none;
+  }
+}
