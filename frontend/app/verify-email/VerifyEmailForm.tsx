@@ -89,8 +89,8 @@ export default function VerifyEmailForm({ initialEmail, justSent }: { initialEma
 
   return (
     <AuthShell>
-      <h2 className="text-2xl font-semibold tracking-tight">Verify your email</h2>
-      <p className="mt-1.5 text-sm text-ink-2">
+      <h2 className="text-[26px] leading-tight font-semibold">Verify your email</h2>
+      <p className="mt-1.5 text-[15px] text-muted">
         {initialEmail ? (
           <>
             Enter the 6-digit code we sent to <span className="wrap-break-word text-ink">{initialEmail}</span>. It expires
@@ -148,14 +148,14 @@ export default function VerifyEmailForm({ initialEmail, justSent }: { initialEma
           type="button"
           onClick={handleResend}
           disabled={cooldown > 0 || resending}
-          className="font-medium text-stage underline decoration-stage/30 underline-offset-2 transition hover:decoration-stage disabled:cursor-not-allowed disabled:text-muted disabled:no-underline"
+          className="font-medium text-accent underline decoration-accent/30 underline-offset-2 transition hover:decoration-accent disabled:cursor-not-allowed disabled:text-muted disabled:no-underline"
         >
           {cooldown > 0 ? `Resend code in ${cooldown}s` : resending ? "Sending..." : "Resend code"}
         </button>
       </div>
 
       <p className="mt-4 text-center text-sm text-ink-2">
-        <Link href="/login" className="font-medium text-stage underline decoration-stage/30 underline-offset-2 transition hover:decoration-stage">
+        <Link href="/login" className="font-medium text-accent underline decoration-accent/30 underline-offset-2 transition hover:decoration-accent">
           Back to sign in
         </Link>
       </p>

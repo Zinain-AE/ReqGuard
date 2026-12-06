@@ -1,32 +1,30 @@
-// Shared frame for the login, sign-up, verification and password pages: background, product story on the left, form card on the right.
+// Shared frame for the login, sign-up, verification and password pages, in the Calm dark look: no top bar, the
+// liquid background (root layout) behind a product story on the left and the form in a glass card on the right.
 
 import Link from "next/link";
-import { Badge } from "@/components/ui";
+import { StatusLight } from "@/components/ui";
 import { stageVars } from "@/lib/stages";
 
 export default function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     // Account pages are outside the lifecycle: the neutral stage colours
-    <main style={stageVars("neutral")} className="relative min-h-screen bg-canvas text-ink">
+    <main style={stageVars("neutral")} className="relative min-h-screen text-ink">
       <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-4 py-12 sm:px-8 lg:grid-cols-2">
         {/* Left: product story */}
         <section className="hidden lg:block">
-          <div className="flex items-center gap-3">
-            <ShieldIcon size={26} />
-            <span className="text-xl font-semibold">ReqGuard</span>
+          <div className="flex items-center gap-2.5">
+            <ShieldIcon size={22} />
+            <span className="text-[19px] font-semibold">ReqGuard</span>
           </div>
 
-          <h1 className="mt-10 text-4xl font-semibold leading-tight">
-            Know what to verify{" "}
-            <span className="text-accent">
-              before you release.
-            </span>
+          <h1 className="mt-10 text-[40px] leading-tight font-semibold">
+            Know what to verify <span className="text-accent">before you release.</span>
           </h1>
-          <p className="mt-4 max-w-md text-ink-2">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-muted">
             Link requirements, code and tests. Catch drift after every change, with evidence you can trace.
           </p>
 
-          <ul className="mt-8 space-y-2.5 text-sm text-ink">
+          <ul className="mt-8 space-y-3 text-[15px] text-ink-2">
             {[
               "Tag-free traceability recovered from your repository",
               "Two-way drift detection between requirements and code",
@@ -42,10 +40,10 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           </ul>
 
           {/* Example finding card */}
-          <div className="mt-10 max-w-md rounded-md border border-line bg-panel p-4">
+          <div className="glass slide-in mt-10 max-w-md px-5 py-[18px]">
             <div className="flex items-center justify-between">
-              <Badge tone="warning">Requirement drift</Badge>
-              <span className="text-xs text-muted">rule-detected</span>
+              <StatusLight tone="warning">Requirement drift</StatusLight>
+              <span className="text-[13px] text-muted">rule-detected</span>
             </div>
             <div className="mt-3 space-y-1.5 font-mono text-[13px]">
               <p className="text-ink">
@@ -55,19 +53,19 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
                 → test_reset_password() <span className="text-danger">not updated</span>
               </p>
             </div>
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs">
-              <span className="text-ink-2">Potential test gap · review recommended</span>
-              <Badge tone="danger">High</Badge>
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[13px]">
+              <span className="text-muted">Potential test gap · review recommended</span>
+              <span className="font-semibold text-danger">High</span>
             </div>
           </div>
         </section>
 
         {/* Right: form card */}
         <section className="flex justify-center lg:justify-end">
-          <div className="w-full max-w-md rounded-md border border-line bg-panel p-8">
-            <div className="mb-8 flex items-center gap-2 lg:hidden">
-              <ShieldIcon size={24} />
-              <span className="text-lg font-semibold">ReqGuard</span>
+          <div className="glass w-full max-w-md px-8 py-9">
+            <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+              <ShieldIcon size={20} />
+              <span className="text-[17px] font-semibold">ReqGuard</span>
             </div>
             {children}
           </div>
@@ -83,7 +81,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
 
 // Text input styled for the auth card; red border when there is an error.
 export function authInputClass(hasError: boolean) {
-  return `w-full rounded-md border bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted outline-none transition focus:border-stage focus:ring-2 focus:ring-stage/15 ${
+  return `w-full rounded-lg border bg-white/[0.04] px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 ${
     hasError ? "border-danger" : "border-line-strong"
   }`;
 }
@@ -120,8 +118,8 @@ export function SuccessPanel({ title, children }: { title: string; children: Rea
       <span className="flex h-10 w-10 items-center justify-center rounded-md bg-ok-soft text-ok">
         <CheckIcon size={20} />
       </span>
-      <h2 className="mt-5 text-xl font-semibold">{title}</h2>
-      <div className="mt-2 text-sm text-ink-2">{children}</div>
+      <h2 className="mt-5 text-[26px] leading-tight font-semibold">{title}</h2>
+      <div className="mt-2 text-[15px] text-muted">{children}</div>
     </div>
   );
 }
@@ -131,7 +129,7 @@ export function PrimaryLink({ href, children }: { href: string; children: React.
   return (
     <Link
       href={href}
-      className="mt-6 flex w-full items-center justify-center rounded-md bg-stage px-4 py-2 text-sm font-medium text-on-accent transition hover:bg-stage-hover"
+      className="mt-6 flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-[15px] font-semibold text-on-accent transition-colors hover:bg-accent-hover"
     >
       {children}
     </Link>
@@ -150,7 +148,7 @@ export function SubmitButton({ loading, label, loadingLabel }: { loading: boolea
     <button
       type="submit"
       disabled={loading}
-      className="flex w-full items-center justify-center gap-2 rounded-md bg-stage px-4 py-2 text-sm font-medium text-on-accent transition hover:bg-stage-hover disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-[15px] font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {loading && <Spinner />}
       {loading ? loadingLabel : label}

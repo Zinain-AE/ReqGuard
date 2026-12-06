@@ -49,8 +49,8 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <h2 className="text-2xl font-semibold tracking-tight">Welcome back</h2>
-      <p className="mt-1.5 text-sm text-ink-2">Sign in to your ReqGuard workspace.</p>
+      <h2 className="text-[26px] leading-tight font-semibold">Welcome back</h2>
+      <p className="mt-1.5 text-[15px] text-muted">Sign in to your ReqGuard workspace.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
         <div>
@@ -88,7 +88,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="absolute inset-y-0 right-0 px-3.5 text-xs font-medium text-ink-2 transition hover:text-ink"
+              className="absolute inset-y-0 right-0 px-3.5 text-[13px] font-medium text-muted transition-colors hover:text-ink"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
@@ -102,11 +102,11 @@ export default function LoginPage() {
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="h-4 w-4 rounded accent-stage"
+              className="h-4 w-4 rounded accent-accent"
             />
             Remember me
           </label>
-          <Link href="/forgot-password" className="text-sm font-medium text-stage underline decoration-stage/30 underline-offset-2 transition hover:decoration-stage">
+          <Link href="/forgot-password" className="text-sm font-medium text-accent underline decoration-accent/30 underline-offset-2 transition hover:decoration-accent">
             Forgot password?
           </Link>
         </div>
@@ -115,7 +115,7 @@ export default function LoginPage() {
         {needsVerifying && (
           <Link
             href={`/verify-email?email=${encodeURIComponent(email.trim())}`}
-            className="block text-center text-sm font-medium text-stage underline decoration-stage/30 underline-offset-2 transition hover:decoration-stage"
+            className="block text-center text-sm font-medium text-accent underline decoration-accent/30 underline-offset-2 transition hover:decoration-accent"
           >
             Enter your code or get a new one
           </Link>
@@ -125,7 +125,7 @@ export default function LoginPage() {
 
       <p className="mt-8 text-center text-sm text-ink-2">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-medium text-stage underline decoration-stage/30 underline-offset-2 transition hover:decoration-stage">
+        <Link href="/register" className="font-medium text-accent underline decoration-accent/30 underline-offset-2 transition hover:decoration-accent">
           Create one
         </Link>
       </p>
