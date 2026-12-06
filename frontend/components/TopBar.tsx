@@ -183,23 +183,30 @@ function StageMenu({
   );
 }
 
+// Loads the project list and keeps the selection valid: drops deleted/foreign projects, picks the first if none
+function loadProjects(setProjects: (list: Project[]) => void) {
+  listProjects()
+    .then((list) => {
+      setProjects(list);
+      const current = readSelected();
+      if (!list.some((p) => String(p.id) === current)) setSelectedProject(list[0]?.id ?? null);
+    })
+    .catch(() => setProjects([]));
+}
+
 // Chooses the project that Sources, Messages and the other pages work on.
-// Reloads the list on every navigation so new or deleted projects show up.
+// Reloads the list on every navigation, and when the selection is a project it does not know yet.
 function ProjectPicker() {
   const pathname = usePathname();
   const selected = useSelectedProject();
   const [projects, setProjects] = useState<Project[] | null>(null);
+  // Selected somewhere else (e.g. a project just created on Home) but not in the list yet
+  const missing = projects !== null && selected !== null && !projects.some((p) => String(p.id) === selected);
 
+  useEffect(() => loadProjects(setProjects), [pathname]);
   useEffect(() => {
-    listProjects()
-      .then((list) => {
-        setProjects(list);
-        // Keep the selection valid: drop deleted/foreign projects, pick the first one if none
-        const current = readSelected();
-        if (!list.some((p) => String(p.id) === current)) setSelectedProject(list[0]?.id ?? null);
-      })
-      .catch(() => setProjects([]));
-  }, [pathname]);
+    if (missing) loadProjects(setProjects);
+  }, [missing]);
 
   if (projects === null) return <Skeleton width={72} height={16} />;
 

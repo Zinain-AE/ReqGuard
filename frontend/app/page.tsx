@@ -1,50 +1,54 @@
-// Public landing page. Logged-in users never see it: proxy.ts sends them from "/" to /home.
-// Every visual is built from the app's own components (IdTag, StatusDot, QuoteBlock) and inline SVG.
+// Public landing page (docs/design/Landing.html). Logged-in users never see it: proxy.ts sends them from "/" to /home.
+// Server component: the animations are CSS (app/landing.module.css); only the message-to-code story waits for
+// scrolling (PlayWhenVisible). The liquid background comes from the root layout.
 
 import Link from "next/link";
-import { ShieldIcon } from "@/components/AuthShell";
-import { IdTag, QuoteBlock, StatusDot, cardClass, primaryButton, secondaryButton } from "@/components/ui";
+import PlayWhenVisible from "@/components/landing/PlayWhenVisible";
 import { COURSE, TEAM_MEMBERS } from "@/lib/site";
-import { stageVars, type Stage } from "@/lib/stages";
+import s from "./landing.module.css";
 
-const CLIENT_LINE = "login ta taratari hote hobe, OTP o lagbe";
+const bigButton = "rounded-xl px-[26px] py-3.5 text-base no-underline transition-colors";
+const primaryBig = `${bigButton} bg-accent font-semibold text-on-accent hover:bg-accent-hover hover:text-on-accent`;
+const ghostBig = `${bigButton} border border-line-strong bg-white/[0.04] text-ink hover:bg-white/[0.12] hover:text-ink`;
+const sectionX = "mx-auto w-full max-w-[1280px] px-6 lg:px-16";
+const h2Class = "m-0 text-[32px] leading-[1.1] font-semibold tracking-[-0.01em] sm:text-[40px]";
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <header className="sticky top-0 z-20 border-b border-line bg-panel">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <ShieldIcon size={22} />
-            <span className="text-base font-semibold">ReqGuard</span>
+    <div className="flex min-h-screen flex-col text-ink">
+      <header className={`${sectionX} flex h-[72px] items-center justify-between`}>
+        <Link href="/" className="flex items-center gap-2.5 text-lg font-semibold text-ink no-underline">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B8CFF" strokeWidth="2" aria-hidden="true">
+            <path className={s.draw} pathLength={1} d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+            <path className={s.draw} pathLength={1} style={{ animationDelay: ".6s" }} d="M9 12l2 2 4-4" />
+          </svg>
+          ReqGuard
+        </Link>
+        <nav className="flex gap-2.5">
+          <Link href="/login" className="px-[18px] py-2.5 text-[15px] text-ink no-underline hover:text-ink">
+            Log in
           </Link>
-          <nav className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Link href="/login" className="rounded-md px-3 py-1.5 text-sm text-ink-2 hover:bg-subtle hover:text-ink">
-              Log in
-            </Link>
-            <Link href="/register" className={primaryButton}>
-              Create account
-            </Link>
-          </nav>
-        </div>
+          <Link
+            href="/register"
+            className="rounded-xl bg-accent px-[18px] py-2.5 text-[15px] font-semibold text-on-accent no-underline transition-colors hover:bg-accent-hover hover:text-on-accent"
+          >
+            Create account
+          </Link>
+        </nav>
       </header>
 
       <main className="flex-1">
         <Hero />
-        <StatsBand />
-        <Lifecycle />
-        <Journey />
-        <Why />
+        <ZigzagPath />
+        <MessageStory />
+        <HowItWorks />
+        <Tools />
         <CallToAction />
       </main>
 
-      <footer className="border-t border-line bg-panel">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-5 text-sm text-ink-2 sm:px-6">
-          <span className="flex items-center gap-2 font-semibold text-ink">
-            <ShieldIcon size={16} />
-            ReqGuard
-          </span>
-          <span>{COURSE}</span>
+      <footer className="border-t border-line">
+        <div className={`${sectionX} flex flex-wrap gap-x-6 gap-y-1 pt-6 pb-9 text-sm text-muted`}>
+          <span>ReqGuard · {COURSE}</span>
           {TEAM_MEMBERS.length > 0 && <span>Team: {TEAM_MEMBERS.join(", ")}</span>}
         </div>
       </footer>
@@ -52,487 +56,623 @@ export default function LandingPage() {
   );
 }
 
-function Eyebrow({ children, id }: { children: React.ReactNode; id?: string }) {
-  return (
-    <h2 id={id} className="font-mono text-xs font-medium tracking-wider text-ink-2 uppercase">
-      {children}
-    </h2>
-  );
-}
-
-// ---------- Hero ----------
-
 function Hero() {
   return (
-    <section className="paper border-b border-line">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_minmax(0,460px)]">
-        <div>
-          <p className="font-mono text-xs tracking-wider text-ink-2 uppercase">Requirements engineering workbench</p>
-          <h1 className="mt-3 text-4xl leading-tight font-semibold sm:text-5xl">
-            ReqGuard: from client chat to traced, tested code.
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-ink-2">
-            Turn client messages into validated requirements, test cases and tasks, then trace each one to the code and
-            tests in your repository.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className={`${primaryButton} px-4! py-2!`}>
-              Get started
-            </Link>
-            <Link href="/login" className={`${secondaryButton} px-4! py-2!`}>
-              Log in
-            </Link>
-          </div>
-        </div>
-
-        <FlowCard />
+    <section className={`${sectionX} flex flex-col items-center gap-5 pt-14 pb-6 text-center`}>
+      <span className={`${s.seq} text-sm tracking-[0.08em] text-muted`}>REQUIREMENTS, FROM CHAT TO CODE</span>
+      <h1
+        className={`${s.seq} m-0 max-w-[980px] text-[40px] leading-[1.05] font-semibold tracking-[-0.01em] sm:text-[52px] lg:text-[64px]`}
+        style={{ animationDelay: ".1s" }}
+      >
+        From client chat to traced, tested code
+      </h1>
+      <p
+        className={`${s.seq} m-0 max-w-[680px] text-lg leading-[1.6] text-ink-2 sm:text-[19px]`}
+        style={{ animationDelay: ".2s" }}
+      >
+        ReqGuard turns client messages and voice notes into checked requirements, test cases and tasks, then links
+        each one to the code and tests in your repository.
+      </p>
+      <div className={`${s.seq} flex flex-wrap justify-center gap-3`} style={{ animationDelay: ".3s" }}>
+        <Link href="/register" className={primaryBig}>
+          Get started
+        </Link>
+        <Link href="/login" className={ghostBig}>
+          Log in
+        </Link>
       </div>
     </section>
   );
 }
 
-function Connector({ label, delay }: { label: string; delay: string }) {
+// ---------- Zigzag path of glass platforms ----------
+
+type Platform = {
+  label: string;
+  caption: string;
+  // block: centre x, half width, y of the top's side corners, height of the sides
+  cx: number;
+  w: number;
+  mid: number;
+  side: number;
+  colors: { left: string; right: string; top: string; edge: string; light: string; tile: string; tileOpacity: number };
+  tile: { y: number; size: number; radius: number; scale: number; stroke: number; bobDelay: string };
+  icon: React.ReactNode;
+  alert?: boolean; // red dot: something waits for a person
+  delay: number; // index for the staggered animations
+  text: { x: number; y: number; anchor: "start" | "end" };
+};
+
+const PLATFORMS: Platform[] = [
+  {
+    label: "Collect",
+    caption: "Messages and voice notes",
+    cx: 230,
+    w: 95,
+    mid: 246,
+    side: 34,
+    colors: {
+      left: "#5FD0C1",
+      right: "#2E9E90",
+      top: "#7FE3D6",
+      edge: "#7FE3D6",
+      light: "#B8F2EA",
+      tile: "#5FD0C1",
+      tileOpacity: 0.16,
+    },
+    tile: { y: 170, size: 96, radius: 22, scale: 2.2, stroke: 1.6, bobDelay: "0s" },
+    icon: (
+      <>
+        <path d="M4 5h16v11H9l-5 4z" />
+        <path d="M8 10h8M8 13h5" />
+      </>
+    ),
+    delay: 0,
+    text: { x: 100, y: 60, anchor: "start" },
+  },
+  {
+    label: "Refine",
+    caption: "Checked, clarified, approved",
+    cx: 800,
+    w: 130,
+    mid: 594,
+    side: 46,
+    colors: {
+      left: "#93ABFF",
+      right: "#6B8CFF",
+      top: "#B3C4FF",
+      edge: "#B3C4FF",
+      light: "#DCE4FF",
+      tile: "#6B8CFF",
+      tileOpacity: 0.18,
+    },
+    tile: { y: 440, size: 120, radius: 26, scale: 2.8, stroke: 1.5, bobDelay: "-1.2s" },
+    icon: (
+      <>
+        <path d="M6 3h8l4 4v14H6z" />
+        <path d="M14 3v4h4" />
+        <path d="M9 13l2 2 4-4" />
+      </>
+    ),
+    alert: true,
+    delay: 1,
+    text: { x: 640, y: 330, anchor: "end" },
+  },
+  {
+    label: "Deliver",
+    caption: "Test cases and tasks",
+    cx: 250,
+    w: 95,
+    mid: 926,
+    side: 34,
+    colors: {
+      left: "#F0BE7A",
+      right: "#D39A4A",
+      top: "#F6D3A1",
+      edge: "#F6D3A1",
+      light: "#FBE7C9",
+      tile: "#F0BE7A",
+      tileOpacity: 0.16,
+    },
+    tile: { y: 830, size: 96, radius: 22, scale: 2.2, stroke: 1.6, bobDelay: "-2.4s" },
+    icon: (
+      <>
+        <path d="M10 6h10M10 12h10M10 18h10" />
+        <path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17" />
+      </>
+    ),
+    delay: 2,
+    text: { x: 90, y: 740, anchor: "start" },
+  },
+  {
+    label: "Trace",
+    caption: "Linked to code and tests",
+    cx: 880,
+    w: 85,
+    mid: 1120,
+    side: 30,
+    colors: {
+      left: "#C3B1FF",
+      right: "#A78BFA",
+      top: "#D6CAFF",
+      edge: "#D6CAFF",
+      light: "#EEE9FF",
+      tile: "#A78BFA",
+      tileOpacity: 0.18,
+    },
+    tile: { y: 1030, size: 88, radius: 20, scale: 2, stroke: 1.7, bobDelay: "-3.6s" },
+    icon: <path d="M9 8l-4 4 4 4M15 8l4 4-4 4M13 6l-2 12" />,
+    delay: 3,
+    text: { x: 1080, y: 1215, anchor: "end" },
+  },
+];
+
+// The dashed arrows between platforms, each in the colour of the stage it leads to
+const FLOWS = [
+  { d: "M330 210 C 560 190, 760 240, 790 360", head: "M776 344 l14 18 10-21", color: "#93ABFF", begin: [0, 1.3] },
+  { d: "M790 700 C 780 820, 560 850, 360 840", head: "M378 828 l-20 12 18 14", color: "#F0BE7A", begin: [0.4, 1.7] },
+  { d: "M250 1000 C 280 1120, 560 1150, 790 1130", head: "M772 1116 l20 14 -18 14", color: "#C3B1FF", begin: [0.8, 2.1] },
+];
+
+function PlatformStop({ p }: { p: Platform }) {
+  const { cx, w, mid, side, colors, tile } = p;
+  const front = mid + w / 2; // front corner of the top
+  const shadowY = front + side + 18;
+  const half = tile.size / 2;
+  const hitY = tile.y - half - 4;
   return (
-    <div
-      aria-hidden="true"
-      className="rise-in flex items-center gap-2 py-1.5 pl-6"
-      style={{ "--rise-delay": delay } as React.CSSProperties}
-    >
-      <svg width="12" height="22" viewBox="0 0 12 22" fill="none" className="text-line-strong">
-        <path d="M6 0v19M1.5 14.5 6 19l4.5-4.5" stroke="currentColor" strokeWidth="1.5" />
+    <g className={s.stop} style={{ "--glow": colors.edge } as React.CSSProperties}>
+      <title>{`${p.label}: ${p.caption}`}</title>
+      <rect x={cx - w} y={hitY} width={2 * w} height={shadowY + 5 - hitY} fill="transparent" />
+      <ellipse className={s.shadow} cx={cx} cy={shadowY} rx={w * 1.1} ry={w * 0.28} fill="#07080B" opacity=".7" />
+      <g className={s.lift}>
+        <g className={s.prism} style={{ animationDelay: `${0.1 + p.delay * 0.2}s` }}>
+          <polygon
+            points={`${cx - w},${mid} ${cx},${front} ${cx},${front + side} ${cx - w},${mid + side}`}
+            fill={colors.left}
+            fillOpacity=".32"
+            stroke={colors.edge}
+            strokeWidth="2"
+          />
+          <polygon
+            points={`${cx},${front} ${cx + w},${mid} ${cx + w},${mid + side} ${cx},${front + side}`}
+            fill={colors.right}
+            fillOpacity=".38"
+            stroke={colors.edge}
+            strokeWidth="2"
+          />
+          <polygon
+            points={`${cx},${mid - w / 2} ${cx + w},${mid} ${cx},${front} ${cx - w},${mid}`}
+            fill={colors.top}
+            fillOpacity=".4"
+            stroke={colors.light}
+            strokeWidth="2"
+          />
+          <ellipse cx={cx} cy={mid} rx={Math.round(w * 0.59)} ry={Math.round(w * 0.59) / 2} fill={colors.light} opacity=".3" />
+        </g>
+        <g className={s.up}>
+          <g className={s.seq} style={{ animationDelay: `${0.9 + p.delay * 0.2}s` }}>
+            <g className={s.bob} style={{ animationDelay: tile.bobDelay }}>
+              <g transform={`translate(${cx} ${tile.y})`}>
+                <rect
+                  x={-half}
+                  y={-half}
+                  width={tile.size}
+                  height={tile.size}
+                  rx={tile.radius}
+                  fill={colors.tile}
+                  fillOpacity={colors.tileOpacity}
+                  stroke={colors.edge}
+                  strokeWidth="2"
+                />
+                <g
+                  transform={`translate(${-12 * tile.scale} ${-12 * tile.scale}) scale(${tile.scale})`}
+                  fill="none"
+                  stroke={colors.light}
+                  strokeWidth={tile.stroke}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {p.icon}
+                </g>
+                {p.alert && <circle className={s.pulse} cx={half - 2} cy={-half + 2} r="12" fill="#FF6B5E" />}
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function ZigzagPath() {
+  return (
+    <section className={`${sectionX} ${s.stage3d} flex flex-col items-center pt-5 pb-2.5`}>
+      <div className={`${s.float} w-full max-w-[1100px]`}>
+        <div className={s.tilt}>
+          <svg
+            viewBox="0 0 1100 1240"
+            className="block h-auto w-full overflow-visible"
+            role="img"
+            aria-label="Zigzag path of glass platforms with floating icons: a chat bubble for Collect, a checked document for Refine, a checklist for Deliver and code for Trace, joined by moving dashed arrows"
+          >
+            {FLOWS.map((f) => (
+              <g key={f.d} fill="none" stroke={f.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path className={s.flow} d={f.d} />
+                <path d={f.head} />
+              </g>
+            ))}
+            {PLATFORMS.map((p) => (
+              <PlatformStop key={p.label} p={p} />
+            ))}
+            <g className={s.moving}>
+              {FLOWS.flatMap((f) =>
+                f.begin.map((b) => (
+                  <circle key={`${f.d}-${b}`} r="7" fill={f.color}>
+                    <animateMotion dur="2.6s" begin={`${b}s`} repeatCount="indefinite" path={f.d} />
+                  </circle>
+                )),
+              )}
+            </g>
+            {PLATFORMS.map((p) => (
+              <g key={p.label} fontFamily="var(--font-inter), Inter, sans-serif" textAnchor={p.text.anchor}>
+                <text x={p.text.x} y={p.text.y} fontSize="40" fontWeight="600" fill={p.colors.edge}>
+                  {p.label}
+                </text>
+                <text x={p.text.x} y={p.text.y + 32} fontSize="19" fill="#C9CEDA">
+                  {p.caption}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
+      </div>
+      <div className={`${s.hint} mt-[34px] text-sm text-muted`}>Scroll to see how it works ↓</div>
+    </section>
+  );
+}
+
+// ---------- One message, followed all the way (laptop) ----------
+
+const CLIENT_LINE = "Page gula taratari load hote hobe, ar login e OTP lagbe.";
+const TYPE_START = 0.6;
+const TYPE_END = 2.5;
+
+function Typed({ text }: { text: string }) {
+  const step = (TYPE_END - TYPE_START) / text.length;
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {[...text].map((ch, i) => (
+          <span key={i} className={s.tw} style={{ animationDelay: `${(TYPE_START + i * step).toFixed(2)}s` }}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+function StepArrow({ color, textColor, delay, children }: { color: string; textColor: string; delay: number; children: string }) {
+  return (
+    <div className="my-2 ml-3.5 flex h-9 items-center gap-3">
+      <svg className={s.seq} style={{ animationDelay: `${delay}s` }} width="12" height="36" viewBox="0 0 12 36" aria-hidden="true">
+        <path className={s.flow} d="M6 0 V36" stroke={color} strokeWidth="2.5" fill="none" />
       </svg>
-      <span className="font-mono text-[11px] text-ink-2">{label}</span>
+      <span className={`${s.seq} text-[13px]`} style={{ animationDelay: `${delay + 0.1}s`, color: textColor }}>
+        {children}
+      </span>
     </div>
   );
 }
 
-// A message, the requirement extracted from it, and its trace: built from the app's real pieces
-function FlowCard() {
+const REQS = [
+  { id: "REQ-031", text: "The system shall ask for an OTP at login.", status: "Accepted", color: "#B3C4FF", delay: 2.9 },
+  { id: "REQ-032", text: "Pages shall load quickly.", status: "Vague: “taratari”", color: "#F0BE7A", delay: 3.1 },
+];
+
+function MessageStory() {
   return (
-    <figure aria-label="Example: a client message becomes a requirement traced to code and tests" className="w-full">
-      {/* Client message */}
-      <div
-        className={`${cardClass} rise-in border-t-[3px] border-t-stage p-3 shadow-sm`}
-        style={{ ...stageVars("collect"), "--rise-delay": "0.1s" } as React.CSSProperties}
-      >
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-mono text-stage">telegram · Acme client group</span>
-          <span className="font-mono text-ink-2">10:42</span>
-        </div>
-        <div className="mt-2 flex items-end gap-2">
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-stage-tint font-mono text-[11px] font-semibold text-stage"
-          >
-            K
-          </span>
-          <div className="rounded-md rounded-bl-none bg-stage-tint px-3 py-2">
-            <p className="text-xs font-medium text-stage">Karim</p>
-            <p className="text-sm text-ink">{CLIENT_LINE}</p>
-          </div>
-        </div>
-      </div>
-
-      <Connector label="extracted · rule-checked" delay="0.45s" />
-
-      {/* Extracted requirement */}
-      <div
-        className={`${cardClass} rise-in border-t-[3px] border-t-stage p-3 shadow-sm`}
-        style={{ ...stageVars("refine"), "--rise-delay": "0.6s" } as React.CSSProperties}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <IdTag>REQ-017</IdTag>
-          <span className="text-xs text-ink-2">Functional</span>
-          <span className="ml-auto flex items-center gap-1.5 text-xs text-ink-2">
-            Quality
-            <span className="font-mono font-semibold text-ink">82</span>
-            <span aria-hidden="true" className="h-1.5 w-14 overflow-hidden rounded-sm bg-subtle">
-              <span className="block h-full w-[82%] bg-stage" />
-            </span>
-          </span>
-        </div>
-        <p className="mt-2 text-sm text-ink">
-          The system shall let users log in quickly and verify them with a one-time password (OTP).
+    <section className={`${sectionX} flex flex-col items-center gap-12 pt-[70px] pb-[30px] lg:flex-row`}>
+      <div className="flex flex-1 flex-col gap-4">
+        <h2 className={h2Class}>One message, followed all the way</h2>
+        <p className="m-0 text-[17px] leading-[1.65] text-ink-2">
+          A client writes in Banglish. ReqGuard pulls out the requirements, flags the vague word, and once the team
+          approves, turns it into a test case, a task and a link to the code.
         </p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <StatusDot tone="warning">
-            vague word: <span className="font-mono">taratari</span>
-          </StatusDot>
-          <span className="text-xs text-ink-2">source sentence kept</span>
-        </div>
       </div>
 
-      <Connector label="linked · confirmed" delay="0.95s" />
-
-      {/* Trace row */}
-      <div
-        className={`${cardClass} rise-in border-t-[3px] border-t-stage p-3 shadow-sm`}
-        style={{ ...stageVars("trace"), "--rise-delay": "1.1s" } as React.CSSProperties}
-      >
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
-          <IdTag>REQ-017</IdTag>
-          <span aria-hidden="true" className="text-ink-2">
-            →
-          </span>
-          <span className="text-xs text-ink-2">commit</span>
-          <IdTag>50b0a21</IdTag>
-          <span aria-hidden="true" className="text-ink-2">
-            →
-          </span>
-          <span className="font-mono text-xs text-ink">test_reset_password.py</span>
-        </div>
-        <div className="mt-2 flex items-center justify-between border-t border-line pt-2">
-          <StatusDot tone="success">Code + tests</StatusDot>
-          <span className="font-mono text-[11px] text-stage">trace</span>
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-// ---------- Stats ----------
-
-const STATS: { stage: Stage; value: string; label: string }[] = [
-  { stage: "collect", value: "10", label: "message sources" },
-  { stage: "refine", value: "Bangla + English", label: "voice notes transcribed" },
-  { stage: "deliver", value: "1200+", label: "automated tests" },
-  { stage: "trace", value: "REQ → code → test", label: "traceability" },
-];
-
-function StatsBand() {
-  return (
-    <section aria-label="ReqGuard in numbers" className="border-b border-line bg-panel">
-      <dl className="mx-auto grid w-full max-w-6xl grid-cols-2 lg:grid-cols-4">
-        {STATS.map((s) => (
-          <div
-            key={s.label}
-            style={stageVars(s.stage)}
-            className="flex flex-col border-b border-l-[3px] border-line border-l-stage bg-stage-tint px-4 py-4 sm:px-6 lg:border-b-0"
-          >
-            <dt className="order-2 text-sm text-ink-2">{s.label}</dt>
-            <dd className="font-mono text-lg font-semibold text-stage sm:text-xl">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-// ---------- Lifecycle ----------
-
-const LIFECYCLE: { stage: Stage; label: string; title: string; points: string[]; icon: React.ReactNode }[] = [
-  {
-    stage: "collect",
-    label: "Collect",
-    title: "Every client message in one place",
-    points: [
-      "Import from Telegram, Gmail, Slack, Discord and Jira, or upload WhatsApp and Messenger exports",
-      "Voice notes are transcribed, in Bangla or English",
-    ],
-    icon: <path d="M3 13h5l1.5 2.5h5L16 13h5M3 13l2.5-8h13L21 13v6H3v-6Z" />,
-  },
-  {
-    stage: "refine",
-    label: "Refine",
-    title: "Requirements you can check",
-    points: [
-      "Extracted with the client's exact sentence as the source",
-      "Validation flags vague wording, missing information, duplicates and possible conflicts",
-      "Clarification questions, acceptance criteria and test cases",
-    ],
-    icon: <path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5" />,
-  },
-  {
-    stage: "deliver",
-    label: "Deliver",
-    title: "From approval to tasks",
-    points: [
-      "Approved requirements grouped into tasks by module",
-      "Suggested assignees by skill and workload",
-      "Push tasks to Jira",
-    ],
-    icon: <path d="M4 4h4.5v16H4V4Zm5.75 0h4.5v11h-4.5V4ZM15.5 4H20v7h-4.5V4Z" />,
-  },
-  {
-    stage: "trace",
-    label: "Trace",
-    title: "Linked to code and tests",
-    points: [
-      "Requirement → code → test links from your GitHub repository",
-      "AI suggests links; people confirm them",
-      "Coverage per acceptance criterion",
-    ],
-    icon: <path d="M6 3v12m0 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm12-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 0a9 9 0 0 1-9 9" />,
-  },
-];
-
-function Lifecycle() {
-  return (
-    <section aria-labelledby="lifecycle-title" className="paper border-b border-line">
-      <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-        <Eyebrow id="lifecycle-title">The lifecycle</Eyebrow>
-        <p className="mt-2 max-w-2xl text-2xl font-semibold">Four stages, one thread from chat to code.</p>
-        <ol className="relative mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {/* The line that connects the stages (wide screens) */}
-          <span aria-hidden="true" className="absolute inset-x-6 top-[30px] hidden h-px bg-line-strong lg:block" />
-          {LIFECYCLE.map((step, i) => (
-            <li
-              key={step.stage}
-              style={stageVars(step.stage)}
-              className="relative flex flex-col rounded-md border border-line bg-panel transition duration-200 hover:-translate-y-1 hover:border-stage/40 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      <PlayWhenVisible className="flex w-full max-w-[700px] shrink-0 flex-col items-center">
+        <div className={`${s.seq} flex w-full flex-col items-center`} style={{ animationDelay: ".2s" }}>
+          {/* Screen and bezel */}
+          <div className="relative w-full max-w-[640px] rounded-t-[18px] rounded-b-[4px] border-[1.5px] border-[#4A4F58] bg-[#050608] px-2.5 pt-2.5 pb-3 shadow-[0_30px_70px_rgba(0,0,0,.5)]">
+            <div
+              aria-hidden="true"
+              className="absolute top-[9px] left-1/2 z-[1] -ml-[55px] flex h-5 w-[110px] items-center justify-center rounded-b-[10px] bg-[#050608]"
             >
-              <div className="flex items-center gap-3 rounded-t-md border-b border-line bg-stage-tint px-4 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-stage/30 bg-panel text-stage">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    {step.icon}
-                  </svg>
+              <div className="h-1.5 w-1.5 rounded-full bg-[#1E2530]" />
+            </div>
+            <div className="flex flex-col rounded-[10px] border border-[rgba(220,224,232,.2)] bg-[#151821] p-4 sm:p-6">
+              <div aria-hidden="true" className="-mt-2 mb-4 flex gap-2">
+                <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
+                <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+                <span className="h-3 w-3 rounded-full bg-[#28C840]" />
+              </div>
+
+              <div className={`${s.seq} flex justify-between text-[13px] text-muted`} style={{ animationDelay: ".45s" }}>
+                <span>
+                  <span className="font-medium text-[#7FE3D6]">Telegram</span> · Nadia (client)
                 </span>
-                <div>
-                  <p className="font-mono text-[11px] font-semibold tracking-wider text-stage uppercase">
-                    {String(i + 1).padStart(2, "0")} · {step.label}
-                  </p>
-                  <h3 className="font-semibold text-ink">{step.title}</h3>
+                <span>just now</span>
+              </div>
+              <p
+                className={`${s.seq} mt-2 mb-0 self-start rounded-[4px_14px_14px_14px] border border-[rgba(127,227,214,.35)] bg-[rgba(95,208,193,.12)] px-4 py-3 text-base leading-[1.4]`}
+                style={{ animationDelay: ".5s" }}
+              >
+                <Typed text={CLIENT_LINE} />
+              </p>
+
+              <StepArrow color="#93ABFF" textColor="#B3C4FF" delay={2.6}>
+                AI extracts 2 requirements
+              </StepArrow>
+
+              <div className="flex flex-col gap-2">
+                {REQS.map((r) => (
+                  <div
+                    key={r.id}
+                    className={`${s.seq} flex items-baseline gap-3.5 rounded-[10px] border border-[rgba(147,171,255,.28)] bg-[rgba(147,171,255,.1)] px-3.5 py-3`}
+                    style={{ animationDelay: `${r.delay}s` }}
+                  >
+                    <span className="font-mono text-[13px] text-[#DCE4FF]">{r.id}</span>
+                    <span className="flex-1 text-[15px]">{r.text}</span>
+                    <span className="text-[13px]" style={{ color: r.color }}>
+                      {r.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <StepArrow color="#F0BE7A" textColor="#F6D3A1" delay={3.4}>
+                Approved, then tested, assigned and linked
+              </StepArrow>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div
+                  className={`${s.seq} rounded-[10px] border border-[rgba(220,224,232,.16)] bg-white/[0.05] px-3.5 py-3`}
+                  style={{ animationDelay: "3.7s" }}
+                >
+                  <div className="text-xs text-[#F6D3A1]">Test case</div>
+                  <div className="mt-1 text-sm">OTP asked at login</div>
+                </div>
+                <div
+                  className={`${s.seq} rounded-[10px] border border-[rgba(220,224,232,.16)] bg-white/[0.05] px-3.5 py-3`}
+                  style={{ animationDelay: "3.85s" }}
+                >
+                  <div className="text-xs text-[#F6D3A1]">Task</div>
+                  <div className="mt-1 text-sm">T-09 · Zinain</div>
+                </div>
+                <div
+                  className={`${s.seq} rounded-[10px] border border-[rgba(195,177,255,.35)] bg-[rgba(167,139,250,.1)] px-3.5 py-3`}
+                  style={{ animationDelay: "4s" }}
+                >
+                  <div className="text-xs text-[#D6CAFF]">Code</div>
+                  <div className="mt-1 font-mono text-[13px]">auth/otp.py</div>
                 </div>
               </div>
-              <ul className="space-y-2 px-4 py-3 text-sm text-ink-2">
-                {step.points.map((point) => (
-                  <li key={point} className="flex gap-2">
-                    <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 bg-stage" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              {i < LIFECYCLE.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-[18px] -right-[22px] z-10 hidden h-6 w-6 items-center justify-center rounded-md border border-line-strong bg-panel text-xs text-ink-2 lg:flex"
-                >
-                  →
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
 
-// ---------- How a requirement moves ----------
-
-const JOURNEY: { stage: Stage; title: string; body: React.ReactNode }[] = [
-  {
-    stage: "collect",
-    title: "Message",
-    body: <QuoteBlock channel="telegram · Karim">{CLIENT_LINE}</QuoteBlock>,
-  },
-  {
-    stage: "refine",
-    title: "Requirement",
-    body: (
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <IdTag>REQ-017</IdTag>
-          <StatusDot tone="warning">vague word</StatusDot>
-        </div>
-        <p className="text-sm text-ink">The system shall let users log in quickly…</p>
-      </div>
-    ),
-  },
-  {
-    stage: "refine",
-    title: "Clarified",
-    body: (
-      <div className="space-y-1.5 text-sm">
-        <p className="text-ink-2">
-          <span className="font-mono text-xs">Q</span> How fast should login be?
-        </p>
-        <p className="text-ink">
-          <span className="font-mono text-xs text-ink-2">A</span> Within 3 seconds.
-        </p>
-        <StatusDot tone="success">answered</StatusDot>
-      </div>
-    ),
-  },
-  {
-    stage: "refine",
-    title: "Approved",
-    body: (
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <IdTag>REQ-017</IdTag>
-          <IdTag>v2</IdTag>
-          <StatusDot tone="success">approved</StatusDot>
-        </div>
-        <p className="text-sm text-ink">The system shall log users in within 3 seconds.</p>
-      </div>
-    ),
-  },
-  {
-    stage: "trace",
-    title: "Traced",
-    body: (
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <IdTag>50b0a21</IdTag>
-          <span className="font-mono text-xs text-ink">test_reset_password.py</span>
-        </div>
-        <StatusDot tone="success">Code + tests</StatusDot>
-      </div>
-    ),
-  },
-];
-
-function Journey() {
-  return (
-    <section aria-labelledby="journey-title" className="border-b border-line bg-panel">
-      <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-        <Eyebrow id="journey-title">How a requirement moves</Eyebrow>
-        <p className="mt-2 max-w-2xl text-2xl font-semibold">One sentence from a client, followed all the way.</p>
-        <ol className="relative mt-8 grid gap-6 border-l border-line-strong pl-6 lg:grid-cols-5 lg:gap-4 lg:border-l-0 lg:pl-0">
-          {/* Timeline rule on wide screens */}
-          <span aria-hidden="true" className="absolute inset-x-0 top-[11px] hidden h-px bg-line-strong lg:block" />
-          {JOURNEY.map((step, i) => (
-            <li key={step.title} style={stageVars(step.stage)} className="relative">
-              <span
-                aria-hidden="true"
-                className="absolute top-0 -left-[35px] flex h-[22px] w-[22px] items-center justify-center rounded-md border border-stage bg-stage-tint font-mono text-[11px] font-semibold text-stage lg:static"
+              <div
+                className={`${s.seq} mt-4 flex items-center gap-2.5 text-sm text-[#D6CAFF]`}
+                style={{ animationDelay: "4.3s" }}
               >
-                {i + 1}
-              </span>
-              <h3 className="mt-0 font-semibold text-ink lg:mt-3">
-                {step.title}
-                <span className="sr-only"> (step {i + 1})</span>
-              </h3>
-              <div className={`${cardClass} mt-2 border-t-2 border-t-stage p-3`}>{step.body}</div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-// ---------- Why ----------
-
-const WHY = [
-  {
-    title: "Nothing is lost",
-    text: "Every requirement keeps the client's exact sentence and the message it came from, in Bangla, Banglish or English.",
-  },
-  {
-    title: "AI suggests, people decide",
-    text: "Extraction, questions, test cases and trace links start as suggestions. The team lead accepts, edits or rejects each one.",
-  },
-  {
-    title: "Evidence, not guesses",
-    text: "Links point at real commits and test functions, and findings are worded with care: a possible conflict, a potential test gap.",
-  },
-];
-
-const CHAT = [
-  { who: "Karim", text: "bhai login ta taratari hote hobe", time: "10:42" },
-  { who: "Karim", text: "and OTP o lagbe, sms e", time: "10:42" },
-  { who: "Nadia", text: "report ta CSV te export korte chai monthly", time: "11:05" },
-  { who: "Karim", text: "ar dark mode o thakle bhalo hoy", time: "11:07" },
-  { who: "Nadia", text: "login e Google o rakhen please", time: "14:30" },
-];
-
-const CLEAN: { id: string; text: string; tone: "success" | "warning" | "neutral"; status: string }[] = [
-  { id: "REQ-017", text: "The system shall log users in within 3 seconds.", tone: "success", status: "approved" },
-  {
-    id: "REQ-018",
-    text: "The system shall verify sign-in with an OTP sent by SMS.",
-    tone: "success",
-    status: "approved",
-  },
-  { id: "REQ-019", text: "The admin shall export the monthly report as CSV.", tone: "warning", status: "clarifying" },
-  { id: "REQ-020", text: "The system should offer a dark mode.", tone: "neutral", status: "suggested" },
-  { id: "REQ-021", text: "The system shall support sign-in with Google.", tone: "neutral", status: "suggested" },
-];
-
-function Why() {
-  return (
-    <section aria-labelledby="why-title" className="paper border-b border-line">
-      <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-        <Eyebrow id="why-title">Why ReqGuard</Eyebrow>
-        <ul className="mt-6 grid gap-6 md:grid-cols-3">
-          {WHY.map((w) => (
-            <li key={w.title} className="border-l-2 border-accent pl-4">
-              <h3 className="font-semibold text-ink">{w.title}</h3>
-              <p className="mt-1 text-sm text-ink-2">{w.text}</p>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
-          {/* Before: the chat as it arrives */}
-          <div className={cardClass} style={stageVars("collect")}>
-            <p className="border-b border-line px-4 py-2 font-mono text-xs text-ink-2">
-              Before · <span className="text-stage">client chat</span>
-            </p>
-            <ul className="space-y-2 p-4">
-              {CHAT.map((m, i) => (
-                <li key={i} className={`flex ${m.who === "Nadia" ? "justify-end" : ""}`}>
-                  <div className="max-w-[85%] rounded-md bg-stage-tint px-3 py-1.5">
-                    <p className="text-[11px] font-medium text-stage">
-                      {m.who} <span className="font-mono font-normal text-ink-2">{m.time}</span>
-                    </p>
-                    <p className="text-sm text-ink">{m.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                <span className={`${s.ring} h-2.5 w-2.5 rounded-full bg-[#A78BFA]`} />
+                REQ-031 traced to code and tests
+              </div>
+            </div>
           </div>
-
-          <span aria-hidden="true" className="justify-self-center font-mono text-ink-2 lg:text-lg">
-            <span className="lg:hidden">↓</span>
-            <span className="hidden lg:inline">→</span>
-          </span>
-
-          {/* After: a requirement list */}
-          <div className={cardClass} style={stageVars("refine")}>
-            <p className="border-b border-line px-4 py-2 font-mono text-xs text-ink-2">
-              After · <span className="text-stage">requirements</span>
-            </p>
-            <ul className="divide-y divide-line">
-              {CLEAN.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-2.5">
-                  <IdTag>{r.id}</IdTag>
-                  <span className="min-w-0 flex-1 text-sm text-ink">{r.text}</span>
-                  <StatusDot tone={r.tone}>{r.status}</StatusDot>
-                </li>
-              ))}
-            </ul>
+          {/* Base */}
+          <div
+            aria-hidden="true"
+            className="h-3.5 w-full max-w-[720px] rounded-t-[2px] rounded-b-[18px] border border-t-0 border-[#DDE0E6] bg-[#C5C9D1] shadow-[0_18px_30px_rgba(0,0,0,.45)]"
+          >
+            <div className="mx-auto h-[5px] w-[110px] rounded-b-lg bg-[#9499A3]" />
           </div>
         </div>
+      </PlayWhenVisible>
+    </section>
+  );
+}
+
+// ---------- How it works ----------
+
+const STEPS = [
+  {
+    n: "01",
+    title: "Collect",
+    text: "Telegram, Gmail, Slack, Discord, Jira, chat exports and Bangla or English voice notes in one place.",
+    rgb: "95 208 193",
+    bg: 0.13,
+    border: "rgb(127 227 214 / .45)",
+    num: "#7FE3D6",
+    head: "#B8F2EA",
+  },
+  {
+    n: "02",
+    title: "Refine",
+    text: "AI finds requirements, flags vague, duplicate and conflicting ones; the client clarifies from a link.",
+    rgb: "107 140 255",
+    bg: 0.14,
+    border: "rgb(147 171 255 / .48)",
+    num: "#B3C4FF",
+    head: "#DCE4FF",
+  },
+  {
+    n: "03",
+    title: "Deliver",
+    text: "Approved requirements become test cases and tasks with a suggested person, pushed to Jira.",
+    rgb: "240 190 122",
+    bg: 0.12,
+    border: "rgb(246 211 161 / .45)",
+    num: "#F6D3A1",
+    head: "#FBE7C9",
+  },
+  {
+    n: "04",
+    title: "Trace",
+    text: "Each requirement is linked to code and tests on GitHub, with drift alerts and a release report.",
+    rgb: "167 139 250",
+    bg: 0.14,
+    border: "rgb(195 177 255 / .48)",
+    num: "#D6CAFF",
+    head: "#EEE9FF",
+  },
+];
+
+function HowItWorks() {
+  return (
+    <section className={`${sectionX} flex flex-col gap-[22px] py-10`}>
+      <h2 className={h2Class}>How it works</h2>
+      <div className="grid gap-5 md:grid-cols-2">
+        {STEPS.map((step, i) => (
+          <div
+            key={step.n}
+            className={`${s.card} flex min-h-[220px] flex-col gap-2.5 rounded-[18px] border p-8 backdrop-blur-[24px] backdrop-saturate-150`}
+            style={{
+              animationDelay: `${0.05 + i * 0.07}s`,
+              background: `rgb(${step.rgb} / ${step.bg})`,
+              borderColor: step.border,
+              boxShadow: `inset 0 1px 0 rgba(255,255,255,.18), 0 24px 60px rgba(0,0,0,.35), 0 0 48px rgb(${step.rgb} / .14)`,
+            }}
+          >
+            <span className="text-[15px] font-semibold" style={{ color: step.num }}>
+              {step.n}
+            </span>
+            <h3 className="m-0 text-[26px] font-semibold" style={{ color: step.head }}>
+              {step.title}
+            </h3>
+            <p className="m-0 text-base leading-[1.6] text-ink-2">{step.text}</p>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
-// ---------- Call to action ----------
+// ---------- Works with your tools (simple icons, not brand logos) ----------
+
+const TOOLS: { name: string; color: string; icon: React.ReactNode }[] = [
+  {
+    name: "Telegram",
+    color: "#2AABEE",
+    icon: (
+      <>
+        <path d="M4 5h16v11H9l-5 4z" />
+        <path d="M8 10h8M8 13h5" />
+      </>
+    ),
+  },
+  {
+    name: "Gmail",
+    color: "#EA4335",
+    icon: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </>
+    ),
+  },
+  {
+    name: "Slack",
+    color: "#C04BA8",
+    icon: (
+      <>
+        <rect x="3" y="4" width="14" height="10" rx="2" />
+        <path d="M7 18h12v-8" />
+        <path d="M7 8h6M7 11h4" />
+      </>
+    ),
+  },
+  {
+    name: "Discord",
+    color: "#6B7CFF",
+    icon: (
+      <>
+        <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+        <rect x="3" y="13" width="4" height="7" rx="1.5" />
+        <rect x="17" y="13" width="4" height="7" rx="1.5" />
+      </>
+    ),
+  },
+  {
+    name: "Jira",
+    color: "#2684FF",
+    icon: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M9 4v16M15 4v16" />
+        <path d="M5 8h2M11 8h2M11 11h2M17 8h2" />
+      </>
+    ),
+  },
+  { name: "GitHub", color: "#C9CEDA", icon: <path d="M9 8l-4 4 4 4M15 8l4 4-4 4M13 6l-2 12" /> },
+  {
+    name: "WhatsApp",
+    color: "#25D366",
+    icon: (
+      <>
+        <rect x="7" y="3" width="10" height="18" rx="2" />
+        <path d="M11 18h2" />
+      </>
+    ),
+  },
+];
+
+function Tools() {
+  return (
+    <section className={`${sectionX} flex flex-col gap-[18px] py-[30px]`}>
+      <h2 className="m-0 text-[32px] leading-[1.1] font-semibold tracking-[-0.01em]">Works with your tools</h2>
+      <ul className="m-0 flex list-none flex-wrap gap-3.5 p-0">
+        {TOOLS.map((tool) => (
+          <li
+            key={tool.name}
+            className="flex h-[120px] w-[140px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-[rgba(220,224,232,.16)] bg-white/[0.06]"
+          >
+            <div
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] border"
+              style={{ background: `${tool.color}26`, borderColor: `${tool.color}66` }}
+            >
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={tool.color}
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {tool.icon}
+              </svg>
+            </div>
+            <span className="text-[15px] font-semibold text-ink">{tool.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function CallToAction() {
   return (
-    <section style={stageVars("refine")} className="border-b border-line bg-stage-tint">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-12 sm:px-6">
+    <section className={`${sectionX} pt-[30px] pb-[50px]`}>
+      <div className="glass flex flex-wrap items-center justify-between gap-6 p-10">
         <div>
-          <p className="text-2xl font-semibold text-ink">Start with one client conversation.</p>
-          <p className="mt-1 text-ink-2">Import it, check the requirements, and follow each one to code and tests.</p>
+          <h2 className="m-0 text-[32px] leading-[1.1] font-semibold tracking-[-0.01em]">Start a project</h2>
+          <p className="mt-2 mb-0 text-base text-ink-2">AI suggests. Your team decides.</p>
         </div>
-        <Link href="/register" className={`${primaryButton} px-5! py-2.5! text-base!`}>
-          Start a project
+        <Link href="/register" className={primaryBig}>
+          Create account
         </Link>
       </div>
     </section>

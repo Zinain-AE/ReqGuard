@@ -89,6 +89,7 @@ export default function HomePage() {
           <NewProjectForm
             onCreated={(project) => {
               setProjects((list) => [project, ...(list ?? [])]);
+              setSelectedProject(project.id); // the top bar picks it up and reloads its list
               setShowForm(false);
             }}
             onCancel={() => setShowForm(false)}
