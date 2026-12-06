@@ -3,6 +3,7 @@
 // Test Cases page (Step 8B): acceptance criteria and Given/When/Then test cases grouped by requirement. The AI's
 // items are drafts until the lead accepts them; edits are saved as new versions. Export lists approved
 // requirements with their accepted items.
+// Calm dark look: header with the exports and Generate, a filter row, a flat glass card per requirement.
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -11,11 +12,14 @@ import { ToastStack, useToasts } from "@/components/Toast";
 import {
   ErrorBanner,
   IdTag,
-  StatusDot,
+  PageHeader,
+  Skeleton,
+  StatusLight,
   errorText,
+  ghostButton,
   inputClass,
   primaryButton,
-  secondaryButton,
+  smallGhostButton,
 } from "@/components/ui";
 import { ModelBadge, StatusText, formatTime } from "@/components/requirements/labels";
 import {
@@ -36,14 +40,28 @@ import {
   type TestCaseGroup,
   type TestCaseType,
   type TestCaseVersion,
+  testCaseExportUrl,
 } from "@/lib/api";
 import { wordDiff } from "@/lib/wordDiff";
 import { describeGeneration } from "./generation";
 import { CriterionDialog, TYPE_LABELS, TestCaseDialog } from "./ItemDialogs";
 
-const smallButton = "rounded-md px-2 py-1 text-xs font-medium transition disabled:opacity-50";
-// The test type is a kind, not a status: a quiet mono label
-const TYPE_LABEL = "rounded-sm border border-line px-1 font-mono text-[11px] tracking-wider text-ink-2 uppercase";
+const smallButton = "rounded-md px-2 py-1 text-[13px] font-medium transition-colors disabled:opacity-50";
+// The test type is a kind, not a status: quiet muted text
+const TYPE_LABEL = "text-[13px] text-muted";
+// Given / When / Then in the page's stage colour (Refine blue)
+const STEP_LABEL = "text-[13px] font-semibold text-stage";
+
+export function TestCasesHeader({ actions }: { actions?: React.ReactNode }) {
+  return (
+    <PageHeader
+      crumbs={["Project", "Refine", "Test Cases"]}
+      title="Test Cases"
+      description="Acceptance criteria and Given/When/Then test cases for approved requirements. AI suggestions are drafts until you accept them. They describe planned checks; they do not show that the system works."
+      actions={actions}
+    />
+  );
+}
 
 type Filters = { status: ItemStatus | ""; type: TestCaseType | ""; requirement: string; needsReview: boolean };
 
@@ -124,28 +142,53 @@ export default function TestCasesView({ projectId }: { projectId: string }) {
 
   const needReview = (groups ?? []).reduce((n, g) => n + g.test_cases.filter((t) => t.needs_review).length, 0);
 
+  const header = (
+    <TestCasesHeader
+      actions={
+        <>
+          <a href={testCaseExportUrl(projectId, "csv")} download className={ghostButton}>
+            Export CSV
+          </a>
+          <a href={testCaseExportUrl(projectId, "pdf")} download className={ghostButton}>
+            Export PDF
+          </a>
+          <button
+            type="button"
+            onClick={() => void generate()}
+            disabled={working !== null || !groups}
+            className={primaryButton}
+          >
+            {working === "generate" ? "Writing test cases…" : "Generate for all approved"}
+          </button>
+        </>
+      }
+    />
+  );
+
   if (result?.error) {
     return (
-      <div>
+      <div className="space-y-6">
+        {header}
         <ErrorBanner message={`Could not load test cases: ${result.error}`} />
       </div>
     );
   }
-  if (!groups) return <p className="text-sm text-ink-2">Loading…</p>;
+  if (!groups) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <Skeleton height={40} width={520} />
+        {[0, 1].map((n) => (
+          <Skeleton key={n} height={240} className="rounded-[14px]!" />
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-3 rounded-md border border-line bg-panel p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => void generate()} disabled={working !== null} className={primaryButton}>
-          {working === "generate" ? "Writing test cases…" : "Generate for all approved"}
-        </button>
-        <p className="text-xs text-ink-2 sm:ml-2">
-          The export lists approved requirements with their accepted criteria and test cases.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+    <div className="space-y-[22px]">
+      {header}
+      <div className="flex flex-wrap items-center gap-2.5">
         <select
           aria-label="Filter by status"
           value={filters.status}
@@ -185,30 +228,38 @@ export default function TestCasesView({ projectId }: { projectId: string }) {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-ink">
+        <label
+          className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm transition-colors ${
+            filters.needsReview
+              ? "border-transparent bg-white/[0.14] text-[#F3F5FA]"
+              : "border-[rgba(220,224,232,.18)] text-ink-2 hover:bg-white/[0.06]"
+          }`}
+        >
           <input
             type="checkbox"
             checked={filters.needsReview}
             onChange={(e) => setFilters((f) => ({ ...f, needsReview: e.target.checked }))}
-            className="size-4 accent-stage"
+            className="size-4 accent-accent"
           />
           Needs review{needReview > 0 && ` (${needReview})`}
         </label>
       </div>
-      </div>
+      <p className="-mt-3 max-w-3xl text-xs text-muted">
+        The export lists approved requirements with their accepted criteria and test cases.
+      </p>
 
       {groups.length === 0 ? (
-        <p className="rounded-md border border-dashed border-line-strong bg-panel px-4 py-3.5 text-sm text-ink-2">
+        <p className="glass-flat px-6 py-5 text-sm text-ink-2">
           No approved requirements yet. Approve requirements on the{" "}
-          <Link href="/requirements" className="font-medium text-stage hover:underline">
+          <Link href="/requirements" className="font-medium text-accent hover:underline">
             Requirements
           </Link>{" "}
           page, then generate their test cases here.
         </p>
       ) : visible.length === 0 ? (
-        <p className="text-sm text-ink-2">Nothing matches these filters.</p>
+        <p className="glass-flat px-6 py-5 text-sm text-ink-2">Nothing matches these filters.</p>
       ) : (
-        <ul className="space-y-5">
+        <ul className="space-y-6">
           {visible.map(({ group: g, criteria, tests }) => (
             <GroupCard
               key={g.requirement.id}
@@ -284,49 +335,54 @@ function GroupCard({
   const busy = working !== null;
   const open = r.status !== "rejected" && r.status !== "merged";
   return (
-    <li className="rounded-md border border-line bg-panel">
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-t-md border-b border-line border-l-[3px] border-l-stage bg-subtle/60 px-4 py-3">
+    <li className="glass-flat px-6 py-5" aria-label={r.code}>
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2">
-            <IdTag className="bg-panel!">{r.code}</IdTag>
-            <span className="font-mono text-xs text-ink-2">v{r.version}</span>
+          <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <IdTag className="text-base!">{r.code}</IdTag>
+            <span className="text-[13px] text-muted">v{r.version}</span>
             {r.approved ? (
-              <StatusDot tone="success">Approved</StatusDot>
+              <StatusLight tone="success">Approved</StatusLight>
             ) : (
-              <StatusDot tone="neutral">Not approved</StatusDot>
+              <StatusLight tone="neutral">Not approved</StatusLight>
             )}
           </p>
-          <p className="mt-1 text-sm font-medium text-ink">{r.statement}</p>
+          <p className="mt-1.5 text-base leading-[1.45] text-ink">{r.statement}</p>
         </div>
         {r.approved && (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={onGenerate} disabled={busy} className={secondaryButton}>
+            <button type="button" onClick={onGenerate} disabled={busy} className={smallGhostButton}>
               {working === `generate-${r.id}` ? "Writing…" : g.test_cases.length ? "Generate again" : "Generate"}
             </button>
-            <button type="button" onClick={() => onDialog({ kind: "criterion", group: g })} disabled={busy} className={secondaryButton}>
+            <button
+              type="button"
+              onClick={() => onDialog({ kind: "criterion", group: g })}
+              disabled={busy}
+              className={smallGhostButton}
+            >
               Add criterion
             </button>
-            <button type="button" onClick={() => onDialog({ kind: "test", group: g })} disabled={busy} className={secondaryButton}>
+            <button type="button" onClick={() => onDialog({ kind: "test", group: g })} disabled={busy} className={smallGhostButton}>
               Add test case
             </button>
           </div>
         )}
       </div>
       {!r.approved && g.test_cases.length > 0 && (
-        <p className="mx-4 mt-3 rounded-md border border-warn/25 bg-warn-soft px-2.5 py-1.5 text-xs text-warn">
+        <p className="mt-3 rounded-md border border-warn/25 bg-warn-soft px-3 py-2 text-[13px] text-warn">
           This requirement is no longer approved. Its test cases are kept for review; approve it again to generate more.
         </p>
       )}
 
       {criteria.length > 0 && (
-        <section className="px-4 pt-3">
-          <h3 className="font-mono text-[11px] font-medium tracking-wider text-ink-2 uppercase">Acceptance criteria</h3>
-          <ul className="mt-2 divide-y divide-line border-y border-line">
+        <section className="pt-4">
+          <h3 className="text-sm font-medium text-muted">Acceptance criteria</h3>
+          <ul className="mt-1.5 divide-y divide-line border-y border-line">
             {criteria.map((c) => (
-              <li key={c.id} className="py-2">
-                <div className="flex flex-wrap items-start gap-2">
+              <li key={c.id} className="py-2.5">
+                <div className="flex flex-wrap items-start gap-2.5">
                   <IdTag>{c.code}</IdTag>
-                  <p className="min-w-0 flex-1 text-sm text-ink">{c.text}</p>
+                  <p className="min-w-0 flex-1 text-[15px] text-ink">{c.text}</p>
                 </div>
                 <ItemFooter
                   item={c}
@@ -343,10 +399,10 @@ function GroupCard({
         </section>
       )}
 
-      <section className="px-4 pt-3 pb-4">
-        <h3 className="font-mono text-[11px] font-medium tracking-wider text-ink-2 uppercase">Test cases</h3>
+      <section className="pt-4">
+        <h3 className="text-sm font-medium text-muted">Test cases</h3>
         {tests.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-2">
+          <p className="mt-1.5 text-sm text-ink-2">
             {g.test_cases.length === 0
               ? r.approved
                 ? "No test cases yet. Generate them or add one by hand."
@@ -354,12 +410,15 @@ function GroupCard({
               : "None match these filters."}
           </p>
         ) : (
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-2 space-y-2.5">
             {tests.map((t) => (
-              <li key={t.id} className="rounded-md border border-line px-3 py-2.5">
-                <div className="flex flex-wrap items-center gap-2">
+              <li
+                key={t.id}
+                className="rounded-[10px] border border-line bg-white/[0.04] px-4 py-3.5 transition-colors hover:bg-white/[0.07]"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <IdTag>{t.code}</IdTag>
-                  <span className="text-sm font-semibold text-ink">{t.title}</span>
+                  <span className="text-base font-medium text-ink">{t.title}</span>
                   <span className={TYPE_LABEL}>{TYPE_LABELS[t.type]}</span>
                 </div>
                 <Steps given={t.given} when={t.when} then={t.then} />
@@ -395,7 +454,7 @@ function GroupCard({
 
 function Steps({ given, when, then }: { given: string; when: string; then: string }) {
   return (
-    <dl className="mt-2 divide-y divide-line rounded-md border border-line text-sm">
+    <dl className="mt-2.5 space-y-1 text-[15px]">
       {(
         [
           ["Given", given],
@@ -403,9 +462,9 @@ function Steps({ given, when, then }: { given: string; when: string; then: strin
           ["Then", then],
         ] as const
       ).map(([label, text]) => (
-        <div key={label} className="grid grid-cols-[3.5rem_1fr] gap-3 px-3 py-1.5">
-          <dt className="pt-0.5 font-mono text-[11px] font-semibold tracking-wider text-stage uppercase">{label}</dt>
-          <dd className="text-ink">{text}</dd>
+        <div key={label} className="grid grid-cols-[3.5rem_1fr] gap-3">
+          <dt className={`pt-0.5 ${STEP_LABEL}`}>{label}</dt>
+          <dd className="leading-[1.45] text-ink">{text}</dd>
         </div>
       ))}
     </dl>
@@ -432,13 +491,13 @@ function ItemFooter({
   const [showHistory, setShowHistory] = useState(false);
   return (
     <>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
         <StatusText status={item.status} />
         {item.needs_review && (
           <span title="The requirement changed after this was written. Check it still fits, then accept or edit it.">
-            <StatusDot tone="warning" className="font-medium text-warn!">
+            <StatusLight tone="warning" className="font-medium">
               Needs review
-            </StatusDot>
+            </StatusLight>
           </span>
         )}
         <span>{item.origin === "user" ? "Written by you" : item.status === "edited" ? "AI, edited" : "AI-suggested"}</span>
@@ -449,7 +508,7 @@ function ItemFooter({
             <button
               type="button"
               onClick={() => setShowHistory((v) => !v)}
-              className={`${smallButton} text-ink-2 hover:bg-subtle`}
+              className={`${smallButton} text-ink-2 hover:bg-white/[0.08]`}
               aria-expanded={showHistory}
             >
               History
@@ -465,7 +524,7 @@ function ItemFooter({
               Accept
             </button>
           )}
-          <button type="button" onClick={onEdit} disabled={disabled} className={`${smallButton} text-stage hover:bg-stage-tint`}>
+          <button type="button" onClick={onEdit} disabled={disabled} className={`${smallButton} text-accent hover:bg-accent-soft`}>
             Edit
           </button>
           {item.status !== "rejected" && (
@@ -508,10 +567,10 @@ function Diff({ before, after }: { before: string; after: string }) {
 
 function VersionHeader({ v }: { v: { version: number; origin: "ai" | "user"; created_by_name: string | null; created_at: string } }) {
   return (
-    <p className="flex flex-wrap gap-2 text-xs text-ink-2">
-      <span className="font-mono font-medium text-ink">v{v.version}</span>
+    <p className="flex flex-wrap gap-2 text-[13px] text-muted">
+      <span className="font-medium text-ink">v{v.version}</span>
       <span>{v.origin === "ai" ? "AI" : (v.created_by_name ?? "Deleted user")}</span>
-      <span className="font-mono tabular-nums">{formatTime(v.created_at)}</span>
+      <span className="tabular-nums">{formatTime(v.created_at)}</span>
     </p>
   );
 }
@@ -552,7 +611,7 @@ function TestCaseHistory({ versions }: { versions: TestCaseVersion[] }) {
             </p>
             {(["given", "when", "then"] as const).map((step) => (
               <p key={step}>
-                <span className="font-mono text-[11px] font-semibold tracking-wider text-stage uppercase">{step} </span>
+                <span className={`${STEP_LABEL} capitalize`}>{step} </span>
                 {before ? <Diff before={before[step]} after={v[step]} /> : v[step]}
               </p>
             ))}
