@@ -19,6 +19,11 @@ export const secondaryButton = ghostButton;
 
 export const dangerButton = `${buttonBase} border border-danger/40 bg-white/[0.04] px-4 py-2 font-medium text-danger hover:bg-danger-soft`;
 
+// Compact versions for rows and cards
+export const smallPrimaryButton = `${primaryButton} px-3! py-1.5! text-[13px]!`;
+export const smallGhostButton = `${ghostButton} px-3! py-1.5! text-[13px]!`;
+export const smallDangerButton = `${dangerButton} px-3! py-1.5! text-[13px]!`;
+
 type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
@@ -216,6 +221,47 @@ export function StatusDot({
       <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_TONES[tone]}`} />
       {children}
     </span>
+  );
+}
+
+// A coloured dot and coloured text, as on the mockups' status cards ("Connected", "Needs reconnect").
+// `live` pulses the dot (something running right now, e.g. a sync); still under reduced motion.
+export function StatusLight({
+  tone = "neutral",
+  live = false,
+  className = "",
+  children,
+}: {
+  tone?: BadgeTone;
+  live?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap ${STATUS_TEXT_TONES[tone]} ${className}`}>
+      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${DOT_TONES[tone]} ${live ? "live" : ""}`} />
+      {children}
+    </span>
+  );
+}
+
+// Card and section title: 18px semibold, with an optional muted note after it ("(12)", "code findings in range")
+export function SectionTitle({
+  as: Tag = "h2",
+  note,
+  className = "",
+  children,
+}: {
+  as?: "h2" | "h3";
+  note?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Tag className={`flex flex-wrap items-baseline gap-x-2 text-lg font-semibold text-ink ${className}`}>
+      {children}
+      {note != null && <span className="text-sm font-normal text-muted">{note}</span>}
+    </Tag>
   );
 }
 

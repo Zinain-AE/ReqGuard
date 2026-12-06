@@ -43,7 +43,7 @@ export default function TagInput({ id, value, onChange, placeholder }: Props) {
   }
 
   return (
-    <div className="flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2 py-1 transition focus-within:border-stage focus-within:ring-2 focus-within:ring-stage/15">
+    <div className="flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2 py-1 transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
       {value.map((tag) => (
         <span
           key={tag}

@@ -6,7 +6,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import ConnectorCards from "@/components/ConnectorCards";
 import NoProjectSelected from "@/components/NoProjectSelected";
 import { sourceLabel } from "@/components/SourceBadge";
-import { ErrorBanner, PageHeader, errorText, inputClass } from "@/components/ui";
+import { ErrorBanner, PageHeader, SectionTitle, Skeleton, errorText, inputClass } from "@/components/ui";
 import {
   UPLOAD_ACCEPT,
   VOICE_LANGUAGES,
@@ -64,7 +64,7 @@ const GMAIL_RESULTS: Record<string, { text: string; style: string }> = {
 function GmailResultBanner() {
   const result = GMAIL_RESULTS[useSearchParams().get("gmail") ?? ""];
   if (!result) return null;
-  return <p className={`mb-4 rounded-md border px-3 py-2 text-sm ${result.style}`}>{result.text}</p>;
+  return <p className={`mb-[22px] rounded-md border px-3 py-2 text-sm ${result.style}`}>{result.text}</p>;
 }
 
 function ProjectSources({ projectId }: { projectId: string }) {
@@ -130,122 +130,120 @@ function ProjectSources({ projectId }: { projectId: string }) {
   }
 
   return (
-    <>
-      <h2 className="font-mono text-xs font-medium tracking-wider text-ink-2 uppercase">Connect an API</h2>
-      <ProjectSettings projectId={projectId} />
-      <div className="mt-3">
+    <div className="space-y-[22px]">
+      <section aria-label="Connect an API" className="space-y-3.5">
+        <SectionTitle>Connect an API</SectionTitle>
+        <ProjectSettings projectId={projectId} />
         <ConnectorCards projectId={projectId} sources={sources} onChange={loadSources} />
-      </div>
+      </section>
 
-      <h2 className="mt-10 font-mono text-xs font-medium tracking-wider text-ink-2 uppercase">Upload files</h2>
-      <label
-        htmlFor="upload-input"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          handleFiles(e.dataTransfer.files);
-        }}
-        className={`mt-3 flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed px-6 py-10 text-center transition ${
-          dragging
-            ? "border-stage bg-stage-tint"
-            : "border-line-strong bg-panel hover:border-stage/50 hover:bg-stage-tint/40"
-        } ${uploading ? "pointer-events-none opacity-60" : ""}`}
-      >
-        <UploadIcon />
-        <p className="mt-3 text-sm font-semibold text-ink">
-          {uploading ? "Importing..." : "Drop files here, or click to choose"}
-        </p>
-        <p className="mt-1.5 max-w-xl text-xs text-ink-2">
-          WhatsApp &ldquo;Export chat&rdquo; .txt, or the .zip exported &ldquo;with media&rdquo; for voice notes ·
-          Messenger message_1.json, or the export folder as .zip · .eml emails · .txt/.md meeting notes · voice notes
-          (.mp3, .m4a, .ogg/.opus, .wav, .webm).
-        </p>
-        <p className="mt-1 max-w-xl text-xs text-muted">
-          Up to {MAX_FILES} files: 10 MB each, voice notes 25 MB, ZIPs 100 MB. Messages that were already imported are
-          skipped.
-        </p>
-        <input
-          ref={inputRef}
-          id="upload-input"
-          type="file"
-          multiple
-          accept={UPLOAD_ACCEPT}
-          className="sr-only"
-          onChange={(e) => handleFiles(e.target.files)}
-        />
-      </label>
-
-      <div className="mt-3">
+      <section aria-label="Upload files" className="space-y-3.5 pt-4">
+        <SectionTitle>Upload files</SectionTitle>
+        <label
+          htmlFor="upload-input"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            handleFiles(e.dataTransfer.files);
+          }}
+          className={`glass-flat flex cursor-pointer flex-col items-center justify-center border-dashed! px-6 py-10 text-center transition-colors ${
+            dragging ? "border-accent! bg-accent-soft!" : "hover:border-accent/60! hover:bg-white/[0.08]!"
+          } ${uploading ? "pointer-events-none opacity-60" : ""}`}
+        >
+          <UploadIcon />
+          <p className="mt-3 text-base font-semibold text-ink">
+            {uploading ? "Importing..." : "Drop files here, or click to choose"}
+          </p>
+          <p className="mt-1.5 max-w-2xl text-sm text-ink-2">
+            WhatsApp &ldquo;Export chat&rdquo; .txt, or the .zip exported &ldquo;with media&rdquo; for voice notes ·
+            Messenger message_1.json, or the export folder as .zip · .eml emails · .txt/.md meeting notes · voice
+            notes (.mp3, .m4a, .ogg/.opus, .wav, .webm).
+          </p>
+          <p className="mt-1 max-w-2xl text-[13px] text-muted">
+            Up to {MAX_FILES} files: 10 MB each, voice notes 25 MB, ZIPs 100 MB. Messages that were already imported
+            are skipped.
+          </p>
+          <input
+            ref={inputRef}
+            id="upload-input"
+            type="file"
+            multiple
+            accept={UPLOAD_ACCEPT}
+            className="sr-only"
+            onChange={(e) => handleFiles(e.target.files)}
+          />
+        </label>
         <ErrorBanner message={uploadError} />
-      </div>
-      {result && <UploadResultCard result={result} />}
+        {result && <UploadResultCard result={result} />}
+      </section>
 
-      <h2 className="mt-10 font-mono text-xs font-medium tracking-wider text-ink-2 uppercase">All sources</h2>
-      <ErrorBanner message={loadError} />
-      <div className="mt-3 overflow-x-auto rounded-md border border-line bg-panel">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-line bg-subtle font-mono text-[11px] tracking-wider text-ink-2 uppercase">
-            <tr>
-              <th className="px-3 py-2 font-medium">Name</th>
-              <th className="px-3 py-2 font-medium">Type</th>
-              <th className="px-3 py-2 text-right font-medium">Messages</th>
-              <th className="px-3 py-2 font-medium">Last import / sync</th>
-              <th className="px-3 py-2" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {sources === null && !loadError && (
+      <section aria-label="All sources" className="space-y-3.5 pt-4">
+        <SectionTitle note={sources ? `(${sources.length})` : undefined}>All sources</SectionTitle>
+        <ErrorBanner message={loadError} />
+        {/* No backdrop blur: the list can be long */}
+        <div className="glass-flat overflow-x-auto p-2.5">
+          <table className="w-full min-w-[40rem] border-collapse text-left">
+            <thead className="text-[13px] text-muted">
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-ink-2">
-                  Loading...
-                </td>
+                <th className="px-4 py-2.5 font-normal">Name</th>
+                <th className="px-4 py-2.5 font-normal">Type</th>
+                <th className="px-4 py-2.5 text-right font-normal">Messages</th>
+                <th className="px-4 py-2.5 font-normal">Last import / sync</th>
+                <th className="px-4 py-2.5">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
-            )}
-            {sources?.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-ink-2">
-                  No sources yet.
-                </td>
-              </tr>
-            )}
-            {sources?.map((s) => (
-              <tr key={s.id} className="hover:bg-subtle/50">
-                <td className="px-3 py-2.5 font-medium text-ink">{s.display_name}</td>
-                <td className="px-3 py-2.5">
-                  <span className="font-mono text-[11px] font-semibold tracking-wider text-stage uppercase">
-                    {sourceLabel(s.type)}
-                  </span>
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono text-ink tabular-nums">{s.message_count}</td>
-                <td className="px-3 py-2.5 text-xs text-muted">
-                  {s.last_synced_at ? new Date(s.last_synced_at).toLocaleString() : "—"}
-                </td>
-                <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                  <Link
-                    href={`/messages?source=${encodeURIComponent(s.type)}`}
-                    className="text-xs font-medium text-stage hover:underline"
-                  >
-                    View messages
-                  </Link>
-                  <button
-                    onClick={() => handleDelete(s)}
-                    disabled={deletingId !== null}
-                    className="ml-3 rounded-md px-1.5 py-0.5 text-xs font-medium text-danger hover:bg-danger-soft disabled:opacity-50"
-                  >
-                    {deletingId === s.id ? "Deleting..." : "Delete"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
+            </thead>
+            <tbody>
+              {sources === null && !loadError && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-3">
+                    <Skeleton height={36} />
+                  </td>
+                </tr>
+              )}
+              {sources?.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-6 text-sm text-ink-2">
+                    No sources yet. Connect an API above or upload files.
+                  </td>
+                </tr>
+              )}
+              {sources?.map((s) => (
+                <tr key={s.id} className="transition-colors hover:bg-white/[0.08]">
+                  <td className="rounded-l-[10px] px-4 py-3.5 text-[15px] font-medium text-ink">{s.display_name}</td>
+                  <td className="px-4 py-3.5 text-sm text-[#7FE3D6]">{sourceLabel(s.type)}</td>
+                  <td className="px-4 py-3.5 text-right text-sm text-ink tabular-nums">{s.message_count}</td>
+                  <td className="px-4 py-3.5 text-sm text-muted">
+                    {s.last_synced_at ? new Date(s.last_synced_at).toLocaleString() : "—"}
+                  </td>
+                  <td className="rounded-r-[10px] px-4 py-3.5 text-right whitespace-nowrap">
+                    <Link
+                      href={`/messages?source=${encodeURIComponent(s.type)}`}
+                      className="text-sm font-medium text-accent hover:underline"
+                    >
+                      View messages
+                    </Link>
+                    <button
+                      onClick={() => handleDelete(s)}
+                      disabled={deletingId !== null}
+                      className="ml-3 rounded-md px-2 py-1 text-sm font-medium text-danger transition-colors hover:bg-danger-soft disabled:opacity-50"
+                    >
+                      {deletingId === s.id ? "Deleting..." : "Delete"}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -275,24 +273,24 @@ function ProjectSettings({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="mt-3 flex flex-wrap items-start gap-x-8 gap-y-3 rounded-md border border-line bg-panel p-3">
+    <div className="glass flex flex-wrap items-start gap-x-10 gap-y-4 px-[18px] py-4">
       <div>
-        <label className="inline-flex items-center gap-2 text-sm text-ink">
+        <label className="inline-flex items-center gap-2 text-[15px] text-ink">
           <input
             type="checkbox"
             checked={project?.auto_extract ?? false}
             disabled={project === null || saving}
             onChange={(e) => save({ auto_extract: e.target.checked })}
-            className="accent-stage"
+            className="size-4 accent-accent"
           />
           Auto-extract: find requirements in new auto-synced messages and voice notes right away
         </label>
-        <p className="mt-0.5 text-xs text-ink-2">
+        <p className="mt-1 text-[13px] text-muted">
           The AI suggestions still wait for your review on the Requirements page.
         </p>
       </div>
       <div>
-        <label className="inline-flex items-center gap-2 text-sm text-ink" htmlFor="voice-language">
+        <label className="inline-flex items-center gap-2 text-[15px] text-ink" htmlFor="voice-language">
           <span aria-hidden>🎤</span> Voice language
           <select
             id="voice-language"
@@ -308,40 +306,40 @@ function ProjectSettings({ projectId }: { projectId: string }) {
             ))}
           </select>
         </label>
-        <p className="mt-0.5 text-xs text-ink-2">Auto detects the language of each voice note.</p>
+        <p className="mt-1 text-[13px] text-muted">Auto detects the language of each voice note.</p>
       </div>
-      {error && <p className="w-full text-xs text-danger">{error}</p>}
+      {error && <p className="w-full text-[13px] text-danger">{error}</p>}
     </div>
   );
 }
 
 function UploadResultCard({ result }: { result: UploadResult }) {
   return (
-    <div className="mt-3 rounded-md border border-line border-l-[3px] border-l-stage bg-panel p-4">
+    <div className="glass slide-in px-6 py-5">
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
         <Stat label="imported" value={result.imported} className="text-ok" />
         <Stat label="duplicates" value={result.duplicates} className="text-warn" />
         <Stat label="skipped" value={result.skipped} className="text-ink" />
         {result.voice_queued + result.voice_skipped > 0 && (
-          <Stat label="voice notes queued" value={result.voice_queued} className="text-stage" />
+          <Stat label="voice notes queued" value={result.voice_queued} className="text-collect" />
         )}
         {result.imported > 0 && (
-          <Link href="/messages" className="ml-auto text-sm font-medium text-stage hover:underline">
+          <Link href="/messages" className="ml-auto text-sm font-medium text-accent hover:underline">
             View messages →
           </Link>
         )}
       </div>
-      <ul className="mt-3 divide-y divide-line border-t border-line text-sm">
+      <ul className="mt-4 divide-y divide-line border-t border-line text-sm">
         {result.files.map((f, i) => (
           <li key={`${f.filename}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-            <span className="font-mono text-xs font-medium text-ink">{f.filename}</span>
+            <span className="font-mono text-[13px] text-ink">{f.filename}</span>
             {f.type && (
-              <span className="font-mono text-[11px] tracking-wider text-stage uppercase">{sourceLabel(f.type)}</span>
+              <span className="text-[13px] text-[#7FE3D6]">{sourceLabel(f.type)}</span>
             )}
             {f.error ? (
               <span className="text-danger">{f.error}</span>
             ) : (
-              <span className="ml-auto text-xs text-ink-2 tabular-nums">
+              <span className="ml-auto text-[13px] text-ink-2 tabular-nums">
                 {f.imported} imported · {f.duplicates} duplicates · {f.skipped} skipped
                 {f.voice_queued > 0 && ` · 🎤 ${f.voice_queued} to transcribe`}
                 {f.voice_skipped > 0 && ` · ${f.voice_skipped} voice notes cannot be transcribed`}
@@ -350,7 +348,7 @@ function UploadResultCard({ result }: { result: UploadResult }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">
+      <p className="mt-2 text-[13px] text-muted">
         Skipped = system lines, media placeholders, headings and other lines that are not client messages.
         {result.voice_queued + result.voice_skipped > 0 &&
           " Voice notes are transcribed in the background; their transcripts appear on the Messages page."}
@@ -362,14 +360,14 @@ function UploadResultCard({ result }: { result: UploadResult }) {
 function Stat({ label, value, className }: { label: string; value: number; className: string }) {
   return (
     <p className="text-sm text-ink-2">
-      <span className={`font-mono text-2xl font-semibold tabular-nums ${className}`}>{value}</span> {label}
+      <span className={`text-[30px] leading-tight font-semibold tabular-nums ${className}`}>{value}</span> {label}
     </p>
   );
 }
 
 function UploadIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-8 w-8 text-stage">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-8 w-8 text-accent">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
