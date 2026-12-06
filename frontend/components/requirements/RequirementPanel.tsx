@@ -64,7 +64,7 @@ export default function RequirementPanel({
   return (
     <aside
       aria-label={`Details of ${r.code}`}
-      className="fixed inset-y-0 right-0 z-30 flex w-full max-w-md flex-col border-l border-line bg-panel shadow-lg"
+      className="fixed inset-y-0 right-0 z-30 flex w-full max-w-md flex-col border-l border-line bg-panel-solid shadow-lg"
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line border-t-[3px] border-t-stage bg-stage-tint px-5 py-3">
         <IdTag className="bg-panel!">{r.code}</IdTag>

@@ -194,7 +194,7 @@ export default function ScopeGrowthChart({ requirements }: { requirements: Requi
         {hovered && hover !== null && (
           <div
             role="status"
-            className="pointer-events-none absolute top-0 z-10 w-44 rounded-md border border-line bg-panel px-3 py-2 text-xs shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 w-44 rounded-md border border-line bg-panel-solid px-3 py-2 text-xs shadow-lg"
             style={{ left: Math.min(Math.max(x(hover) - 88, 0), Math.max(width - 176, 0)) }}
           >
             <p className="text-ink-2">Week of {weekLabel(hovered.start)}</p>

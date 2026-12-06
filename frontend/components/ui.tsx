@@ -1,22 +1,23 @@
-// Shared styles and small building blocks for the dashboard.
+// Shared styles and small building blocks for the dashboard, in the "Calm dark" look (docs/design/).
 // Use the semantic colour tokens from app/globals.css (canvas, panel, line, ink, muted, accent, ok, warn, danger,
-// and stage / stage-tint for the page's lifecycle stage colours from lib/stages.ts);
-// do not use `white` or `zinc-*` here, they are remapped for old pages.
+// and stage / stage-tint for the page's lifecycle stage colours from lib/stages.ts).
+// Backdrop blur (.glass) only on cards and dialogs, never on long scrolling lists: lists use bg-panel (no blur).
 
 export const inputClass =
-  "w-full rounded-md border border-line-strong bg-panel px-2.5 py-1.5 text-sm text-ink placeholder:text-muted outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15 disabled:bg-subtle disabled:text-muted";
+  "w-full rounded-md border border-line-strong bg-panel px-3 py-2 text-sm text-ink placeholder:text-muted outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:bg-subtle disabled:text-muted";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-md text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-// In the page's lifecycle stage accent (lib/stages.ts); brand blue outside a stage
-export const primaryButton = `${buttonBase} border border-stage bg-stage px-3 py-1.5 text-on-accent hover:border-stage-hover hover:bg-stage-hover`;
+// Solid accent blue with dark text, as in the mockups
+export const primaryButton = `${buttonBase} border border-transparent bg-accent px-4 py-2 font-semibold text-on-accent hover:bg-accent-hover`;
 
-export const secondaryButton = `${buttonBase} border border-line-strong bg-panel px-3 py-1.5 text-ink hover:bg-subtle`;
+// Ghost: thin light border on a faint fill
+export const ghostButton = `${buttonBase} border border-line-strong bg-white/[0.04] px-4 py-2 font-medium text-ink hover:bg-white/[0.12]`;
 
-export const dangerButton = `${buttonBase} border border-line-strong bg-panel px-3 py-1.5 text-danger hover:bg-danger-soft`;
+export const secondaryButton = ghostButton;
 
-export const ghostButton = `${buttonBase} border border-transparent px-2 py-1 text-ink-2 hover:bg-subtle hover:text-ink`;
+export const dangerButton = `${buttonBase} border border-danger/40 bg-white/[0.04] px-4 py-2 font-medium text-danger hover:bg-danger-soft`;
 
 type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
@@ -34,7 +35,7 @@ export function Button({
   className = "",
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: "sm" | "md" }) {
-  const sizeClass = size === "sm" ? "px-2! py-0.5! text-xs!" : "";
+  const sizeClass = size === "sm" ? "px-2.5! py-1! text-xs!" : "";
   return <button type={type} className={`${BUTTON_VARIANTS[variant]} ${sizeClass} ${className}`} {...props} />;
 }
 
@@ -45,22 +46,52 @@ export type BadgeTone = "neutral" | "accent" | "stage" | "success" | "warning" |
 
 const BADGE_TONES: Record<BadgeTone, string> = {
   neutral: "border-line bg-subtle text-ink-2",
-  accent: "border-accent/20 bg-accent-soft text-accent",
-  stage: "border-stage/20 bg-stage-tint text-stage",
-  success: "border-ok/20 bg-ok-soft text-ok",
-  warning: "border-warn/20 bg-warn-soft text-warn",
-  danger: "border-danger/20 bg-danger-soft text-danger",
+  accent: "border-accent/30 bg-accent-soft text-ink",
+  stage: "border-stage/30 bg-stage-tint text-stage",
+  success: "border-ok/25 bg-ok-soft text-ok",
+  warning: "border-warn/25 bg-warn-soft text-warn",
+  danger: "border-danger/25 bg-danger-soft text-danger",
 };
 
 export function badgeClass(tone: BadgeTone = "neutral") {
-  return `inline-flex items-center whitespace-nowrap rounded-sm border px-1.5 py-px text-xs font-medium ${BADGE_TONES[tone]}`;
+  return `inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${BADGE_TONES[tone]}`;
 }
 
 export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: React.ReactNode }) {
   return <span className={badgeClass(tone)}>{children}</span>;
 }
 
-export const cardClass = "rounded-md border border-line bg-panel";
+// Translucent surface without blur: for wrappers of long lists and tables
+export const cardClass = "rounded-xl border border-line bg-panel";
+
+// Ash glass card (backdrop blur): for summary cards and panels, not for long lists
+export function GlassCard({
+  title,
+  actions,
+  as: Tag = "section",
+  padding = "px-7 py-6",
+  className = "",
+  children,
+}: {
+  title?: React.ReactNode;
+  actions?: React.ReactNode;
+  as?: "section" | "div" | "aside" | "article";
+  padding?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Tag className={`glass ${padding} ${className}`}>
+      {(title || actions) && (
+        <header className="mb-3 flex items-center gap-3">
+          {title && <h2 className="text-lg font-semibold text-ink">{title}</h2>}
+          {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+        </header>
+      )}
+      {children}
+    </Tag>
+  );
+}
 
 export function Card({
   title,
@@ -74,25 +105,19 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`${cardClass} ${className}`}>
-      {(title || actions) && (
-        <header className="flex items-center gap-3 border-b border-line px-4 py-2.5">
-          {title && <h2 className="text-sm font-semibold text-ink">{title}</h2>}
-          {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
-        </header>
-      )}
-      <div className="p-4">{children}</div>
-    </section>
+    <GlassCard title={title} actions={actions} className={className} padding="p-5">
+      {children}
+    </GlassCard>
   );
 }
 
-// Dense table: thin dividers, small header, compact rows.
+// Dense table: thin dividers, small header, compact rows. No blur: tables can be long.
 export const tableClass = "w-full border-collapse text-sm";
-export const theadClass = "border-b border-line bg-subtle text-left text-xs text-muted";
-export const thClass = "px-3 py-2 font-medium";
+export const theadClass = "border-b border-line text-left text-xs text-muted";
+export const thClass = "px-3 py-2.5 font-medium";
 export const tbodyClass = "divide-y divide-line";
-export const trClass = "hover:bg-subtle/60";
-export const tdClass = "px-3 py-1.5 align-top text-ink";
+export const trClass = "transition-colors hover:bg-white/[0.08]";
+export const tdClass = "px-3 py-2 align-top text-ink";
 
 export function Table({ className = "", children }: { className?: string; children: React.ReactNode }) {
   return (
@@ -134,15 +159,40 @@ export function TD({ className = "", children, ...props }: React.TdHTMLAttribute
   );
 }
 
-// IDs such as REQ-017, SCRUM-7 and commit hashes: mono on a faint gray tag
-export const idTagClass =
-  "inline-block whitespace-nowrap rounded-sm border border-line bg-subtle px-1 font-mono text-[0.85em] leading-[1.5] text-ink";
+// IDs such as REQ-017, SCRUM-7 and commit hashes: IBM Plex Mono in a soft light gray, no box
+export const idTagClass = "inline-block whitespace-nowrap font-mono text-[0.9em] leading-[1.5] text-ink-2";
 
 export function IdTag({ className = "", children }: { className?: string; children: React.ReactNode }) {
   return <span className={`${idTagClass} ${className}`}>{children}</span>;
 }
 
-// Status as a small coloured dot and plain text, instead of a filled pill
+// Status as coloured text ("High", "Accepted", "Not ready"), no pill
+const STATUS_TEXT_TONES: Record<BadgeTone, string> = {
+  neutral: "text-muted",
+  accent: "text-accent",
+  stage: "text-stage",
+  success: "text-ok",
+  warning: "text-warn",
+  danger: "text-danger",
+};
+
+export function StatusText({
+  tone = "neutral",
+  className = "",
+  children,
+}: {
+  tone?: BadgeTone;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className={`whitespace-nowrap text-[13px] font-semibold ${STATUS_TEXT_TONES[tone]} ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+// Older name: a small dot and plain text. Kept for pages not yet restyled.
 const DOT_TONES: Record<BadgeTone, string> = {
   neutral: "bg-muted",
   accent: "bg-accent",
@@ -169,6 +219,19 @@ export function StatusDot({
   );
 }
 
+// Loading placeholder: a shimmering block (still under reduced motion)
+export function Skeleton({
+  width,
+  height = "1rem",
+  className = "",
+}: {
+  width?: number | string;
+  height?: number | string;
+  className?: string;
+}) {
+  return <div aria-hidden="true" className={`skeleton ${className}`} style={{ width, height }} />;
+}
+
 // A client's words, quoted as received, with the channel it came from
 export function QuoteBlock({
   channel,
@@ -182,7 +245,7 @@ export function QuoteBlock({
   children: React.ReactNode;
 }) {
   return (
-    <figure className={`border-l-2 border-line-strong bg-panel py-1 pl-3 ${className}`}>
+    <figure className={`border-l-2 border-line-strong py-1 pl-3 ${className}`}>
       {(channel || meta) && (
         <figcaption className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
           {channel && <span className="font-mono text-ink-2">{channel}</span>}
@@ -194,8 +257,8 @@ export function QuoteBlock({
   );
 }
 
-// Page header like a spec document: mono breadcrumb, title, one-line description, actions on the right.
-// Sits on a full-width band in the page's stage tint; text on the tint uses ink / ink-2 (muted is below AA there).
+// Page header as in the mockups: large title, one muted line, actions on the right.
+// The breadcrumb stays for screen readers only.
 export function PageHeader({
   crumbs,
   title,
@@ -208,22 +271,15 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="stage-band -mt-6 mb-6 flex flex-wrap items-end gap-x-6 gap-y-3 pt-4 pb-4">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0 flex-1">
-        <nav aria-label="Breadcrumb" className="font-mono text-[11px] tracking-wider text-ink-2 uppercase">
-          {crumbs.map((c, i) => (
-            <span key={`${c}-${i}`}>
-              {i > 0 && <span className="px-1.5 text-stage/50">/</span>}
-              <span className={i === crumbs.length - 1 ? "font-medium text-stage" : ""}>{c}</span>
-            </span>
-          ))}
+        <nav aria-label="Breadcrumb" className="sr-only">
+          {crumbs.join(" / ")}
         </nav>
-        <div className="mt-2 border-l-[3px] border-stage pl-3">
-          <h1 className="text-2xl leading-tight font-semibold text-ink">{title}</h1>
-          {description && <p className="mt-1 text-sm text-ink-2">{description}</p>}
-        </div>
+        <h1 className="text-[30px] leading-tight font-semibold text-ink">{title}</h1>
+        {description && <p className="mt-1.5 text-base text-muted">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}
     </header>
   );
 }
@@ -231,7 +287,7 @@ export function PageHeader({
 // Empty state: one helpful sentence and at most one action, no illustration
 export function EmptyState({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-line-strong bg-panel px-4 py-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong bg-panel px-5 py-4">
       <p className="text-sm text-ink-2">{children}</p>
       {action}
     </div>

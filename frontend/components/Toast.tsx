@@ -48,7 +48,7 @@ function ToastCard({ toast, onDone }: { toast: Toast; onDone: () => void }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`pointer-events-auto overflow-hidden rounded-md border bg-panel text-sm shadow-lg ${
+      className={`pointer-events-auto overflow-hidden rounded-md border bg-panel-solid text-sm shadow-lg ${
         isError ? "border-danger/30 text-danger" : "border-line text-ink"
       }`}
     >

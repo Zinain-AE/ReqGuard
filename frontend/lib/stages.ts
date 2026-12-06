@@ -1,39 +1,65 @@
 // Colour per lifecycle stage: the one place that maps routes to stages and stages to colours.
 // Components read the colours through CSS variables (Tailwind: text-stage, bg-stage, bg-stage-tint, bg-stage-wash),
-// so a page gets its stage's colours from its route, and a nav group or strip step can set its own.
+// so a page gets its stage's colours from its route, and a nav item or strip step can set its own.
 // Status colours (green / amber / red in app/globals.css) do not depend on the stage.
 //
-// WCAG AA, checked for every stage: white on accent >= 5.0:1, accent on tint >= 4.68:1, accent on white >= 5.0:1,
-// ink-2 (#4B5563) on tint >= 6.7:1. Gray `muted` text on a tint is only ~4.3:1, so tinted areas use ink-2.
+// Contrast on the #111318 page (WCAG AA needs 4.5:1): collect 10.0:1, refine 8.4:1, deliver 10.9:1,
+// trace 9.8:1, neutral 8.5:1. The tints are faint backgrounds; text on them keeps ink or the stage accent.
 
 export type Stage = "collect" | "refine" | "deliver" | "trace" | "neutral";
 
 type StageColors = {
-  accent: string; // text, underlines, primary buttons
-  accentHover: string; // primary button hover
-  tint: string; // chips, active nav item, page header band
-  wash: string; // page background: half tint, half white
+  accent: string; // text, active nav underline, chips
+  accentHover: string; // hover on stage-coloured controls
+  tint: string; // chips, active menu item
+  wash: string; // page background behind content: transparent so the liquid background shows
 };
 
 export const STAGE_COLORS: Record<Stage, StageColors> = {
-  collect: { accent: "#0F766E", accentHover: "#0B5F58", tint: "#ECF7F5", wash: "#F6FBFA" },
-  refine: { accent: "#1F4FD1", accentHover: "#1A43B3", tint: "#EEF2FC", wash: "#F7F9FE" },
-  deliver: { accent: "#B45309", accentHover: "#92400E", tint: "#FDF6EC", wash: "#FEFBF6" },
-  trace: { accent: "#5B4BA8", accentHover: "#4A3D8C", tint: "#F3F1FA", wash: "#F9F8FD" },
-  // Projects and account pages
-  neutral: { accent: "#4B5563", accentHover: "#374151", tint: "#F3F4F6", wash: "#F9FAFB" },
+  collect: { accent: "#5FD0C1", accentHover: "#7FE3D6", tint: "rgb(95 208 193 / 0.14)", wash: "transparent" },
+  refine: { accent: "#93ABFF", accentHover: "#B3C4FF", tint: "rgb(147 171 255 / 0.14)", wash: "transparent" },
+  deliver: { accent: "#F0BE7A", accentHover: "#F6D3A1", tint: "rgb(240 190 122 / 0.14)", wash: "transparent" },
+  trace: { accent: "#C3B1FF", accentHover: "#D6CAFF", tint: "rgb(195 177 255 / 0.14)", wash: "transparent" },
+  // Home, projects and account pages
+  neutral: { accent: "#A9AFBD", accentHover: "#C9CEDA", tint: "rgb(255 255 255 / 0.08)", wash: "transparent" },
 };
 
-const STAGE_ROUTES: Record<Exclude<Stage, "neutral">, string[]> = {
-  collect: ["/sources", "/messages"],
-  refine: ["/requirements", "/clarifications", "/test-cases"],
-  deliver: ["/tasks"],
-  trace: ["/repository", "/traceability", "/analysis", "/reports"],
-};
+// The pages of each stage, in lifecycle order: collect → refine → deliver → trace (top bar menus)
+export const STAGE_NAV: { stage: Exclude<Stage, "neutral">; label: string; links: { href: string; label: string }[] }[] =
+  [
+    {
+      stage: "collect",
+      label: "Collect",
+      links: [
+        { href: "/sources", label: "Sources" },
+        { href: "/messages", label: "Messages" },
+      ],
+    },
+    {
+      stage: "refine",
+      label: "Refine",
+      links: [
+        { href: "/requirements", label: "Requirements" },
+        { href: "/clarifications", label: "Clarifications" },
+        { href: "/test-cases", label: "Test Cases" },
+      ],
+    },
+    { stage: "deliver", label: "Deliver", links: [{ href: "/tasks", label: "Tasks" }] },
+    {
+      stage: "trace",
+      label: "Trace",
+      links: [
+        { href: "/repository", label: "Repository" },
+        { href: "/traceability", label: "Traceability" },
+        { href: "/analysis", label: "Analysis" },
+        { href: "/reports", label: "Reports" },
+      ],
+    },
+  ];
 
 export function stageForPath(pathname: string): Stage {
-  for (const [stage, routes] of Object.entries(STAGE_ROUTES) as [Stage, string[]][]) {
-    if (routes.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return stage;
+  for (const { stage, links } of STAGE_NAV) {
+    if (links.some(({ href }) => pathname === href || pathname.startsWith(`${href}/`))) return stage;
   }
   return "neutral";
 }
