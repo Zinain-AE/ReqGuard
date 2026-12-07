@@ -1,0 +1,91 @@
+# Render Blueprint for the ReqGuard backend (FastAPI). See docs/deploy.md.
+# Values marked "sync: false" are secrets or URLs: Render asks for them in the dashboard, they never live here.
+services:
+  - type: web
+    name: reqguard-api
+    runtime: python
+    plan: free
+    # Same region as the Supabase database (ap-southeast-1)
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Migrations run on every start (a quick no-op when already at head); a failed migration stops the deploy.
+    # One worker, no --reload: the auto-sync scheduler and the transcription worker run inside this process.
+    # --workers 1 is explicit because uvicorn otherwise reads WEB_CONCURRENCY.
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # The embedding and NLI models need about 1-1.2 GB of RAM; the free plan has 512 MB
+      - key: SIMILARITY_ENABLED
+        value: "false"
+      - key: AUTO_SYNC_ENABLED
+        value: "true"
+      - key: TRANSCRIPTION_WORKER_ENABLED
+        value: "true"
+      - key: KEEP_AUDIO
+        value: "false"
+
+      # --- Database (Supabase session pooler, postgresql+psycopg://...) ---
+      - key: DATABASE_URL
+        sync: false
+
+      # --- Auth ---
+      - key: JWT_SECRET
+        sync: false
+      - key: PROXY_SHARED_SECRET
+        sync: false
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+
+      # --- Frontend (the Vercel URL) ---
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+
+      # --- LLM ---
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_FALLBACK_MODEL
+        sync: false
+
+      # --- Connectors ---
+      - key: JIRA_BASE_URL
+        sync: false
+      - key: JIRA_EMAIL
+        sync: false
+      - key: JIRA_API_TOKEN
+        sync: false
+      - key: SLACK_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # https://<this service>.onrender.com/oauth/gmail/callback
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+
+      # --- Email (Render free blocks SMTP ports 25, 465 and 587: see docs/deploy.md) ---
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
