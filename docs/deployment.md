@@ -1,5 +1,8 @@
 # Deployment notes
 
+Step-by-step setup for Render, Vercel and Supabase, with the env variable checklist: [deploy.md](deploy.md).
+This page explains how the background tasks behave once deployed.
+
 ## Backend: one worker
 
 The backend runs two background tasks inside the API process: the auto-sync scheduler
