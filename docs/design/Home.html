@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReqGuard home, calm dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A9BBFF}a:hover{color:#D3DCFF}
+@keyframes grow{from{transform:scaleY(.05);opacity:.2}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.prism{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.lbl{animation:fade .5s ease both}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.flow{stroke-dasharray:14 22;animation:dash 1.2s linear infinite}
+.stage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+
+
+
+
+
+
+
+.row:hover{background:rgba(255,255,255,.08)}
+.btn{transition:background .15s ease}.btn:hover{background:#5A7BF0}
+@media (prefers-reduced-motion:reduce){.prism,.lbl,.flow{animation:none}.scene,.lift,.shade{transition:none!important;transform:none!important}}
+@keyframes liquidA{0%{transform:translate(0,0) rotate(0deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}50%{transform:translate(120px,80px) rotate(120deg);border-radius:61% 39% 35% 65%/58% 62% 38% 42%}100%{transform:translate(0,0) rotate(360deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}}
+@keyframes liquidB{0%{transform:translate(0,0) rotate(0deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}50%{transform:translate(-140px,-60px) rotate(-140deg);border-radius:38% 62% 58% 42%/40% 44% 56% 60%}100%{transform:translate(0,0) rotate(-360deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}}
+.liquid{position:absolute;filter:blur(70px);opacity:.38;pointer-events:none}
+.la{animation:liquidA 26s ease-in-out infinite}.lb{animation:liquidB 32s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.liquid{animation:none}}
+</style>
+</helmet>
+<div style="width:1280px;min-height:1080px;box-sizing:border-box;background:#111318;color:#E8EAF0;font-family:Inter,sans-serif;display:flex;flex-direction:column;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:1280px;height:100%;pointer-events:none">
+<div class="liquid la" style="width:620px;height:560px;left:-160px;top:-140px;background:#1E3A5F"></div>
+<div class="liquid lb" style="width:680px;height:600px;right:-200px;top:180px;background:#2A2357"></div>
+<div class="liquid la" style="width:560px;height:520px;left:360px;bottom:-220px;background:#123F43;animation-duration:34s;animation-delay:-10s"></div>
+</div>
+<div style="position:relative;display:flex;flex-direction:column">
+<header style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid #23262E">
+<div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B8CFF" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>ReqGuard</div>
+<nav style="display:flex;gap:32px;font-size:15px">
+<a href="#" style="color:#E8EAF0;text-decoration:none;font-weight:500">Home</a>
+<a href="#" style="color:#A9AFBD;text-decoration:none">Collect</a>
+<a href="#" style="color:#A9AFBD;text-decoration:none">Refine</a>
+<a href="#" style="color:#A9AFBD;text-decoration:none">Deliver</a>
+<a href="#" style="color:#A9AFBD;text-decoration:none">Trace</a>
+</nav>
+<div style="font-size:14px;color:#A9AFBD">Project: test · zinain</div>
+</header>
+
+<main style="padding:36px 40px 40px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end">
+<div>
+<h1 style="margin:0;font-size:30px;font-weight:600">Good afternoon, Zinain</h1>
+<p style="margin:6px 0 0;font-size:16px;color:#A9AFBD">Where every requirement in this project stands today.</p>
+</div>
+<button class="btn" style="border:0;background:#6B8CFF;color:#0E1220;font:600 15px Inter,sans-serif;padding:12px 20px;border-radius:8px;cursor:pointer">New project</button>
+</div>
+
+<section style="background:rgba(150,156,168,.14);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(220,224,232,.2);border-radius:14px;padding:28px 32px 32px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.4)">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<h2 style="margin:0;font-size:18px;font-weight:600">Requirement lifecycle</h2>
+<span style="font-size:14px;color:#A9AFBD">Block height = items in each stage</span>
+</div>
+<div class="stage" style="width:1040px;height:340px;margin:12px auto 0;perspective:1400px;cursor:{{cursor}}" onPointerMove="{{onMove}}" onPointerDown="{{onDown}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" onPointerLeave="{{onLeave}}">
+
+<svg class="scene" width="1040" height="340" viewBox="0 0 1040 340" style="display:block;transform:{{sceneTf}};transition:{{tr}}" role="img" aria-label="3D glass blocks on a platform: Collect 33 messages, Refine 29 requirements, Deliver 8 tasks, Trace 5 traced, with moving arrows showing the flow">
+<defs><filter id="rgShade" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<polygon class="shade" points="20,312 120,222 1030,222 930,312" fill="#06070A" fill-opacity=".75" filter="url(#rgShade)" style="transform:{{shadowTf}};transition:{{tr}}"/>
+<polygon points="0,300 110,205 1040,205 930,300" fill="#171A22" stroke="#2C313D" stroke-width="1.5"/>
+<g stroke="#232733" stroke-width="1"><path d="M232 300 L342 205"/><path d="M464 300 L574 205"/><path d="M696 300 L806 205"/><path d="M55 252 H985"/></g>
+<g class="lift" style="transform:{{liftTf}};transition:{{tr}}"><g class="prism"><polygon points="60,50 130,85 130,285 60,250" fill="#5FD0C1" fill-opacity=".32" stroke="#7FE3D6" stroke-width="1.5"/><polygon points="130,85 200,50 200,250 130,285" fill="#2E9E90" fill-opacity=".38" stroke="#7FE3D6" stroke-width="1.5"/><polygon points="130,15 200,50 130,85 60,50" fill="#7FE3D6" fill-opacity=".55" stroke="#B8F2EA" stroke-width="1.5"/></g>
+<g class="prism" style="animation-delay:.12s"><polygon points="320,70 390,105 390,285 320,250" fill="#93ABFF" fill-opacity=".32" stroke="#B3C4FF" stroke-width="1.5"/><polygon points="390,105 460,70 460,250 390,285" fill="#6B8CFF" fill-opacity=".38" stroke="#B3C4FF" stroke-width="1.5"/><polygon points="390,35 460,70 390,105 320,70" fill="#B3C4FF" fill-opacity=".55" stroke="#DCE4FF" stroke-width="1.5"/></g>
+<g class="prism" style="animation-delay:.24s"><polygon points="580,160 650,195 650,285 580,250" fill="#F0BE7A" fill-opacity=".32" stroke="#F6D3A1" stroke-width="1.5"/><polygon points="650,195 720,160 720,250 650,285" fill="#D39A4A" fill-opacity=".38" stroke="#F6D3A1" stroke-width="1.5"/><polygon points="650,125 720,160 650,195 580,160" fill="#F6D3A1" fill-opacity=".55" stroke="#FBE7C9" stroke-width="1.5"/></g>
+<g class="prism" style="animation-delay:.36s"><polygon points="840,186 910,221 910,285 840,250" fill="#C3B1FF" fill-opacity=".32" stroke="#D6CAFF" stroke-width="1.5"/><polygon points="910,221 980,186 980,250 910,285" fill="#A78BFA" fill-opacity=".38" stroke="#D6CAFF" stroke-width="1.5"/><polygon points="910,151 980,186 910,221 840,186" fill="#D6CAFF" fill-opacity=".55" stroke="#EEE9FF" stroke-width="1.5"/></g>
+<circle cx="452" cy="74" r="9" fill="#FF6B5E"><animate attributeName="r" values="7;11;7" dur="1.6s" repeatCount="indefinite"/></circle></g>
+<g fill="none" stroke="#9AA3B5" stroke-width="2.5"><path class="flow" d="M60 318 H980"/><path d="M970 311 l12 7 -12 7"/></g>
+<g fill="#E8EAF0"><circle r="5"><animateMotion dur="3.2s" repeatCount="indefinite" path="M60 318 H980"/></circle><circle r="5"><animateMotion dur="3.2s" begin="-1.07s" repeatCount="indefinite" path="M60 318 H980"/></circle><circle r="5"><animateMotion dur="3.2s" begin="-2.13s" repeatCount="indefinite" path="M60 318 H980"/></circle></g>
+</svg>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;width:1040px;margin:8px auto 0;text-align:center">
+<div class="lbl" style="animation-delay:.5s"><div style="font-size:40px;font-weight:600;line-height:1.1">33</div><div style="font-size:18px;font-weight:500;color:#5FD0C1;margin-top:4px">Collect</div><div style="font-size:15px;color:#A9AFBD;margin-top:4px">messages imported</div></div>
+<div class="lbl" style="animation-delay:.6s"><div style="font-size:40px;font-weight:600;line-height:1.1">29</div><div style="font-size:18px;font-weight:500;color:#93ABFF;margin-top:4px">Refine</div><div style="font-size:15px;color:#A9AFBD;margin-top:4px">requirements, 8 approved</div><div style="display:inline-block;margin-top:8px;font-size:14px;color:#FFB4AB;background:#3A1E1E;border-radius:6px;padding:4px 10px">1 blocker: REQ-019</div></div>
+<div class="lbl" style="animation-delay:.7s"><div style="font-size:40px;font-weight:600;line-height:1.1">8</div><div style="font-size:18px;font-weight:500;color:#F0BE7A;margin-top:4px">Deliver</div><div style="font-size:15px;color:#A9AFBD;margin-top:4px">tasks assigned</div></div>
+<div class="lbl" style="animation-delay:.8s"><div style="font-size:40px;font-weight:600;line-height:1.1">5</div><div style="font-size:18px;font-weight:500;color:#C3B1FF;margin-top:4px">Trace</div><div style="font-size:15px;color:#A9AFBD;margin-top:4px">linked to code and tests</div></div>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+<section style="background:rgba(150,156,168,.14);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(220,224,232,.2);border-radius:14px;padding:24px 28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.4)">
+<h2 style="margin:0 0 10px;font-size:18px;font-weight:600">Needs attention</h2>
+<div class="row" style="display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:8px"><span style="font-size:13px;font-weight:600;color:#FFB4AB;width:64px">High</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">REQ-019</span><span style="font-size:16px">Possible conflict with REQ-016</span></div>
+<div class="row" style="display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:8px"><span style="font-size:13px;font-weight:600;color:#F0BE7A;width:64px">Medium</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">REQ-012</span><span style="font-size:16px">Code changed without a test change</span></div>
+<div class="row" style="display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:8px"><span style="font-size:13px;font-weight:600;color:#F0BE7A;width:64px">Medium</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">5 reqs</span><span style="font-size:16px">Approved without test cases</span></div>
+</section>
+<section style="background:rgba(150,156,168,.14);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(220,224,232,.2);border-radius:14px;padding:24px 28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:18px;font-weight:600">Release readiness</h2>
+<div style="font-size:26px;font-weight:600;color:#FFB4AB">Not ready</div>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9AFBD">1 open high finding. This is not proof the release is safe.</p>
+<a href="#" style="margin-top:auto;font-size:15px;font-weight:500;text-decoration:none">Open report →</a>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { rx: 0, ry: 0, hover: false, drag: false, sx: 0, sy: 0, srx: 0, sry: 0 };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const aim = (e) => {
+const r = e.currentTarget.getBoundingClientRect();
+const px = (e.clientX - r.left) / r.width - 0.5;
+const py = (e.clientY - r.top) / r.height - 0.5;
+return { rx: clamp(-py * 12, -7, 7), ry: clamp(px * 16, -9, 9) };
+};
+this.onMove = (e) => {
+const s = this.state;
+if (s.drag) {
+const r = e.currentTarget.getBoundingClientRect();
+this.setState({
+ry: clamp(s.sry + (e.clientX - s.sx) / r.width * 46, -26, 26),
+rx: clamp(s.srx - (e.clientY - s.sy) / r.height * 28, -8, 18)
+});
+return;
+}
+this.setState(Object.assign({ hover: true }, aim(e)));
+};
+this.onDown = (e) => {
+const t = e.currentTarget;
+if (t.setPointerCapture) { try { t.setPointerCapture(e.pointerId); } catch (err) {} }
+const s = this.state;
+this.setState({ drag: true, hover: true, sx: e.clientX, sy: e.clientY, srx: s.rx, sry: s.ry });
+};
+this.onUp = (e) => {
+const t = e.currentTarget;
+if (t.releasePointerCapture) { try { t.releasePointerCapture(e.pointerId); } catch (err) {} }
+this.setState(Object.assign({ drag: false }, aim(e)));
+};
+this.onLeave = () => {
+if (this.state.drag) return;
+this.setState({ hover: false, rx: 0, ry: 0 });
+};
+}
+renderVals() {
+const s = this.state;
+const n = (v) => Math.round(v * 100) / 100;
+const up = s.drag ? -12 : s.hover ? -6 : 0;
+return {
+sceneTf: 'rotateX(' + n(s.rx) + 'deg) rotateY(' + n(s.ry) + 'deg)',
+liftTf: 'translate(' + n(-s.ry * 0.5) + 'px,' + n(up + s.rx * 0.3) + 'px)',
+shadowTf: 'translate(' + n(s.ry * 1.6) + 'px,' + n(6 - up * 0.6 - s.rx * 1.2) + 'px)',
+tr: s.drag ? 'transform .08s linear' : 'transform .7s cubic-bezier(.2,.8,.2,1)',
+cursor: s.drag ? 'grabbing' : 'grab',
+onMove: this.onMove, onDown: this.onDown, onUp: this.onUp, onLeave: this.onLeave
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReqGuard reports, calm dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A9BBFF}a:hover{color:#D3DCFF}
+@keyframes liquidA{0%{transform:translate(0,0) rotate(0deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}50%{transform:translate(120px,80px) rotate(120deg);border-radius:61% 39% 35% 65%/58% 62% 38% 42%}100%{transform:translate(0,0) rotate(360deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}}
+@keyframes liquidB{0%{transform:translate(0,0) rotate(0deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}50%{transform:translate(-140px,-60px) rotate(-140deg);border-radius:38% 62% 58% 42%/40% 44% 56% 60%}100%{transform:translate(0,0) rotate(-360deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.liquid{position:absolute;filter:blur(70px);opacity:.38;pointer-events:none}
+.la{animation:liquidA 26s ease-in-out infinite}.lb{animation:liquidB 32s ease-in-out infinite}
+.glass{background:rgba(150,156,168,.14);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(220,224,232,.2);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.4)}
+.row{transition:background .15s ease;animation:fade .45s ease both}.row:hover{background:rgba(255,255,255,.08)}
+.panel{animation:slide .4s ease both}
+.btn{transition:background .15s ease}.btn:hover{background:#5A7BF0}
+.ghost{transition:background .15s ease}.ghost:hover{background:rgba(255,255,255,.12)}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,94,.5)}100%{box-shadow:0 0 0 14px rgba(255,107,94,0)}}
+.alarm{animation:ring 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.liquid,.row,.panel,.alarm{animation:none}}
+</style>
+</helmet>
+<div style="width:1280px;min-height:1080px;box-sizing:border-box;background:#111318;color:#E8EAF0;font-family:Inter,sans-serif;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:1280px;height:100%;pointer-events:none">
+<div class="liquid la" style="width:620px;height:560px;left:-160px;top:-140px;background:#1E3A5F"></div>
+<div class="liquid lb" style="width:680px;height:600px;right:-200px;top:180px;background:#2A2357"></div>
+<div class="liquid la" style="width:560px;height:520px;left:360px;bottom:-220px;background:#123F43;animation-duration:34s;animation-delay:-10s"></div>
+</div>
+<div style="position:relative;display:flex;flex-direction:column">
+<header style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(220,224,232,.12)">
+<div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B8CFF" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>ReqGuard</div>
+<nav style="display:flex;gap:32px;font-size:15px">
+<a href="Main.dc.html" style="color:#A9AFBD;text-decoration:none">Home</a>
+<a href="#" style="color:#A9AFBD;text-decoration:none">Collect</a>
+<a href="Requirements.dc.html" style="color:#A9AFBD;text-decoration:none">Refine</a>
+<a href="Tasks.dc.html" style="color:#A9AFBD;text-decoration:none">Deliver</a>
+<a href="Traceability.dc.html" style="color:#E8EAF0;text-decoration:none;font-weight:500;border-bottom:2px solid #C3B1FF;padding-bottom:4px">Trace</a>
+</nav>
+<div style="font-size:14px;color:#A9AFBD">Project: test · zinain</div>
+</header>
+
+<main style="padding:36px 40px 40px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end">
+<div><h1 style="margin:0;font-size:30px;font-weight:600">Release readiness</h1>
+<p style="margin:6px 0 0;font-size:16px;color:#A9AFBD">Range <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">349b784 → 314b1ac</span> · pull request #1</p></div>
+<div style="display:flex;gap:10px">
+<button class="ghost" style="border:1px solid rgba(220,224,232,.25);background:rgba(255,255,255,.04);color:#E8EAF0;font:500 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;cursor:pointer">Export PDF</button>
+<button class="ghost" style="border:1px solid rgba(220,224,232,.25);background:rgba(255,255,255,.04);color:#E8EAF0;font:500 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;cursor:pointer">Post to PR</button>
+<button class="btn" style="border:0;background:#6B8CFF;color:#0E1220;font:600 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;cursor:pointer">Generate report</button>
+</div></div>
+<section class="glass panel" style="padding:26px 30px;display:flex;gap:32px;align-items:center">
+<div style="display:flex;align-items:center;gap:16px;width:300px;flex-shrink:0"><span class="alarm" style="width:18px;height:18px;border-radius:50%;background:#FF6B5E"></span><span style="font-size:36px;font-weight:600;color:#FFB4AB">Not ready</span></div>
+<div style="flex:1">
+<p style="margin:0;font-size:16px;line-height:1.6;color:#D8DCE4">One approved requirement (REQ-019) has an open high-severity conflict, and five approved requirements have no linked test. Fix or acknowledge these before releasing.</p>
+<p style="margin:8px 0 0;font-size:13px;color:#A9AFBD">AI summary from stored report data · This verdict is not proof the release is safe.</p>
+</div>
+</section>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+<div class="glass" style="padding:18px 20px"><div style="font-size:30px;font-weight:600;color:#E8EAF0">8 / 29</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Approved requirements</div></div><div class="glass" style="padding:18px 20px"><div style="font-size:30px;font-weight:600;color:#F0BE7A">5</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Approved without tests</div></div><div class="glass" style="padding:18px 20px"><div style="font-size:30px;font-weight:600;color:#C9CEDA">0 / 0 / 1</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Code findings H / M / L</div></div><div class="glass" style="padding:18px 20px"><div style="font-size:30px;font-weight:600;color:#FFB4AB">1 / 2 / 0</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Requirement findings H / M / L</div><div style="font-size:13px;color:#FFB4AB;margin-top:6px">High: REQ-019</div></div>
+</div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start">
+<section class="glass" style="padding:18px 12px 8px">
+<h2 style="margin:0 0 6px;padding:0 16px;font-size:18px;font-weight:600">Top findings</h2>
+<div class="row" style="display:grid;grid-template-columns:90px 100px minmax(0,1fr);gap:16px;padding:16px;border-radius:10px;animation-delay:0.05s"><span style="font-size:14px;font-weight:600;color:#FFB4AB">High</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">REQ-019</span><div><div style="font-size:16px;line-height:1.45">Possible conflict with REQ-016 on the 2-second page load</div><div style="font-size:14px;color:#A9AFBD;margin-top:4px">Check: confirm the target with the client</div></div></div>
+<div class="row" style="display:grid;grid-template-columns:90px 100px minmax(0,1fr);gap:16px;padding:16px;border-radius:10px;animation-delay:0.1s"><span style="font-size:14px;font-weight:600;color:#F0BE7A">Medium</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">REQ-012</span><div><div style="font-size:16px;line-height:1.45">reports/pdf_export.py changed without a test change</div><div style="font-size:14px;color:#A9AFBD;margin-top:4px">Check: add or link a test for the PDF export</div></div></div>
+<div class="row" style="display:grid;grid-template-columns:90px 100px minmax(0,1fr);gap:16px;padding:16px;border-radius:10px;animation-delay:0.15s"><span style="font-size:14px;font-weight:600;color:#C9CEDA">Low</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">—</span><div><div style="font-size:16px;line-height:1.45">reports/pdf_charts.py is not linked to any requirement</div><div style="font-size:14px;color:#A9AFBD;margin-top:4px">Check: link it on Traceability or note why</div></div></div>
+</section>
+<section class="glass" style="padding:18px 16px 10px">
+<h2 style="margin:0 0 6px;padding:0 10px;font-size:18px;font-weight:600">Past reports</h2>
+<div class="row" style="display:flex;justify-content:space-between;padding:12px 10px;border-radius:8px;font-size:15px"><span style="color:#C9CEDA">Dec 1, 11:33 PM</span><span style="color:#FFB4AB;font-weight:500">Not ready</span></div><div class="row" style="display:flex;justify-content:space-between;padding:12px 10px;border-radius:8px;font-size:15px"><span style="color:#C9CEDA">Nov 30, 10:48 PM</span><span style="color:#FFB4AB;font-weight:500">Not ready</span></div><div class="row" style="display:flex;justify-content:space-between;padding:12px 10px;border-radius:8px;font-size:15px"><span style="color:#C9CEDA">Nov 30, 10:40 PM</span><span style="color:#F0BE7A;font-weight:500">Needs attention</span></div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

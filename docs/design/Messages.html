@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReqGuard messages, calm dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A9BBFF}a:hover{color:#D3DCFF}
+@keyframes liquidA{0%{transform:translate(0,0) rotate(0deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}50%{transform:translate(120px,80px) rotate(120deg);border-radius:61% 39% 35% 65%/58% 62% 38% 42%}100%{transform:translate(0,0) rotate(360deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}}
+@keyframes liquidB{0%{transform:translate(0,0) rotate(0deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}50%{transform:translate(-140px,-60px) rotate(-140deg);border-radius:38% 62% 58% 42%/40% 44% 56% 60%}100%{transform:translate(0,0) rotate(-360deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.liquid{position:absolute;filter:blur(70px);opacity:.38;pointer-events:none}
+.la{animation:liquidA 26s ease-in-out infinite}.lb{animation:liquidB 32s ease-in-out infinite}
+.glass{background:rgba(150,156,168,.14);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(220,224,232,.2);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.4)}
+.row{transition:background .15s ease;animation:fade .45s ease both}.row:hover{background:rgba(255,255,255,.08)}
+.panel{animation:slide .4s ease both}
+.btn{transition:background .15s ease}.btn:hover{background:#5A7BF0}
+.ghost{transition:background .15s ease}.ghost:hover{background:rgba(255,255,255,.12)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,208,193,.5)}100%{box-shadow:0 0 0 10px rgba(95,208,193,0)}}
+.live{animation:pulse 1.6s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.liquid,.row,.panel,.live{animation:none}}
+</style>
+</helmet>
+<div style="width:1280px;min-height:1080px;box-sizing:border-box;background:#111318;color:#E8EAF0;font-family:Inter,sans-serif;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:1280px;height:100%;pointer-events:none">
+<div class="liquid la" style="width:620px;height:560px;left:-160px;top:-140px;background:#1E3A5F"></div>
+<div class="liquid lb" style="width:680px;height:600px;right:-200px;top:180px;background:#2A2357"></div>
+<div class="liquid la" style="width:560px;height:520px;left:360px;bottom:-220px;background:#123F43;animation-duration:34s;animation-delay:-10s"></div>
+</div>
+<div style="position:relative;display:flex;flex-direction:column">
+<header style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(220,224,232,.12)">
+<div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B8CFF" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>ReqGuard</div>
+<nav style="display:flex;gap:32px;font-size:15px">
+<a href="Main.dc.html" style="color:#A9AFBD;text-decoration:none">Home</a>
+<a href="#" style="color:#E8EAF0;text-decoration:none;font-weight:500;border-bottom:2px solid #5FD0C1;padding-bottom:4px">Collect</a>
+<a href="Requirements.dc.html" style="color:#A9AFBD;text-decoration:none">Refine</a>
+<a href="Tasks.dc.html" style="color:#A9AFBD;text-decoration:none">Deliver</a>
+<a href="Traceability.dc.html" style="color:#A9AFBD;text-decoration:none">Trace</a>
+</nav>
+<div style="font-size:14px;color:#A9AFBD">Project: test · zinain</div>
+</header>
+
+<main style="padding:36px 40px 40px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end">
+<div><h1 style="margin:0;font-size:30px;font-weight:600">Messages</h1>
+<p style="margin:6px 0 0;font-size:16px;color:#A9AFBD">33 client messages from your connected channels.</p></div>
+<div style="display:flex;gap:10px">
+<button class="ghost" style="border:1px solid rgba(220,224,232,.25);background:rgba(255,255,255,.04);color:#E8EAF0;font:500 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;cursor:pointer">Sync now</button>
+<button class="btn" style="border:0;background:#6B8CFF;color:#0E1220;font:600 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;cursor:pointer">Extract requirements</button>
+</div></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+<div class="glass" style="padding:16px 18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:500">Telegram</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5FD0C1"><span class="live" style="width:8px;height:8px;border-radius:50%;background:#5FD0C1"></span>Syncing</span></div><span style="font-size:13px;color:#A9AFBD">Every 5 min · 18 messages</span></div><div class="glass" style="padding:16px 18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:500">Gmail</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#7EE2A8"><span class="" style="width:8px;height:8px;border-radius:50%;background:#7EE2A8"></span>Connected</span></div><span style="font-size:13px;color:#A9AFBD">Every 15 min · 6 emails</span></div><div class="glass" style="padding:16px 18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:500">Jira</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#7EE2A8"><span class="" style="width:8px;height:8px;border-radius:50%;background:#7EE2A8"></span>Connected</span></div><span style="font-size:13px;color:#A9AFBD">Every 15 min · 7 issues</span></div><div class="glass" style="padding:16px 18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:500">Slack</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#F0BE7A"><span class="" style="width:8px;height:8px;border-radius:50%;background:#F0BE7A"></span>Needs reconnect</span></div><span style="font-size:13px;color:#A9AFBD">Token expired</span></div>
+</div>
+<div style="display:flex;gap:10px;align-items:center">
+<label style="flex:1;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:8px;border:1px solid rgba(220,224,232,.18);background:rgba(255,255,255,.04)"><span style="font-size:14px;color:#A9AFBD">Search</span><input placeholder="e.g. delivery" style="flex:1;border:0;background:none;color:#E8EAF0;font:15px Inter,sans-serif;outline:none"></label>
+<span style="padding:9px 14px;border-radius:8px;background:rgba(255,255,255,.14);font-size:14px">All sources</span>
+<span style="padding:9px 14px;border-radius:8px;border:1px solid rgba(220,224,232,.18);font-size:14px;color:#C9CEDA">Not processed 5</span>
+<span style="padding:9px 14px;border-radius:8px;border:1px solid rgba(220,224,232,.18);font-size:14px;color:#C9CEDA">Voice notes 3</span>
+</div>
+<section class="glass" style="padding:10px">
+<div style="display:grid;grid-template-columns:150px 150px 130px minmax(0,1fr);gap:16px;padding:10px 16px;font-size:13px;color:#A9AFBD"><span>Time</span><span>Source</span><span>Author</span><span>Message</span></div>
+<div class="row" style="display:grid;grid-template-columns:150px 150px 130px minmax(0,1fr);gap:16px;align-items:start;padding:16px;border-radius:10px;animation-delay:0.05s"><span style="font-size:14px;color:#A9AFBD">Dec 6, 11:42 AM</span><span style="font-size:14px;color:#7FE3D6">Telegram</span><span style="font-size:14px;color:#C9CEDA">Nadia (client)</span><div><div style="font-size:16px;line-height:1.5">Page gula taratari load hote hobe, ar login e OTP lagbe.</div><div style="font-size:13px;color:#F0BE7A;margin-top:6px">Not processed yet</div></div></div>
+<div class="row" style="display:grid;grid-template-columns:150px 150px 130px minmax(0,1fr);gap:16px;align-items:start;padding:16px;border-radius:10px;animation-delay:0.1s;background:rgba(95,208,193,.08)"><span style="font-size:14px;color:#A9AFBD">Dec 6, 11:30 AM</span><span style="font-size:14px;color:#7FE3D6">Telegram</span><span style="font-size:14px;color:#C9CEDA">Nadia (client)</span><div><div style="font-size:16px;line-height:1.5">admin jeno sob student er list Excel e download korte pare</div><div style="font-size:13px;color:#A9AFBD;margin-top:4px">Voice note · transcribed in Bangla</div><div style="display:flex;align-items:center;gap:12px;margin-top:10px"><button aria-label="Play voice note" style="width:34px;height:34px;border-radius:50%;border:0;background:rgba(95,208,193,.2);color:#7FE3D6;cursor:pointer;font-size:14px">▶</button><div style="flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12)"><div style="width:35%;height:4px;border-radius:2px;background:#5FD0C1"></div></div><span style="font-size:13px;color:#A9AFBD">0:07 / 0:19</span><button class="ghost" style="border:1px solid rgba(220,224,232,.25);background:rgba(255,255,255,.04);color:#E8EAF0;font:500 13px Inter,sans-serif;padding:6px 12px;border-radius:6px;cursor:pointer">Re-transcribe</button></div></div></div>
+<div class="row" style="display:grid;grid-template-columns:150px 150px 130px minmax(0,1fr);gap:16px;align-items:start;padding:16px;border-radius:10px;animation-delay:0.15s"><span style="font-size:14px;color:#A9AFBD">Dec 5, 6:10 PM</span><span style="font-size:14px;color:#7FE3D6">Gmail</span><span style="font-size:14px;color:#C9CEDA">Nadia (client)</span><div><div style="font-size:16px;line-height:1.5">Students should be able to pay for a course with bKash.</div><div style="font-size:13px;color:#93ABFF;margin-top:6px">1 requirement extracted</div></div></div>
+<div class="row" style="display:grid;grid-template-columns:150px 150px 130px minmax(0,1fr);gap:16px;align-items:start;padding:16px;border-radius:10px;animation-delay:0.2s"><span style="font-size:14px;color:#A9AFBD">Dec 5, 3:02 PM</span><span style="font-size:14px;color:#7FE3D6">Jira <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#A9AFBD">SCRUM-4</span></span><span style="font-size:14px;color:#C9CEDA">Zinain Afrin Elma</span><div><div style="font-size:16px;line-height:1.5">Certificates should only be emailed, not downloaded.</div><div style="font-size:13px;color:#93ABFF;margin-top:6px">1 requirement extracted · possible conflict</div></div></div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

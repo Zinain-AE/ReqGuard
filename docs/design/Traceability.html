@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReqGuard traceability, calm dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A9BBFF}a:hover{color:#D3DCFF}
+@keyframes liquidA{0%{transform:translate(0,0) rotate(0deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}50%{transform:translate(120px,80px) rotate(120deg);border-radius:61% 39% 35% 65%/58% 62% 38% 42%}100%{transform:translate(0,0) rotate(360deg);border-radius:42% 58% 63% 37%/45% 38% 62% 55%}}
+@keyframes liquidB{0%{transform:translate(0,0) rotate(0deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}50%{transform:translate(-140px,-60px) rotate(-140deg);border-radius:38% 62% 58% 42%/40% 44% 56% 60%}100%{transform:translate(0,0) rotate(-360deg);border-radius:55% 45% 38% 62%/52% 60% 40% 48%}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.liquid{position:absolute;filter:blur(70px);opacity:.38;pointer-events:none}
+.la{animation:liquidA 26s ease-in-out infinite}.lb{animation:liquidB 32s ease-in-out infinite}
+.glass{background:rgba(150,156,168,.14);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(220,224,232,.2);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.4)}
+.row{transition:background .15s ease;animation:fade .45s ease both}.row:hover{background:rgba(255,255,255,.08)}
+.panel{animation:slide .4s ease both}
+.btn{transition:background .15s ease}.btn:hover{background:#5A7BF0}
+.ghost{transition:background .15s ease}.ghost:hover{background:rgba(255,255,255,.12)}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.wire{stroke-dasharray:8 8;animation:dash 1s linear infinite}
+.stage{perspective:1400px}
+.plane{transform:rotateX(52deg) rotateZ(-36deg);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.stage:hover .plane{transform:rotateX(30deg) rotateZ(-18deg)}
+.lyr{transition:transform .35s ease}.lyr:hover{transform:translateZ(36px)}
+@media (prefers-reduced-motion:reduce){.liquid,.row,.panel,.wire{animation:none}.plane,.lyr{transition:none}}
+</style>
+</helmet>
+<div style="width:1280px;min-height:1060px;box-sizing:border-box;background:#111318;color:#E8EAF0;font-family:Inter,sans-serif;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:1280px;height:100%;pointer-events:none">
+<div class="liquid la" style="width:620px;height:560px;left:-160px;top:-140px;background:#1E3A5F"></div>
+<div class="liquid lb" style="width:680px;height:600px;right:-200px;top:180px;background:#2A2357"></div>
+<div class="liquid la" style="width:560px;height:520px;left:360px;bottom:-220px;background:#123F43;animation-duration:34s;animation-delay:-10s"></div>
+</div>
+<div style="position:relative;display:flex;flex-direction:column">
+<header style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:1px solid rgba(220,224,232,.12)">
+<div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B8CFF" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>ReqGuard</div>
+<nav style="display:flex;gap:32px;font-size:15px">
+<a href="Main.dc.html" style="color:#A9AFBD;text-decoration:none">Home</a>
+<a href="#" style="color:#A9AFBD;text-decoration:none">Collect</a>
+<a href="Requirements.dc.html" style="color:#A9AFBD;text-decoration:none">Refine</a>
+<a href="#" style="color:#A9AFBD;text-decoration:none">Deliver</a>
+<a href="#" style="color:#E8EAF0;text-decoration:none;font-weight:500;border-bottom:2px solid #C3B1FF;padding-bottom:4px">Trace</a>
+</nav>
+<div style="font-size:14px;color:#A9AFBD">Project: test · zinain</div>
+</header>
+
+<main style="padding:36px 40px 40px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end">
+<div><h1 style="margin:0;font-size:30px;font-weight:600">Traceability</h1>
+<p style="margin:6px 0 0;font-size:16px;color:#A9AFBD">Each approved requirement linked to its code and tests on GitHub.</p></div>
+<div style="display:flex;gap:10px">
+<button class="ghost" style="border:1px solid rgba(220,224,232,.25);background:rgba(255,255,255,.04);color:#E8EAF0;font:500 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;cursor:pointer">Export CSV</button>
+<button class="btn" style="border:0;background:#6B8CFF;color:#0E1220;font:600 15px Inter,sans-serif;padding:11px 18px;border-radius:8px;cursor:pointer">Find links again</button>
+</div></div>
+
+<section class="glass stage" style="padding:26px 32px;display:flex;gap:28px;height:380px;box-sizing:border-box;overflow:hidden">
+<div style="width:330px;flex-shrink:0;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:15px;color:#A9AFBD">Selected requirement</div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:16px;color:#DCE4FF">REQ-012</div>
+<h2 style="margin:0;font-size:22px;font-weight:600;line-height:1.35">Users can download reports as PDF files</h2>
+<div style="font-size:16px;font-weight:500;color:#F0BE7A">Code only: possible test gap</div>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#A9AFBD">Hover the stack to straighten it. Hover a layer to lift it.</p>
+</div>
+<div style="flex:1;position:relative">
+<div class="plane" style="position:absolute;left:150px;top:-40px;width:460px;height:420px">
+<div class="lyr" style="position:absolute;left:0px;top:0px;width:300px;padding:18px 20px;border-radius:14px;background:rgba(107,140,255,.18);border:1.5px solid rgba(147,171,255,.6);backdrop-filter:blur(10px);box-shadow:-20px 26px 40px rgba(0,0,0,.5)"><div style="font-size:15px;color:#B3C4FF;font-weight:500">Requirement · approved</div><div style="font-size:19px;color:#F3F5FA;margin-top:6px;line-height:1.35">REQ-012 · Download reports as PDF</div></div>
+<div class="lyr" style="position:absolute;left:80px;top:140px;width:300px;padding:18px 20px;border-radius:14px;background:rgba(167,139,250,.18);border:1.5px solid rgba(195,177,255,.6);backdrop-filter:blur(10px);box-shadow:-20px 26px 40px rgba(0,0,0,.5)"><div style="font-size:15px;color:#D6CAFF;font-weight:500">Implements · 1270eb8</div><div style="font-size:19px;color:#F3F5FA;margin-top:6px;line-height:1.35">reports/pdf_export.py</div></div>
+<div class="lyr" style="position:absolute;left:160px;top:280px;width:300px;padding:18px 20px;border-radius:14px;background:rgba(240,190,122,.14);border:1.5px solid rgba(240,190,122,.65);backdrop-filter:blur(10px);box-shadow:-20px 26px 40px rgba(0,0,0,.5)"><div style="font-size:15px;color:#F6D3A1;font-weight:500">Verifies · missing</div><div style="font-size:19px;color:#F3F5FA;margin-top:6px;line-height:1.35">No linked test yet</div></div>
+<svg width="460" height="420" viewBox="0 0 460 420" style="position:absolute;left:0;top:0;pointer-events:none" aria-hidden="true"><path class="wire" d="M140 92 C 160 110, 190 125, 220 140" fill="none" stroke="#C3B1FF" stroke-width="3"/><path class="wire" d="M220 232 C 240 250, 270 265, 300 280" fill="none" stroke="#F0BE7A" stroke-width="3"/></svg>
+</div></div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
+<div class="glass" style="padding:16px 18px"><div style="font-size:30px;font-weight:600;color:#C9CEDA">6</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Not started</div></div><div class="glass" style="padding:16px 18px"><div style="font-size:30px;font-weight:600;color:#F0BE7A">1</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Code only</div></div><div class="glass" style="padding:16px 18px"><div style="font-size:30px;font-weight:600;color:#F0BE7A">1</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Tests only</div></div><div class="glass" style="padding:16px 18px"><div style="font-size:30px;font-weight:600;color:#C3B1FF">2</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Code + tests</div></div><div class="glass" style="padding:16px 18px"><div style="font-size:30px;font-weight:600;color:#7EE2A8">0</div><div style="font-size:14px;color:#A9AFBD;margin-top:2px">Verified</div></div>
+</div>
+
+<section class="glass" style="padding:10px">
+<div style="display:grid;grid-template-columns:110px 170px minmax(0,1fr) 260px;gap:16px;padding:10px 16px;font-size:13px;color:#A9AFBD"><span>Requirement</span><span>Coverage</span><span>Code</span><span>Tests</span></div>
+<div class="row" style="display:grid;grid-template-columns:110px 170px minmax(0,1fr) 260px;gap:16px;align-items:center;padding:16px;border-radius:10px"><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">REQ-011</span><span style="font-size:15px;color:#C3B1FF;font-weight:500">Code + tests</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">auth/verify_email.py</span><span style="font-size:14px;color:#C9CEDA">test_verify_email.py</span></div>
+<div class="row" style="display:grid;grid-template-columns:110px 170px minmax(0,1fr) 260px;gap:16px;align-items:center;padding:16px;border-radius:10px;background:rgba(240,190,122,.1)"><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">REQ-012</span><span style="font-size:15px;color:#F0BE7A;font-weight:500">Code only</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">reports/pdf_export.py</span><span style="font-size:14px;color:#F0BE7A">No test link</span></div>
+<div class="row" style="display:grid;grid-template-columns:110px 170px minmax(0,1fr) 260px;gap:16px;align-items:center;padding:16px;border-radius:10px"><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">REQ-019</span><span style="font-size:15px;color:#C9CEDA;font-weight:500">Not started</span><span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#C9CEDA">AI suggestion: pages/cache.py · 95%</span><span style="font-size:14px;color:#A9AFBD">No test link</span></div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
